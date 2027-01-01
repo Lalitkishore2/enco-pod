@@ -6,7 +6,7 @@ Enco Pod is an independent earbud companion for phones, tablets and Windows. Blu
 
 | Device | Open | What runs here |
 | --- | --- | --- |
-| Android 9 or newer | [Enco-Pod-0.1.6-beta-9.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
+| Android 9 or newer | [Enco-Pod-0.1.6-beta-10.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/Enco-Pod-0.1.6-beta-10.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
 | iPhone, iPad or Android browser | [Web player](https://lalitkishore2.github.io/enco-pod/player/) | Local file queue, playback, ten-band EQ, A/B, profiles and sleep timer |
 | iOS and iPadOS 15 or newer | [Native project and build instructions](ios/README.md) | Xcode source for local playback, routing, EQ and optional Bluetooth battery check. Needs Apple build and signing |
 | Windows x64 | [Windows guide](windows/README.md) | Existing 1.4 companion with device selection, tray controls, shortcuts, preset editor and EQ export |
@@ -46,11 +46,11 @@ Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabl
 
 ## Start on Android
 
-1. On your phone, download [Enco-Pod-0.1.6-beta-9.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk). Open it from Downloads and choose **Install** or **Update**. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
-2. Pair your earbuds in Android Bluetooth settings and choose them for media playback. For OPPO Enco Buds3 Pro+, keep the stock name and close HeyMelody or the Windows controller if hardware controls are missing.
-3. Open [Enco Pod](preview/Welcome.png), allow **Nearby devices** if requested, then tap **Choose earbuds** or **Switch earbuds**. An existing selection is kept, and a single matching OPPO pair can be selected automatically. Compare the last digits for identical names. Devices with no audio class are listed so unknown brands can be chosen. Selecting a device in Enco Pod does not change Android’s output. Unrelated peripherals cannot start a media session.
+1. On your phone, download [Enco-Pod-0.1.6-beta-10.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/Enco-Pod-0.1.6-beta-10.apk). Open it from Downloads and choose **Install** or **Update**. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
+2. Pair your earbuds, headphones or speaker in Android Bluetooth settings and choose them for media playback. For OPPO Enco Buds3 Pro+, keep the stock name and close HeyMelody or the Windows controller if hardware controls are missing.
+3. Open [Enco Pod](preview/Welcome.png), allow **Nearby devices** if requested, then tap **Choose audio device** or **Switch audio device**. An existing selection is kept, and a single matching OPPO pair can be selected automatically. Compare the last digits for identical names. Devices with no audio class are listed so unknown brands can be chosen. Selecting a device in Enco Pod does not change Android’s output. Unrelated peripherals cannot start a media session.
 4. Check **Setup → Diagnostics** for the firmware, product and readings. A dash means the buds did not report that level. Open the case with a bud in it, then tap **Refresh readings**. For an unresponsive control channel, end the session, close the other controller and retry. A contradictory model ID stops hardware changes.
-5. Under **Setup → Connection**, allow notifications for ongoing battery status. In build 9, enable **Connect automatically** here if you want a background session when your pair reconnects. This is off by default on new installs. Tap **Preview connection card** to see the card with the current readings, even before granting overlay access. The preview has no active mode controls. For automatic pop-ups, allow display over other apps and enable **Show connection card**. If reconnects are missed, open **Setup → Background access**. Settings names vary across builds. Open **Setup → Quick access** for the tiles and widget. If HyperOS hides the pin prompts, add tiles in Control center → Edit or long press your home screen to add a widget.
+5. Under **Setup → Connection**, allow notifications for ongoing battery status. From build 9 onward, enable **Connect automatically** here if you want a background session when your pair reconnects. This is off by default on new installs. Tap **Preview connection card** to see the card with the current readings, even before granting overlay access. The preview has no active mode controls. For automatic pop-ups, allow display over other apps and enable **Show connection card**. If reconnects are missed, open **Setup → Background access**. Settings names vary across builds. Open **Setup → Quick access** for the tiles and widget. If HyperOS hides the pin prompts, add tiles in Control center → Edit or long press your home screen to add a widget.
 
 ## If the music sounds unchanged
 
@@ -60,7 +60,9 @@ Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabl
 4. In [Custom EQ](preview/CustomEQ.png), enable **Preview on phone** to hear draft changes in a compatible player. Use **Use phone EQ** to persist the current curve. **My curves** only stores a copy. **Play flat** and **Play curve** play a one-second locally generated comparison through a confirmed Bluetooth output. Start at low volume. The comparison tests the generated signal. Other players use their own audio paths.
 5. To check OPPO’s onboard EQ, turn phone EQ off, then choose **Buds → Enco Master EQ → Use** beside a saved slot. **Active** requires agreement between the earbud’s selected-ID and preset-list reports. If those agree but the music stays unchanged, try the same profile with **Use phone EQ**. Avoid repeatedly replacing a slot.
 
-## Other brands and earbuds without an app
+## Other earbuds, headphones and speakers
+
+Choose the same device in Enco Pod and in the Android media output picker. On Android 13 or newer, the app checks for one matching Bluetooth media route, including LE Audio speakers. Older versions use a conservative A2DP check. If controls are unavailable, stop audio sharing and disconnect competing outputs. Private tools such as Live Listen require a recognized headset. A speaker, car system or unidentified device can still play media without receiving microphone audio from the app.
 
 **Buds** shows route-checked media keys and volume when Android confirms the selected output. **Check battery** requests one reading from the standard Bluetooth Battery Service. No level means the device did not expose a usable reading. Android may still show its own estimate. Left, right and case values require identified measurements.
 

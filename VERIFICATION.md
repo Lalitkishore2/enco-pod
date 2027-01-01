@@ -1,6 +1,19 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 9
+## Current Android build 10
+
+The [signed Android update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.10) has package ID `dev.encopod`, version code 10, minimum SDK 28 and target SDK 36. The APK is 3,089,408 bytes with SHA-256 `e54f45b8bcc59d86c9de80d8d23815a6228c41b24055f12613e881b23998216f`. Its v2 signature uses the [same certificate](SECURITY.md) as build 9.
+
+- Android passed 125 unit tests. Release lint reported zero errors and ten dependency update notices. Cases cover duplicate names, unknown devices, classic and LE Audio, cars, masked addresses, multiple routes and loss of a selected output. The tests check that a speaker can be used for media while private playback and microphone forwarding stay unavailable.
+- Android 15 accepted the signed build 9 to 10 upgrade. The first install time and the Cinema draft were retained. All six gains matched the expected values.
+- The Android 15 and 16 emulators each passed all 44 instrumented tests. The EQ tests confirmed 28 readbacks on Android 15 and 28 on Android 16. The signed release also launched on both versions. Readbacks confirm effect settings. Measuring the sound at the ear requires a separate acoustic test.
+- [Windows verification](windows/VERIFICATION.md) covers 89 automated tests and ten live routing changes across four devices. The OPPO pair also confirmed all noise modes, all factory EQ presets and both Game Mode states. Windows audio meters show signal delivery. They cannot verify acoustic output.
+- The player and site passed 23 tests in five consecutive runs. The 76 offline audio renders per run cover all ten presets at six rates from 8 to 96 kHz, custom EQ, channel separation, mono downmix and bypass. At 44.1 and 48 kHz, 63 Hz relative to 2 kHz measured +5.46 dB for Deep bass, −7.80 dB for Dialogue and 0.00 dB for bypass.
+- Static iOS validation checked Swift syntax, project membership, metadata and preset parity. Native iOS compilation and device tests still need Xcode.
+
+The Android tests used emulators. The physical Bluetooth devices were attached to Windows. These checks cannot certify every Android audio driver, iPhone, headset, speaker or firmware.
+
+## Earlier Android build 9
 
 The [published APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.9) is 3,089,408 bytes. It has SHA-256 `f33ef491d99471974d888d2ee469d832e6be66ba7edcf1c16059c14ab34187f7`. Its package ID is `dev.encopod`, version code 9, minimum SDK 28 and target SDK 36. The public download matches the tested file and the [existing signing certificate](SECURITY.md).
 

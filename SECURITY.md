@@ -12,7 +12,7 @@ apksigner verify --verbose --print-certs Enco-Pod.apk
 
 ## Handling data
 
-Read the [Android privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/) or open Setup → Privacy policy in build 9. Public GitHub reports are visible to anyone.
+Read the [Android privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/) or open Setup → Privacy policy in build 9 and later. Public GitHub reports are visible to anyone.
 
 - Keep release keys, pairing details, raw Bluetooth traces, personal device names, locations, media files and unredacted logs out of public reports.
 - The direct Android app uses optional permissions for features such as the microphone, overlays, location and usage access. Enable only the features you need. The direct build has no Internet permission or notification reader. Debug and lab builds are for development only.

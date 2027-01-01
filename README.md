@@ -8,9 +8,9 @@
 </p>
 <p align="center">
   <a href="https://lalitkishore2.github.io/enco-pod/#lab"><strong>Try the sound lab</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/Enco-Pod-0.1.6-beta-10.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
   <a href="https://lalitkishore2.github.io/enco-pod/player/"><strong>Open web player</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.9">0.1.6 beta</a>
+  <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.10">0.1.6 beta</a>
 </p>
 
 ## Hear the difference
@@ -34,7 +34,7 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 | What you have | What you can do | Start here |
 | --- | --- | --- |
 | Any headphones that play browser audio | Compare A/B profiles, tune ten bands, save sounds and set a sleep timer for local tracks | [Web player](https://lalitkishore2.github.io/enco-pod/player/) |
-| Android 9+ with Bluetooth earbuds | Try phone EQ in compatible players, create app routines and see available battery readings | [Signed APK, build 9](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk) |
+| Android 9+ with Bluetooth earbuds, headphones or speakers | Try phone EQ in compatible players, create app routines and see available battery readings | [Signed APK, build 10](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/Enco-Pod-0.1.6-beta-10.apk) |
 | OPPO Enco Buds3 Pro+ | Use noise controls, touch mapping, dual connection and Game mode when reported by the earbuds | [Model guide](protocol/README.md) |
 | iPhone or iPad | Use the player in Safari. Native iOS 15+ source needs Xcode, signing and device testing | [iOS project](ios/) |
 | Windows x64 | Build the tray companion for shortcuts, supported earbud controls and EQ export | [Windows project](windows/) |
@@ -45,9 +45,9 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 
 For playback and EQ with no APK, [open the web player](https://lalitkishore2.github.io/enco-pod/player/) or [add it to your home screen](https://lalitkishore2.github.io/enco-pod/#webapp).
 
-For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod-0.1.6-beta-9.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.9). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. If you have build 8, choose **Update** to keep your settings.
+For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod-0.1.6-beta-10.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.10). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. If you have build 8 or 9, choose **Update** to keep your settings.
 
-[File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
+[File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
 
 The [Android privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/) is also available offline in Setup starting with build 9. The APK is free and distributed outside Google Play.
 

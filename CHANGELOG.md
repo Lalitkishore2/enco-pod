@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · Android build 10
+
+The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/Enco-Pod-0.1.6-beta-10.apk) installs over build 9.
+
+- Android recognizes LE Audio speakers on supported media routes. Microphone forwarding and private playback require a recognized headset. Find also checks the OPPO product and chime capability.
+- Windows can switch playback without changing microphone defaults. The Audio page refreshes if a device loses or regains its audio output while still connected over Bluetooth.
+- The web player rejects incomplete or out-of-range custom curves. See the [verification notes](VERIFICATION.md) for the audio tests and limits.
+
 ## 0.1.6 beta · Android build 9
 
 The [signed Android download](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk) runs on Android 9 and later and targets Android 16. It updates build 8 in place.

@@ -10,8 +10,8 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = 'f33ef491d99471974d888d2ee469d832e6be66ba7edcf1c16059c14ab34187f7';
-const build = 9;
+const hash = 'e54f45b8bcc59d86c9de80d8d23815a6228c41b24055f12613e881b23998216f';
+const build = 10;
 const tag = 'v0.1.6-beta.' + build;
 const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
 const fields = {
