@@ -8,9 +8,9 @@
 </p>
 <p align="center">
   <a href="https://lalitkishore2.github.io/enco-pod/#lab"><strong>Try the sound lab</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.11/Enco-Pod-0.1.6-beta-11.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
   <a href="https://lalitkishore2.github.io/enco-pod/player/"><strong>Open web player</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.11">0.1.6 beta</a>
+  <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.12">0.1.6 beta</a>
 </p>
 
 ## Hear the difference
@@ -34,20 +34,21 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 | What you have | What you can do | Start here |
 | --- | --- | --- |
 | Any headphones that play browser audio | Compare A/B profiles, tune ten bands, save sounds and set a sleep timer for local tracks | [Web player](https://lalitkishore2.github.io/enco-pod/player/) |
-| Android 9+ with Bluetooth earbuds, headphones or speakers | Try phone EQ in compatible players, create app routines and see available battery readings | [Signed APK, build 11](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.11/Enco-Pod-0.1.6-beta-11.apk) |
+| Android 9+ with Bluetooth earbuds, headphones or speakers | Save separate EQ, balance, volume and playback settings for each device | [Signed APK, build 12](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk) |
+| Skullcandy Sesh ANC, Sesh ANC Active or Push ANC Active | Check for noise and Game modes on Android. Experimental, tested in simulation only | [How the check works](protocol/COMPATIBILITY.md#skullcandy-beta) |
 | OPPO Enco Buds3 Pro+ | Use noise controls, touch mapping, dual connection and Game mode when reported by the earbuds | [Model guide](protocol/README.md) |
 | iPhone or iPad | Use the player in Safari. Native iOS 15+ source needs Xcode, signing and device testing | [iOS project](ios/) |
 | Windows x64 | Build the tray companion for shortcuts, supported earbud controls and EQ export | [Windows project](windows/) |
 
-**Unknown brand?** Start with the player. Audio processing works independently of a brand app. Android players can bypass audio effects. Switching ANC or writing onboard EQ requires model-specific firmware support. Enco Pod restricts its OPPO commands to the supported profile. [Compatibility details](protocol/COMPATIBILITY.md) · [My EQ sounds unchanged](GUIDE.md#if-the-music-sounds-unchanged)
+**Unknown brand?** Select your pair under [**Buds**](preview/DeviceProfile.png) and tap a preset to start. You can edit its settings during a call. Android applies phone EQ to compatible media playback. Some players can bypass audio effects. ANC and onboard EQ require a compatible hardware protocol. [Compatibility details](protocol/COMPATIBILITY.md) · [My EQ sounds unchanged](GUIDE.md#if-the-music-sounds-unchanged)
 
 ## Install Android 0.1.6 beta
 
 For playback and EQ with no APK, [open the web player](https://lalitkishore2.github.io/enco-pod/player/) or [add it to your home screen](https://lalitkishore2.github.io/enco-pod/#webapp).
 
-For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod-0.1.6-beta-11.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.11). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. If you have an earlier signed beta, choose **Update** to keep your settings.
+For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod-0.1.6-beta-12.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.12). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. If you have an earlier signed beta, choose **Update** to keep your settings.
 
-[File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.11/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
+[File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
 
 The [Android privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/) is also available offline in Setup starting with build 9. The APK is free and distributed outside Google Play.
 

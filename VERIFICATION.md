@@ -1,6 +1,23 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 11
+## Current Android build 12
+
+The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.12) uses package `dev.encopod`, version code 12, minimum SDK 28 and target SDK 36. The 3,122,500-byte file has SHA-256 `42310379436547b13f154db6d4b74407b755bba78eafa3dd359167cf7004e123`. The v2 certificate matches build 11.
+
+| Check | Result |
+| --- | --- |
+| Android checks | 133 unit tests passed. Release lint reported no errors and ten dependency update notices. Android 15 and 16 each passed 51 routine instrumentation checks with 28 EQ readbacks per OS. The permission check ran separately on Android 16. |
+| Signed update | Upgraded in place from build 11. Android 16 retained Sesh ANC and the Warm mix and confirmed Stay-Aware and ANC against the simulator. Android 15 retained its offline Cinema draft. |
+| Site and other platforms | 23 site and player tests passed. The static iOS checks covered project membership, metadata and matching EQ values. Only the Xcode build number changed. No Swift build, XCTest run or iPhone hardware test was performed. |
+| Profiles | A test reproduced EQ leaking to a second pair in build 11. The updated test restored the original mix, A/B version, balance, ceiling and disconnect preference on return, while sharing only the library among the tested settings. It also checked forgetting one device. |
+| Three simulated outputs | Android 16 paired with three Bumble SBC audio sinks through the emulator radio. Sesh ANC used Deep bass. Room speaker started flat, then retained Voices. An invented headset, Orchid TWS, started flat and kept Cinema across a debug app update. The speaker and unknown headset received no Skullcandy settings UI. |
+| Call | During a simulated incoming call Android reported `MODE_IN_CALL`. Selecting Deep bass wrote no earbud commands. After hangup Android accepted the stored EQ on the selected route. |
+| Experimental hardware | A simulated Sesh ANC exposed the Airoha serial service. The app read both settings, requested Stay-Aware, Off and ANC, switched Game mode on and off and confirmed the simulated results. Unit tests covered stale and failed replies, a changed route, mismatched readback and malformed frames. |
+| Permission grant | With three devices connected and Sesh ANC active, the first route callback could still have a masked address. Waiting without refreshing did not fix it. With one conditional retry, the original opt-in permission test passed six consecutive times. |
+
+The simulator implements the expected protocol. It cannot verify the model-specific encodings, voice prompts, physical noise cancellation or latency. This build was not tested on physical Skullcandy earbuds, a OnePlus 12R or a POCO. Android effect readback does not establish the audible result in every player. See [protocol sources and limits](protocol/COMPATIBILITY.md#skullcandy-beta).
+
+## Android build 11
 
 The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.11) uses package `dev.encopod`, version code 11, minimum SDK 28 and target SDK 36. The 3,105,952-byte file has SHA-256 `325185132b4c37d789a170cf95583626d6359fc218678a49390d7d03ba2ef852`. The v2 signing certificate matches build 10.
 

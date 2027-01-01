@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · Android build 12
+
+The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk) keeps your existing mix on the current device.
+
+- Each selected pair or speaker gets a separate phone EQ, balance, volume preferences, app assignments and playback settings. Named profiles remain available across devices.
+- The Buds tab offers quick presets and playback settings, including while waiting for a media route or finishing a call.
+- The experimental Skullcandy check can read noise and Game modes on responding Sesh ANC, Sesh ANC Active and Push ANC Active devices. Changes require a fresh reading and follow-up confirmation. The protocol was tested in simulation. See [hardware limits](protocol/COMPATIBILITY.md#skullcandy-beta).
+
 ## 0.1.6 beta · Android build 11
 
 The [signed Android update](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.11/Enco-Pod-0.1.6-beta-11.apk) installs over build 10.
