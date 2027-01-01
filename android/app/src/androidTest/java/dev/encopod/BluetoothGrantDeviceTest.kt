@@ -22,10 +22,14 @@ class BluetoothGrantDeviceTest {
         assertFalse(app.hasBluetooth())
         val audio = app.mediaManager
         val previous = audio.attachedOutputs().filter { bluetoothMedia(it.type) }
-        assertTrue(previous.isNotEmpty() && previous.none { usablePairAddress(it.address) })
+        assertTrue("Connect the simulated A2DP route first",previous.isNotEmpty())
+        // API 35 can expose a usable media address before the Bluetooth grant.
+        // Preserve the masked-route regression check on the API 36 test image.
+        if (Build.VERSION.SDK_INT>=36) assertTrue(previous.none { usablePairAddress(it.address) })
         instrumentation.uiAutomation.grantRuntimePermission(app.packageName, Manifest.permission.BLUETOOTH_CONNECT)
         assertTrue(app.hasBluetooth())
         val selected = app.bondedAudioCandidates().single { it.name == "Sesh ANC" }.address
+        assertTrue(previous.all { !usablePairAddress(it.address) || it.address==selected })
         app.refreshGrantedRoute()
         assertNotNull("Active headset still masked after Nearby devices grant", audio.selectedMediaOutput(selected))
     }

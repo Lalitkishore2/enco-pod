@@ -30,12 +30,14 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.15"/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.16"/);
   assert.match(text('dist/index.html'), /Setup → App updates/);
+  assert.match(text('dist/index.html'), /Buds → Scan for battery/);
+  assert.match(text('dist/index.html'), /Unknown app blocked[^<]*<\/strong>.*Auto Blocker.*player\/index\.html/);
   assert.match(text('dist/privacy/index.html'), /GitHub receives normal web request information/);
   assert.ok(text('dist/index.html').includes('href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/COMPATIBILITY.md#android-hardware-controls"'));
   assert.equal(text('dist/SHA256SUMS.txt'),
-    '94fdee13984beef0100b353a9f2e5c62d80a094410b1a2bd8361799cc6929bcd  Enco-Pod-0.1.6-beta-15.apk\n');
+    'f33e4e089de35001567e4be938a754936e3bea19a2769746f296b7ee92c87805  Enco-Pod-0.1.6-beta-16.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
@@ -64,9 +66,9 @@ test('both Android buttons download the same signed build directly and keep inst
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.15/Enco-Pod-0.1.6-beta-15.apk';
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.16/Enco-Pod-0.1.6-beta-16.apk';
   assert.ok(hero.includes('href="' + direct + '"'));
-  assert.match(hero,/Build 15 · 3\.19 MB/);
+  assert.match(hero,/Build 16 · 3\.20 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
   const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {

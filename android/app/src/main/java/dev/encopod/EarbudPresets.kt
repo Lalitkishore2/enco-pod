@@ -40,12 +40,24 @@ internal fun CustomEq.shortTitle() = (if (name == "My EQ") curveLabel() ?: name 
     val context = LocalContext.current
     val status by ListeningSession.eqMessage.collectAsState()
     var onPhone by remember { mutableStateOf<CustomEq?>(null) }
+    var deepBass by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var applying by remember { mutableStateOf<Int?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     Section("Saved on your earbuds")
     Panel {
         Note("Active means the earbuds report this slot. If it sounds flat, apply those bands to Phone EQ for compatible players.")
+        val flat=presets.filter { it.gains.distinct().size==1 }
+        if (flat.isNotEmpty()) {
+            val slots=flat.joinToString { "#${it.id}" }
+            Note("Equal gains in $slots keep bass and treble in balance. Try a shaped curve on your phone without changing a saved slot.")
+            TextButton(onClick={
+                deepBass=context.applyPhoneCurve("Deep bass",PhoneCurve.frequencies,ListeningPolicy.presets.getValue("Deep bass"))
+                onPhone=null
+                notice=if (deepBass) null else "Couldn’t apply Deep bass."
+            },enabled=applying==null,modifier=Modifier.fillMaxWidth()) { Text("Try Deep bass on phone") }
+            if (deepBass) Note(status ?: "Phone EQ saved for the next media connection.")
+        }
         presets.forEachIndexed { index, preset ->
             if (index != 0) HorizontalDivider(color=RuleColor)
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically,
@@ -80,6 +92,7 @@ internal fun CustomEq.shortTitle() = (if (name == "My EQ") curveLabel() ?: name 
             }
             TextButton(onClick={
                 val ok=context.applyPhoneCurve(preset.shortTitle(),preset.frequencies,preset.gains)
+                deepBass=false
                 onPhone=preset.takeIf { ok }
                 notice=if (ok) null else "Couldn’t map this curve to Phone EQ."
             },enabled=applying==null,modifier=Modifier.fillMaxWidth().semantics {

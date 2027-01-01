@@ -28,7 +28,7 @@ private val heyModels by lazy {
         HeyModel(0x065014,"OnePlus Nord Buds 3",voice,ancFirst,dual,3),
         HeyModel(0x064414,"OnePlus Nord Buds 3 Pro",voice,offFirst,listening,3),
         HeyModel(0x065854,"OnePlus Nord Buds 3r",bass,switches=dual),
-        HeyModel(0x067014,"OnePlus Nord Buds 4",voice,offFirst,listening),
+        HeyModel(0x067014,"OnePlus Nord Buds 4",listOf("Balanced","Serenade","Bass Mode"),offFirst,listening),
         HeyModel(0x066814,"OnePlus Nord Buds 4 Pro",bass,offFirst,listening),
         HeyModel(0x062014,"OnePlus Buds Pro 2",bold,offFirst,listening),
         HeyModel(0x063414,"OnePlus Buds Pro 2R",bold,offFirst,listening),
@@ -69,14 +69,27 @@ internal fun heyProfile(name: String): HardwareProfile? {
     return HardwareProfile(model.name.substringBefore(' '),UUID.fromString(Protocol.UUID)) {
         val stream = FrameStream()
         var seq = 0
-        fun request(command: Int, vararg args: Int): List<Int>? {
+        var silentId = false
+        fun matchesId(data:List<Int>) = data.size >= 3 && data[0]+256*data[1]+65536*data[2] == model.id
+        fun request(command: Int, vararg args: Int, optionalId: Boolean = false): List<Int>? {
             val n = ++seq
             send(bytes(0xaa,7+args.size,0,0,command,command shr 8,n,args.size,0,*args))
+            if (optionalId) {
+                // Some Nord 4 firmware answers battery queries but never replies to 0103.
+                val deadline = System.nanoTime() + 450_000_000L
+                while (input.available()==0 && System.nanoTime()<deadline) Thread.sleep(25)
+                if (input.available()==0) {
+                    silentId = true
+                    return null
+                }
+            }
             val byte = ByteArray(1)
             var result: List<Int>? = null
             repeat(8192) {
                 input.readFully(byte)
                 stream.consume(byte,1) { cmd, index, body ->
+                    if (silentId && cmd==0x8103 && index==2 &&
+                        (body.firstOrNull()!=0 || !matchesId(body.drop(1)))) throw IOException("Unexpected model")
                     if (index == n && cmd == (command or 0x8000)) result = body
                 }
                 result?.let { return if (it.firstOrNull() == 0) it.drop(1) else null }
@@ -84,17 +97,22 @@ internal fun heyProfile(name: String): HardwareProfile? {
             throw IOException("No HeyMelody reply")
         }
         val capabilities = request(0x0100) ?: return@HardwareProfile
-        val id = request(0x0103) ?: return@HardwareProfile
-        if (id.size < 3 || id[0]+256*id[1]+65536*id[2] != model.id) return@HardwareProfile
+        val nord = reading && model.id == 0x067014 &&
+            capabilities == listOf(0xff,0x77,0xd0,0xab,0x45,0x14,0x02,0x8e)
+        val id = request(0x0103, optionalId=nord)
+        if (!silentId && (id==null || !matchesId(id))) return@HardwareProfile
         fun has(bit: Int) = (capabilities.getOrNull(bit/8) ?: 0) and (1 shl (bit%8)) != 0
         if (reading) request(0x0106)?.let { battery ->
             if (battery.isNotEmpty() && battery[0] in 1..3 && battery.size == 1+2*battery[0]) {
-                for (i in 1 until battery.size step 2) {
-                    val label = listOf("Left","Right","Case").getOrNull(battery[i]-1) ?: continue
-                    cell(label,(battery[i+1] and 127).takeIf { it > 0 })
+                val parts=battery.drop(1).chunked(2)
+                if (parts.all { it.first() in 1..3 } && parts.distinctBy { it.first() }.size==parts.size) {
+                    for ((part,level) in parts) {
+                        cell(listOf("Left","Right","Case")[part-1],(level and 127).takeIf { it > 0 })
+                    }
                 }
             }
         }
+        if (silentId || batteryOnly) return@HardwareProfile
         if (has(8) && model.noise.isNotEmpty() && wants(NOISE)) {
             fun readNoise(): Int? {
                 val data = request(0x010c,1,1) ?: return null

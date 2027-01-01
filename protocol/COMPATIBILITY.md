@@ -8,12 +8,15 @@ The selected Bluetooth address owns its phone EQ, A/B history, custom curve draf
 
 ### Android hardware controls
 
-In **Buds**, choose the paired headset that Android is using for media. End any call. Tap **Read earbud settings** and wait up to nine seconds. If necessary, close the manufacturer's app so it releases its Bluetooth connection. Repeat the check after pressing a hardware button, switching devices or returning to the app.
+In **Buds**, choose the paired headset Android uses for media. End any call. Build 16 checks for settings automatically on supported models. If necessary, close the manufacturer's app so it releases its Bluetooth connection and use **Read earbud settings** or **Refresh earbud settings**. A service lookup, several battery sources and a settings read can take a few seconds each.
 
 | Family and example names | What the beta can read or change | Extra checks |
 | --- | --- | --- |
 | Skullcandy Sesh ANC, Sesh ANC Active, Push ANC Active | Reported battery levels (beta), noise, Game mode and an existing earbud EQ preset | Airoha service, module replies, known chip and preset table for EQ |
-| Samsung Galaxy Buds, Buds+, Live, Pro, Buds2, FE, Core and selected Buds3 and Buds4 models | Earbud levels, case on newer models, ambient sound or noise control, preset EQ and Game mode where present | Extended status with a valid checksum and model-specific offsets |
+| Samsung Galaxy Buds, Buds+, Live, Pro, Buds2, FE, Core and selected Buds3 and Buds4 models | Earbud levels, case on newer models, ambient sound or noise control, preset EQ and Game mode where present | Basic status can supply battery alone. Settings require extended status with a valid checksum and model-specific offsets |
+| boAt Nirvana Crystl, Ion, Ion ANC, Ion ANC Pro, Iris, Rockerz 150 Pro, 255 ANC, Trinity Gen 2 and Trinity Grande | Battery plus a model-specific subset of ANC, ambient, in-ear detection, dual connection and spatial audio | WuQi service, valid battery response, checksum, supported status and matching readback |
+| boAt Airdopes Flex 454 ANC, Nirvana 525ANC, Lucid, Space, Rockerz 255 Pro+, 330 Pro, 333 and 333 Pro | Primary bud or headset level and, when available on true wireless pairs, case battery | Airoha protocol and matching component replies. Rockerz 518 keeps phone controls |
+| AirPods and Noise | Phone tools. Approximate AirPods battery on a manual scan and links to Noise Audio on supported Master Buds | No proprietary settings writes. A private address can belong to another person |
 | OnePlus Buds 3 / 4, Nord Buds and selected OPPO Enco models | Battery, noise, factory EQ, Game mode, wear detection and dual connection according to model | Product ID, capability bits, per-model settings, matching command and sequence |
 | Nothing Ear and CMF Buds families with checksummed replies | Battery, noise strength and transparency, Game mode and wear detection | Product ID, frame sequence, response code and checksum |
 | Huawei FreeBuds, FreeLace Pro 2, FreeClip and FreeArc selections | Battery, plus noise control on models that report the two-byte mode | Packet integrity and tag lengths. Legacy one-byte noise commands are excluded |
@@ -30,7 +33,7 @@ See the [app and protocol evidence](APPS.md) and [test results](../VERIFICATION.
 
 ### Skullcandy beta
 
-Android checks battery automatically and offers a manual settings check on Sesh ANC, Sesh ANC Active and Push ANC Active. The check requires an audio device with a matching Bluetooth name, a bond, the selected media route and the Airoha serial service. An Android alias alone cannot enable it. Bluetooth names and service identifiers do not authenticate a model. Use only with your own known earbuds.
+Android checks battery and settings automatically on Sesh ANC, Sesh ANC Active and Push ANC Active. The check requires an audio device with a matching Bluetooth name, a bond, the selected media route and the Airoha serial service. An Android alias alone cannot enable it. Bluetooth names and service identifiers do not authenticate a model. Use only with your own known earbuds.
 
 The app checks noise and low-latency modes independently. On known chip layouts it reads the audio path and preset table, then the active group. A Sesh ANC with the expected three groups offers Music, Podcast and Movie. On the two Active models the third preset is Bass boost. A recognized fourth custom group can be recalled. Enco Pod never writes the filter coefficients or replaces stored presets on these models.
 

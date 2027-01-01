@@ -1,6 +1,54 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 15
+## Current Android build 16
+
+The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.16) is 3,204,936 bytes. SHA-256 is `f33e4e089de35001567e4be938a754936e3bea19a2769746f296b7ee92c87805`. The package is `dev.encopod`, version 0.1.6-beta, code 16, min SDK 28 and target SDK 36. APK Signature Scheme v2 verification passed with the existing release certificate. The manifest permission list is unchanged from build 15.
+
+| Check | Result |
+| --- | --- |
+| Android build | 166 unit tests passed. Release lint reported zero errors and ten dependency warnings. New tests cover missing and contradictory OnePlus IDs, Samsung basic status, boAt framing and confirmation, private signal expiry, AirPods orientation, Fast Pair reports and companion links. |
+| Website, Windows and iOS | 29 player and site checks and 15 Windows Bluetooth and name tests passed. The iOS validator checked project files, Swift syntax and curve parity. An Xcode build and device tests remain outstanding. |
+| Release files | Inspection of the APK confirmed package, version and SDK levels. The separately signed offline bundle passed bundletool, signer, permission and 16 KB alignment checks. Split extraction passed for ten configurations across API 28–36. No Play submission was made. |
+| Android 15 upgrade | Selected a simulated Sesh ANC and applied Deep bass in build 15. Installing signed build 16 over it preserved both choices. The Buds tab displayed L 88%, R 60%, Case 51% and automatically loaded noise control, Game mode and the Music EQ preset. |
+| Android 15 virtual AirPods | With a separate private advertiser sending a synthetic AirPods Pro 2 status, the signed app showed an unverified candidate. Selecting it showed approximate L 30% charging, R 80% and Case 50%. The values disappeared after the advertiser stopped. |
+| Android 16 virtual Nord Buds 4 | A simulated A2DP device advertised the OnePlus control service. It answered the handshake, ignored the product ID and returned battery parts in a different order, including a charging bit. The Buds screen displayed L 86%, R 90%, Case 39%. The capture showed only three read requests. The connection offered no unverified writes. |
+
+The release APK inspection recorded 3,210 classes and 87 resources. The local evidence identifier is `ev_cb4cf54b93d68bbceecbec1eb147029b105163b61e1050be30b28f23f23c62e1`.
+
+The regular debug suites on Android 15 and 16 each reported 58 tests, including 56 passes and two opt-in Bluetooth checks. Both opt-in checks then passed separately on both versions. The first run of the permission test assumed the route address was always masked. A probe confirmed that the Android 15 image exposed the correct address before permission, while the Android 16 image initially masked it. The test now validates the address against the selected pair in either case and still requires masking on the Android 16 test image.
+
+### Phone EQ output on Android 15 and 16
+
+The [virtual Bluetooth probe](protocol/ANDROID-SIGNAL-EQ-UPDATES.md#repeat-the-bluetooth-audio-test) sent twelve test bursts to a silent simulated Sesh ANC. Measurements below are the low-to-high level difference in the decoded Bluetooth audio in dB. The test exercised the six-band **Use on phone** conversion with deliberately opposite curves. All four combinations met the required 6 dB contrast in both directions. This checks Android's output in the test environment. Apps that bypass Android effects and real earbud firmware can still behave differently.
+
+| Android | Audio path | Flat | Bass curve | Treble curve |
+| --- | --- | ---: | ---: | ---: |
+| 15 | Shared | 0.00 | +12.00 | −12.00 |
+| 15 | Shared with Compatibility EQ | +0.01 | +17.52 | −15.04 |
+| 15 | Player session | +0.01 | +12.00 | −12.00 |
+| 15 | Player session with Compatibility EQ | +0.01 | +17.54 | −15.07 |
+| 16 | Shared | 0.00 | +11.99 | −11.99 |
+| 16 | Shared with Compatibility EQ | 0.00 | +17.54 | −15.03 |
+| 16 | Player session | 0.00 | +11.99 | −11.99 |
+| 16 | Player session with Compatibility EQ | +0.01 | +17.54 | −15.05 |
+
+### Private address regression on Android 16
+
+In the lab a second simulated radio used the same Nord Buds name and a separate address. Android delivered 25 events in one scan, but the first implementation showed none. A test probe measured +20 dBm, complete reports and fresh timestamps. Bluetooth advertisements accept [−127 through +126 dBm](https://developer.android.com/reference/android/bluetooth/le/ScanResult#getRssi()). The fix separates this range from Classic link RSSI, where zero can be neutral.
+
+After upgrading the Android 16 emulator from build 15 to signed build 16, the paired Nord reported 86%, 90% and 39%. Selecting the nearby signal displayed a separate unverified Fast Pair report of 70%, 25% and 9%. Stopping that second radio cleared the candidate within six seconds. These are simulated readings, unrelated to any real person's batteries.
+
+### Physical OPPO checks
+
+On an Enco Buds3 Pro+ with firmware 110.110.100, the earbud protocol and a read-only Fast Pair Message Stream both returned 100% left, 100% right, case unavailable. A separate same-name BLE signal had a median near −47 dBm. Its address did not match the bond or the address supplied by the stream. The app treats a name-only candidate as unverified. A phone-side signal measurement with these physical buds remains unconfirmed.
+
+The earbuds acknowledged existing EQ changes through both selected-ID and preset-list reads. Reconnecting confirmed that Clear Vocals was restored with the original three curves intact. Two slots had identical gains across all six bands. The third raised the high end despite its Bass label. A brief low-volume microphone comparison produced inconsistent levels. Repeated Original Sound trials differed by about 24 dB at 1 kHz. The measurements cannot establish whether this firmware audibly applies the saved gains. No microphone recording was kept.
+
+### Scope
+
+The new [boAt, OnePlus, Samsung and Noise paths](protocol/MULTIBRAND-16.md) and [Apple broadcast support](protocol/BATTERY-ADS-16.md) need checks against physical devices and firmware revisions. Noise Audio and Apple support links do not enable private firmware commands. A permission or store restriction on the phone can prevent direct APK installation. The web player processes audio opened in the player.
+
+## Android build 15
 
 The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.15) is 3,188,488 bytes. SHA-256 is `94fdee13984beef0100b353a9f2e5c62d80a094410b1a2bd8361799cc6929bcd`. The package is `dev.encopod`, min SDK 28 and target SDK 36. APK signature verification confirmed the same v2 signer as build 14. The only additional permission is Internet for the direct APK's [update checker](protocol/ANDROID-SIGNAL-EQ-UPDATES.md#app-updates).
 

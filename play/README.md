@@ -1,6 +1,6 @@
 # Enco Pod for Google Play
 
-The signed [Android build 15](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.15) is distributed free through GitHub. It targets Android 16 and runs from Android 9. Its application ID is `dev.encopod`. [Use the web player](https://lalitkishore2.github.io/enco-pod/player/) to play local files without installing an APK.
+The signed [Android build 16](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.16) is distributed free through GitHub. It targets Android 16 and runs from Android 9. Its application ID is `dev.encopod`. [Use the web player](https://lalitkishore2.github.io/enco-pod/player/) to play local files without installing an APK.
 
 Google Play publication is on hold. The following notes document the optional Play bundle for version 0.1.6-beta. No Play Console registration is needed to download the APK from GitHub.
 
@@ -13,7 +13,7 @@ Use JDK 17, Android SDK platform 36, Build Tools 35.0.0 and 36.0.0, Python 3 and
 From the repository root in PowerShell, with `ANDROID_HOME` and `JAVA_HOME` configured, run
 
 ```powershell
-$out = Join-Path $PWD "release/Play-0.1.6-beta-15"
+$out = Join-Path $PWD "release/Play-0.1.6-beta-16"
 .\android\package.ps1 -Destination $out -IncludeBundle
 python play/check_bundle.py $out $env:BUNDLETOOL_JAR
 ```

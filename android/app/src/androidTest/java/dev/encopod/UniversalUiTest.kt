@@ -64,7 +64,7 @@ class UniversalUiTest {
 
     @Test fun unknownModelsNeverShowHardwareChanges() {
         ui.setContent { EncoTheme {
-            HardwareControls(PairedOutput("03:00:00:00:00:00","Unknown Buds",true),ready=true)
+            HardwareControls(PairedOutput("03:00:00:00:00:00","Unknown Buds",true),true,null,false)
         } }
         ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
         ui.onNodeWithText("Noise control").assertDoesNotExist()
@@ -141,9 +141,19 @@ class UniversalUiTest {
         }
     }
 
+    @Test fun automaticControlsShowOnlyValuesTheDeviceReturned() {
+        val pair = PairedOutput("03:00:00:00:00:00","OnePlus Nord Buds 4",true)
+        val initial = HardwareResult(BudReply(listOf(BudControl(ONBOARD_EQ,listOf("Balanced","Serenade","Bass Mode"),1))))
+        ui.setContent { EncoTheme { HardwareControls(pair,true,initial,false) } }
+        ui.onNodeWithText("Serenade").assertExists()
+        ui.onNodeWithText("Refresh earbud settings").assertExists()
+        ui.onNodeWithText("ANC").assertDoesNotExist()
+        ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
+    }
+
     @Test fun seshDoesNotOfferHardwareWritesWhenMusicIsUnavailable() {
         val pair = PairedOutput("03:00:00:00:00:00","Sesh ANC",true)
-        ui.setContent { EncoTheme { HardwareControls(pair,ready=false) } }
+        ui.setContent { EncoTheme { HardwareControls(pair,false,null,false) } }
         ui.onNodeWithText("hold either",substring=true).assertExists()
         ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
         ui.onNodeWithText("Game mode").assertDoesNotExist()

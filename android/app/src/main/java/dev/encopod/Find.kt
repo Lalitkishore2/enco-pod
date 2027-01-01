@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelUuid
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
@@ -129,7 +130,7 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
     Panel {
         Label("Nearby signal")
         Note("Search for 25 seconds using Bluetooth and precise location. A stronger signal can mean you’re closer. Readings stay on this screen.")
-        if (address != null) key(address) { Radar(address,state.audio) } else Note("Select a paired device first.")
+        if (address != null) key(address) { Radar(address,state.audio,state.title) } else Note("Select a paired device first.")
     }
 }
 
@@ -198,8 +199,13 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
     usablePairAddress(selected) && selected.equals(reported,true) && rssi in -127..-1
 
 @SuppressLint("MissingPermission")
-@Composable private fun Radar(address: String, connected: Boolean) {
+@Composable internal fun Radar(address: String, connected: Boolean, title:String, batteryOnly:Boolean=false) {
     val context = LocalContext.current
+    val scope=rememberCoroutineScope()
+    val reports=remember(address,title) { NearbyReports(title) }
+    var matches by remember { mutableStateOf(emptyList<NearbyReading>()) }
+    var candidate by remember { mutableStateOf<String?>(null) }
+    var pairedCells by remember { mutableStateOf<RadioBattery?>(null) }
     val permissions = if (Build.VERSION.SDK_INT >= 31) locationPermissions + Manifest.permission.BLUETOOTH_SCAN else locationPermissions
     fun allowed() = permissions.all { context.granted(it) } && context.hasBluetooth()
     var scan by remember { mutableStateOf(false) }
@@ -215,6 +221,9 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
         locationOff = manager == null || !LocationManagerCompat.isLocationEnabled(manager)
         last=null
         level=null
+        matches=emptyList()
+        candidate=null
+        pairedCells=null
         linkResponded=false
         info=when {
             !allowed() -> "Allow Nearby devices and precise location to measure the signal."
@@ -228,7 +237,7 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
         start()
     }
     if (scan) {
-        LifecycleResumeEffect(address) {
+        LifecycleResumeEffect(address,title,connected) {
             val adapter = context.adapter
             val device = runCatching { adapter?.bondedDevices?.singleOrNull { it.address==address } }.getOrNull()
             val scanner = runCatching { adapter?.bluetoothLeScanner }.getOrNull()
@@ -237,10 +246,18 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
             var receiver: BroadcastReceiver? = null
             var gatt: BluetoothGatt? = null
             var linked = false
+            var airAddress:String? = null
+            var stream:Job?=null
+            var bleSeen=0L
             var fallback: Runnable? = null
             val handler = Handler(Looper.getMainLooper())
-            fun report(id:String?, rssi:Int, link:Boolean=false) {
-                if (active && scan && context.selected==address && signalMatches(address,id,rssi)) {
+            fun report(id:String?, rssi:Int, link:Boolean=false, advertised:Boolean=false) {
+                val valid=if (advertised) advertisementRssi(rssi) && usablePairAddress(address) &&
+                    (address.equals(id,true) || airAddress.equals(id,true)) else signalMatches(address,id,rssi)
+                if (active && scan && context.selected==address && id!=null && valid) {
+                    val now=SystemClock.elapsedRealtime()
+                    if (link && now-bleSeen<4500) return
+                    if (!link) bleSeen=now
                     level = rssi
                     relative = link
                     last = if(link) "link RSSI $rssi" else "$rssi dBm"
@@ -250,10 +267,22 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
             }
             val callback = object: ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    report(result.device.address,result.rssi)
+                    if (!active || !scan || !allowed() || context.selected!=address) return
+                    val now=SystemClock.elapsedRealtime()
+                    val at=result.timestampNanos/1_000_000
+                    if (now-at !in 0..4500L || result.dataStatus!=ScanResult.DATA_COMPLETE) return
+                    val id=runCatching { result.device.address }.getOrNull() ?: return
+                    val record=result.scanRecord
+                    val apple=if (reports.apple) record?.getManufacturerSpecificData(76)?.let(::airPodsReport) else null
+                    val battery=apple ?: record?.getServiceData(ParcelUuid(fastPairId))?.let(::fastPairCells)
+                        ?.takeIf { it.isNotEmpty() }?.let { RadioBattery("Fast Pair",it) }
+                    if (address.equals(id,true) || airAddress.equals(id,true)) {
+                        report(id,result.rssi,advertised=true)
+                        if (battery!=null) pairedCells=battery
+                    } else reports.accept(id,record?.deviceName,result.rssi,at,battery)
                 }
                 override fun onBatchScanResults(results: MutableList<ScanResult>) {
-                    results.lastOrNull { it.device.address.equals(address,true) }?.let { report(it.device.address,it.rssi) }
+                    results.forEach { onScanResult(ScanSettings.CALLBACK_TYPE_ALL_MATCHES,it) }
                 }
                 override fun onScanFailed(errorCode: Int) {
                     if (active && scan && !linked) info="Bluetooth advertising scan unavailable ($errorCode)."
@@ -271,14 +300,26 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
                 scan=false
             } else {
                 val type = runCatching { device.type }.getOrNull()
-                if (type!=BluetoothDevice.DEVICE_TYPE_CLASSIC) runCatching {
-                    val filter = ScanFilter.Builder().setDeviceAddress(address).build()
+                if (connected) stream=scope.launch {
+                    val result=context.fastPair(address,wantAddress=true)
+                    if (active && scan && context.selected==address) {
+                        airAddress=result.address
+                        if (result.cells.isNotEmpty()) pairedCells=RadioBattery("Fast Pair",result.cells)
+                    }
+                }
+                // Even Classic media devices can advertise on a second, private BLE address.
+                runCatching {
+                    val filters=mutableListOf(ScanFilter.Builder().setDeviceAddress(address).build(),
+                        ScanFilter.Builder().setServiceData(ParcelUuid(fastPairId),byteArrayOf()).build())
+                    if (title.isNotBlank()) filters+=ScanFilter.Builder().setDeviceName(title).build()
+                    if (isModel(title)) filters+=ScanFilter.Builder().setDeviceName("OPPO $MODEL").build()
+                    if (reports.apple) filters+=ScanFilter.Builder().setManufacturerData(76,bytes(7,25,1)).build()
                     val settings=ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                     if (adapter.isLeExtendedAdvertisingSupported) settings.setLegacy(false)
-                    scanner?.startScan(listOf(filter),settings.build(),callback)
+                    scanner?.startScan(filters,settings.build(),callback)
                 }.onFailure { info="Couldn’t start the Bluetooth advertising scan." }
                 // Connected devices often stop advertising. Read only the selected bond's link.
-                if (connected) {
+                if (connected && !batteryOnly) {
                     val link = object: BluetoothGattCallback() {
                         override fun onConnectionStateChange(client:BluetoothGatt,status:Int,newState:Int) {
                             if (!active || client!==gatt) return
@@ -310,7 +351,7 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
                             }
                         }.also { handler.postDelayed(it,7000) }
                     }
-                } else if (type!=BluetoothDevice.DEVICE_TYPE_LE) runCatching {
+                } else if (!batteryOnly && type!=BluetoothDevice.DEVICE_TYPE_LE) runCatching {
                     // Classic inquiry can interrupt streaming. Avoid starting it during media or a call.
                     val audio=context.mediaManager
                     if (audio.isMusicActive || audio.mode!=android.media.AudioManager.MODE_NORMAL) {
@@ -332,6 +373,10 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
             }
             onPauseOrDispose {
                 active=false
+                stream?.cancel()
+                reports.clear()
+                matches=emptyList()
+                candidate=null
                 fallback?.let { handler.removeCallbacks(it) }
                 handler.removeCallbacks(poll)
                 runCatching { gatt?.close() }
@@ -344,9 +389,14 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
         LaunchedEffect(Unit) {
             repeat(25) {
                 delay(1000)
-                if (SystemClock.elapsedRealtime()-seen > 4500) level=null
+                val now=SystemClock.elapsedRealtime()
+                if (now-seen > 4500) level=null
+                matches=reports.fresh(now)
+                if (matches.none { it.id==candidate }) candidate=null
             }
-            info=last?.let { "Search ended. Last signal $it." } ?: when {
+            info=when {
+                batteryOnly -> if (pairedCells!=null) "Scan ended." else "No confirmed battery report. Open the case and scan again."
+                last!=null -> "Search ended. Last signal $last."
                 linkResponded -> "Bluetooth responded without a usable signal level. Try the find sound above."
                 connected -> "This connection didn’t report signal strength. Try the find sound above."
                 info.isNotEmpty() -> info
@@ -354,23 +404,40 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
             }
             scan=false
         }
-        val accent = Accent
-        val grid = AccentSurface
-        Canvas(Modifier.fillMaxWidth().height(122.dp)) {
-            val strength = level?.let { ((it+100)/55f).coerceIn(0f,1f) } ?: 0f
-            repeat(4) { i ->
-                drawCircle(if (strength > i/4f) accent else grid, size.height*(.12f+.11f*i),style=Stroke(3.dp.toPx()))
+        val selected=matches.firstOrNull { it.id==candidate }
+        val signal=level ?: selected?.level
+        if (!batteryOnly) {
+            val accent = Accent
+            val grid = AccentSurface
+            Canvas(Modifier.fillMaxWidth().height(122.dp)) {
+                val strength = signal?.let { ((it+100)/55f).coerceIn(0f,1f) } ?: 0f
+                repeat(4) { i ->
+                    drawCircle(if (strength > i/4f) accent else grid, size.height*(.12f+.11f*i),style=Stroke(3.dp.toPx()))
+                }
+                drawCircle(accent,4.dp.toPx(), Offset(size.width/2,size.height/2))
             }
-            drawCircle(accent,4.dp.toPx(), Offset(size.width/2,size.height/2))
+            Note(signal?.let {
+                if (level==null) "Possible match · $it dBm"
+                else if(relative) "Link RSSI $it · Look for a rising number as you move."
+                else "$it dBm · " + when { it > -55 -> "Strong"; it > -75 -> "Moderate"; else -> "Weak" }
+            } ?: if (linkResponded) "Connected. Waiting for a usable signal level…" else "Listening for your pair…")
+        } else if (pairedCells==null) Note("Looking for a battery report. Keep the case open near the phone.")
+        if ((level==null || pairedCells==null) && matches.isNotEmpty()) {
+            Note("Possible matches use a private address. Move your device and watch the signal before choosing. These readings stay separate from your paired device.")
+            for ((i,item) in matches.withIndex()) key(item.id) {
+                TextButton({ candidate=if (item.id==candidate) null else item.id },Modifier.fillMaxWidth()) {
+                    Text((if (item.id==candidate) "✓ " else "") + item.name + " · " + (i+1) + " · " + item.level + " dBm")
+                }
+            }
+            selected?.let {
+                Label(it.battery?.let { b -> "Unverified · "+b.label } ?: "No battery data in this signal.")
+            }
         }
-        Note(level?.let {
-            if(relative) "Link RSSI $it · Look for a rising number as you move."
-            else "$it dBm · " + when { it > -55 -> "Strong"; it > -75 -> "Moderate"; else -> "Weak" }
-        } ?: if (linkResponded) "Connected. Waiting for a usable signal level…" else "Listening for your pair…")
     }
+    pairedCells?.let { Label("Last paired report · "+it.label) }
     if (info.isNotEmpty()) Note(info)
     if (locationOff) Action("Location settings") { context.settings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }
-    Action(if(scan) "Stop search" else "Search nearby") {
+    Action(if(scan) "Stop search" else if (batteryOnly) "Scan for battery" else "Search nearby") {
         if (scan) scan=false else if (allowed()) start() else request.launch(permissions)
     }
 }

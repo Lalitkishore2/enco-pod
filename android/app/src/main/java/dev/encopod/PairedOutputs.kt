@@ -233,9 +233,6 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     }
     Note(caption)
     if (state.generic && state.audio) StandardBattery(state,address,pair,ready)
-    if (state.generic && state.audio && pair != null) {
-        key(pair.address,pair.title) { HardwareControls(pair, ready) }
-    }
     Panel {
         PhoneEqualizer(quick = true)
         HorizontalDivider(color = RuleColor)
@@ -254,6 +251,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         if (!state.audio) Action("Check connection", onClick=retry)
         TextButton({ context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Bluetooth settings") }
     }
+    if (pair!=null && state.generic && pair.address==address) MoreDeviceSettings(pair)
 }
 
 @Composable private fun MediaButtons(address: String?) {

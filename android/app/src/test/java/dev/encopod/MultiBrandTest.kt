@@ -32,6 +32,50 @@ class MultiBrandTest {
         assertNotNull(hardwareProfile("OnePlus Buds 3"))
     }
 
+    @Test fun galaxyBasicStatusGivesOnlyBattery() {
+        val body=hexBytes("60 01 38 62 00 00 00 32")
+        val check=body.xmodem()
+        val data=(bytes(0xfd,10,0x10)+body+bytes(check,check shr 8,0xdd)).joinToString("") { "%02x".format(it) }
+        val result=run("Galaxy Buds3 Pro",data)
+        assertEquals(mapOf("Left" to 56,"Right" to 98,"Case" to 50),result.battery)
+        assertTrue(result.controls.isEmpty() && packets.isEmpty())
+        assertTrue(run("Galaxy Buds3 Pro",data.replace("3862","3863")).empty)
+    }
+
+    @Test fun boatAirohaOnlyRequestsBattery() {
+        val report="055b0400d40c0001 055d0500d60c00003c 055d04000b000033"
+        val tws=run("boAt Airdopes Flex 454 ANC",report)
+        assertEquals(mapOf("Right" to 60,"Case" to 51),tws.battery)
+        assertTrue(tws.controls.isEmpty())
+        assertEquals(3,packets.size)
+        assertNull(run("boAt Airdopes Flex 454 ANC",report.dropLast(2)+"00").battery["Case"])
+        assertEquals(mapOf("Device" to 60),run("Rockerz 333 Pro",report).battery)
+        assertEquals(2,packets.size)
+    }
+
+    @Test fun boatWuqiHasFixedReadOrderAndRequiresReadback() {
+        fun reply(id:Int,vararg data:Int):String {
+            val head=bytes(9,255,0,0,1,1,id,10+data.size,0,*data)
+            return (head+head.sum().toByte()).joinToString("") { "%02x".format(it) }
+        }
+        val hello=reply(5,80,91,45)
+        val model="boAt Nirvana Ion ANC"
+        val before=run(model,hello+reply(12,1)+reply(9,0)+reply(10,1))
+        assertEquals(listOf("ANC","Off","On"),before.controls.map { it.current })
+        assertEquals(mapOf("Left" to 80,"Right" to 91,"Case" to 45),before.battery)
+        assertArrayEquals(hexBytes("08ee00000001050a0006"),packets.first())
+        val change=BudChange(before.controls.first(),2)
+        assertTrue(run(model,hello+reply(12,1)+reply(12,2),change).confirmed)
+        assertArrayEquals(hexBytes("08ee00000002050b00020a"),packets[2])
+        assertFalse(run(model,hello+reply(12,1),change).confirmed)
+        assertFalse(run(model,hello+reply(12,0),change).confirmed)
+        assertEquals(2,packets.size)
+        assertTrue(run(model,hello.dropLast(2)+"00").empty)
+        assertNull(run(model,reply(5,80,90,0)).battery["Case"])
+        assertNull(hardwareProfile("boAt Nirvana Ion ANC X"))
+        assertNull(hardwareProfile(model)!!.select(listOf(serialPort)))
+    }
+
     @Test fun galaxyRequiresAnActualValueAfterWriting() {
         val status = "fd1010610a04645a0100113800031122012155dd"
         val model = "Galaxy Buds2 Pro"
@@ -135,6 +179,38 @@ class MultiBrandTest {
         assertEquals(2,packets.size)
         assertFalse(run(model,hello+noise.dropLast(2)+"aa",change).confirmed)
         assertEquals(3,packets.size)
+    }
+
+    @Test fun nord4SilentIdAllowsOnlyCorrelatedBatteryWithMatchingSignature() {
+        val hello="aa100000008101090000ff77d0ab4514028e"
+        val battery="aa0f00000681030800000302da016403ff"
+        val model="OnePlus Nord Buds 4"
+        val profile=hardwareProfile(model)!!
+        val stream=java.io.PipedInputStream()
+        java.io.PipedOutputStream(stream).use { out ->
+            val wire=BudWire(DataInputStream(stream),null) {
+                packets.add(it)
+                when (it.le(4)) {
+                    0x0100 -> out.write(hexBytes(hello))
+                    0x0106 -> out.write(hexBytes(battery))
+                    0x0103 -> Unit
+                    else -> fail("Unexpected command")
+                }
+            }
+            val result=profile.run(wire,profile.services.first())
+            assertEquals(mapOf("Left" to 100,"Right" to 90),result.battery)
+            assertTrue(result.controls.isEmpty())
+            assertEquals(listOf(0x100,0x103,0x106),packets.map { it.le(4) })
+        }
+        val valid="aa0b0000038102040000147006"
+        assertTrue(run(model,hello+valid.replace("147006","146806")+battery).empty)
+        assertEquals(2,packets.size)
+        assertEquals(90,run(model,hello+valid+battery).battery["Right"])
+        assertTrue(run(model,hello+valid+battery.replace("02da","01da")).battery.isEmpty())
+        assertTrue(run(model,hello.replace("ff77","fe77")).empty)
+        assertEquals(2,packets.size)
+        assertTrue(run(model,hello,BudChange(BudControl(GAME,offOn,0),1)).empty)
+        assertEquals(2,packets.size)
     }
 
     @Test fun heyMelodyChecksModelCapabilityAndModelSpecificPresetIndex() {

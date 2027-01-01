@@ -69,7 +69,7 @@ internal fun hardwareProfile(name: String): HardwareProfile? {
         "sesh anc" -> skullProfile(false)
         "sesh anc active", "push anc active" -> skullProfile(true)
         else -> galaxyProfile(model) ?: nothingProfile(model) ?: huaweiProfile(model)
-            ?: sonyProfile(model) ?: boseProfile(model) ?: heyProfile(model)
+            ?: sonyProfile(model) ?: boseProfile(model) ?: heyProfile(model) ?: boatProfile(model)
     }
 }
 

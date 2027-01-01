@@ -70,6 +70,13 @@ private fun BudWire.galaxyRead(legacy: Boolean, wanted: Int, offset: Int = -1): 
         if (input.readUnsignedByte() != (if (legacy) 0xee else 0xdd) ||
             body.xmodem() != frame.le(count-2)) throw IOException("Galaxy integrity")
         val id = body.u(0)
+        // A basic report can arrive on its own. Never infer controls from it.
+        if (reading && wanted==0x61 && id==0x60 && body.size >= (if (legacy) 7 else 8)) {
+            cell("Left",body.u(2).takeIf { it > 0 })
+            cell("Right",body.u(3).takeIf { it > 0 })
+            if (!legacy) cell("Case",body.u(7).takeIf { it > 0 })
+            if (batteryOnly && reply.battery.isNotEmpty()) return byteArrayOf()
+        }
         if (wanted == 0x61 && id == wanted) return body.copyOfRange(1,body.size)
         if (wanted == 0x61) return@repeat
         if (id == 0x61 && body.size >= 14 && offset in 0..12) return bytes(body.u(1+offset))

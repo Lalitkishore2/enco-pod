@@ -109,17 +109,24 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
     var busy by remember(address) { mutableStateOf(false) }
     var refresh by remember(address) { mutableIntStateOf(0) }
     val profile = remember(pair,ready) { if (ready) pair?.hardware else null }
+    var initial by remember(pair,ready) { mutableStateOf<HardwareResult?>(null) }
     LifecycleResumeEffect(address,profile,refresh) {
         val check = scope.launch {
             if (address == null) return@launch
+            initial=null
+            var first=true
             while (isActive && address == context.selected && address == ListeningSession.address) {
                 busy = true
                 try {
-                    val cells = if (profile != null && pair != null) {
-                        try { context.readHardware(pair,profile,null,batteryOnly=true).reply.battery }
+                    val full=first && profile!=null && profile.brand!="Skullcandy"
+                    val result = if (profile != null && pair != null) {
+                        try { context.readHardware(pair,profile,null,batteryOnly=!full) }
                         catch (e: CancellationException) { throw e }
-                        catch (_: Exception) { emptyMap() }
-                    } else emptyMap()
+                        catch (_: Exception) { HardwareResult() }
+                    } else null
+                    if (full) initial=result
+                    var cells=result?.reply?.battery.orEmpty()
+                    if (ready && cells.isEmpty()) cells=context.fastPair(address).cells
                     val level = if (cells.isEmpty()) try { context.batteryLevel(address) }
                         catch (e: CancellationException) { throw e }
                         catch (_: Exception) { null }
@@ -127,10 +134,16 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
                     ensureActive()
                     if (context.selected == address && ListeningSession.address == address) {
                         BudsLink.status.update {
-                            val current = it.withCells(address,cells)
+                            val current = if (!ready) it else it.withCells(address,cells)
                             if (level == null) current else current.withSystemLevel(address,level)
                         }
                     }
+                    if (first && profile?.brand=="Skullcandy" && pair!=null && result?.reason==null) {
+                        initial=try { context.readHardware(pair,profile,null) }
+                            catch (e:CancellationException) { throw e }
+                            catch (_:Exception) { HardwareResult() }
+                    }
+                    first=false
                 } finally { busy = false }
                 delay(120_000)
             }
@@ -146,8 +159,12 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
             }
         }
         if (!busy && label == null) {
-            Note("Waiting for a battery report. Some devices only send updates when the level changes.")
+            Note("Open the case near your phone. Some devices report battery only when the level changes.")
             TextButton({ context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Check in Android settings") }
         }
+        if (address!=null && (state.hardwareBattery["Left"]==null || state.hardwareBattery["Right"]==null)) {
+            key(address) { Radar(address,state.audio,state.title,batteryOnly=true) }
+        }
     }
+    if (pair!=null) key(pair.address,pair.title) { HardwareControls(pair,ready,initial,busy && initial==null) }
 }

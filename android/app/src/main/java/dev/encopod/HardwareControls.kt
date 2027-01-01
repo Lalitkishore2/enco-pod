@@ -36,7 +36,13 @@ internal suspend fun Context.readHardware(
     val device = bondedAudioCandidates().singleOrNull { it.address == pair.address } ?: return@withContext lost
     val actual = device.pairedOutput(mediaManager.attachedOutputs())
     if (actual.title != pair.title || actual.hardware?.brand != profile.brand) return@withContext lost
-    val service = profile.select(device.uuids.orEmpty().map { it.uuid })
+    fun available()=profile.select(device.uuids.orEmpty().map { it.uuid })
+    // Some phones populate the service cache only after the first connection.
+    if (available()==null && !batteryOnly && device.fetchUuidsWithSdp()) {
+        withTimeoutOrNull(2800) { while (ready() && available()==null) delay(250) }
+    }
+    if (!ready()) return@withContext lost
+    val service = available()
         ?: return@withContext HardwareResult(reason="Android didn’t list a compatible control service. Phone EQ and playback are still available.")
 
     val socket = device.createRfcommSocketToServiceRecord(service)
@@ -66,7 +72,7 @@ internal suspend fun Context.readHardware(
 } }
 
 @Composable
-internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
+internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: HardwareResult?, loading: Boolean) {
     val profile = remember(pair) { pair.hardware } ?: return
     Panel {
         Label("${profile.brand} settings · Beta")
@@ -79,8 +85,8 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
         }
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        var state by remember { mutableStateOf(BudReply()) }
-        var message by remember { mutableStateOf<String?>(null) }
+        var state by remember { mutableStateOf(initial?.reply ?: BudReply()) }
+        var message by remember { mutableStateOf(initial?.reason) }
         var job by remember { mutableStateOf<Job?>(null) }
         LifecycleResumeEffect(pair.address) {
             onPauseOrDispose {
@@ -117,14 +123,24 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
                 job = null
             }
         }
-        if (job == null) {
+        LaunchedEffect(initial,loading) {
+            if (initial!=null && !loading && job==null) {
+                state=initial.reply
+                message=initial.reason
+            }
+        }
+        if (job == null && !loading) {
             for (control in state.controls) key(control.title) {
                 HardwareSetting(control) { next ->
                     if (next != control.selected) refresh(BudChange(control,next))
                 }
             }
             if (state.controls.isNotEmpty()) Note("These settings change the device and may play a voice prompt. Refresh after using its buttons.")
-            else if (message == null) Note("Check which controls this device reports. Reading leaves your settings unchanged.")
+            else if (message == null && state.battery.isNotEmpty())
+                Note("Battery reported. This connection didn’t confirm any controls. Use Phone EQ below.")
+            else if (message == null) Note(if (initial!=null)
+                "No settings reported. Close other earbud apps, keep both buds out of the case and try again."
+                else "Check which controls this device reports. Reading leaves your settings unchanged.")
             message?.let { Note(it) }
             Action(if (state.empty) "Read earbud settings" else "Refresh earbud settings") { refresh() }
         } else {

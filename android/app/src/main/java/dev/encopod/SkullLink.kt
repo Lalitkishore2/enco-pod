@@ -49,7 +49,7 @@ internal class SkullLink(
         return response(0x0901,module)?.firstOrNull()?.toInt()
     }
 
-    fun battery(cell: (String,Int?) -> Unit) {
+    fun battery(cell: (String,Int?) -> Unit, boatSingle:Boolean?=null) {
         send(0x0cd4)
         val side = response(0x0cd4) ?: return
         if (side.size != 2 || side.u(0) != 0 || side.u(1) !in 0..1) return
@@ -61,7 +61,16 @@ internal class SkullLink(
             val reply = response(0x0cd6,indication=true) ?: return
             if (reply.size == 3 && reply.u(0) == 0 && reply.u(1) == role) cell(label,reply.u(2))
         }
-        readBud(0,primary)
+        fun readCase() {
+            send(0x000b)
+            val box = response(0x000b,indication=true) ?: return
+            if (box.size == 2 && box.u(0) == 0 && box.u(1) in 1..100) cell("Case",box.u(1))
+        }
+        readBud(0,if (boatSingle==true) "Device" else primary)
+        if (boatSingle!=null) {
+            if (!boatSingle) readCase()
+            return
+        }
         val chip = readKey(0x1002)?.decodeToString()?.take(6)
         if (chip == "AB1562") {
             // Only relay the fixed battery read to a single, explicitly identified peer.
@@ -79,9 +88,7 @@ internal class SkullLink(
             }
         } else if (chip?.startsWith("AB155") == true || chip?.startsWith("AB158") == true ||
             chip in listOf("AB1565","AB1568")) readBud(1,partner)
-        send(0x000b)
-        val box = response(0x000b,indication=true) ?: return
-        if (box.size == 2 && box.u(0) == 0 && box.u(1) in 1..100) cell("Case",box.u(1))
+        readCase()
     }
 
     fun read(module: Int): SkullMode? {

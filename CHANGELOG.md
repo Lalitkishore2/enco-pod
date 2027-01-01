@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · Android build 16
+
+- [Update your existing installation](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-16.apk) or use **Setup → App updates** from build 15. On Samsung phones that block external installers, the [web player](https://lalitkishore2.github.io/enco-pod/player/) works without an APK.
+- The Buds tab checks compatible headsets for settings while they are selected for media. Only controls reported by the device appear. Added boAt profiles, a battery-only fallback for OnePlus Nord Buds 4 and support for basic Galaxy Buds status.
+- **Scan for battery** checks Fast Pair and AirPods broadcasts. Nearby search also looks for devices using private Bluetooth addresses. Possible matches stay separate from the selected pair.
+- Open model-specific companion apps or support from the Buds tab. Uniform OPPO EQ slots now include a **Try Deep bass on phone** option that leaves every saved earbud preset intact.
+- See [device limits](protocol/COMPATIBILITY.md#android-hardware-controls) and [test coverage](VERIFICATION.md). New profiles are beta and still need physical testing across firmware variants.
+
 ## 0.1.6 beta · Android build 15
 
 - [Install the signed APK](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-15.apk) over your previous beta. For later builds, **Setup → App updates** checks GitHub Pages daily when you open the app. You can switch this off or check manually. Downloads and installation require your action.
