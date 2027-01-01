@@ -43,10 +43,10 @@
    <h1 id="hero">Your buds.<br><span>Your sound.</span></h1>
    <p>Tune your earbuds with a 10-band equalizer, compare presets, and share your sound by QR. Even if your buds came without an app.</p>
    <div class="actions">
-    <a class="pill primary" href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk" download="Enco-Pod.apk"><svg aria-hidden="true"><use href="#android"/></svg>Download APK</a>
-    <a class="pill" href="player/index.html"><svg aria-hidden="true"><use href="#play"/></svg>Open web player</a>
+    <a class="pill primary" href="player/index.html"><svg aria-hidden="true"><use href="#play"/></svg>Open web player</a>
+    <a class="pill" href="#install"><svg aria-hidden="true"><use href="#android"/></svg>Get Android app</a>
    </div>
-   <div class="meta">Android 9+ <b>·</b> 3.07 MB <b>·</b> <a href="#install">Install guide</a></div>
+   <div class="meta">No install needed for the web player <b>·</b> <a href="#webapp">Home screen</a></div>
   </div>
   <picture class="product">
    <source media="(max-width:640px)" srcset="buds-small.webp">
@@ -101,9 +101,20 @@
  <section id="faq" class="wrap questions" aria-labelledby="qtitle">
  <h2 id="qtitle">FAQ</h2>
  <div>
-  <details id="install"><summary>How do I install the Android app?</summary>
-    <p>Download the <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk" download="Enco-Pod.apk">signed 0.1.6 beta APK</a> and open it on Android 9 or later. Pair your earbuds in Bluetooth settings, then select them in Enco Pod. It’s an independent release outside Google Play.</p>
-    <p>Keep Play Protect on. If it blocks the app or flags it as harmful, stop and use the <a href="player/index.html">web player</a>. A matching <a href="SHA256SUMS.txt">SHA-256 checksum</a> verifies file integrity only. See the <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta">GitHub release</a> for the same package and notes.</p>
+  <details id="install"><summary>Get the Android app</summary>
+    <p>Android 9+ · 0.1.6 beta · 3.07 MB</p>
+    <p>The Android app adds Bluetooth controls for supported devices. This signed APK is distributed through GitHub Releases, outside Google Play. For local music and EQ, you can use the <a href="player/index.html">web player</a> without downloading an APK.</p>
+    <p><strong>“File might be harmful”</strong> is a <a href="https://support.google.com/chrome/answer/6261569">Chrome download warning</a>. If you’re unsure about the source or file, cancel the download.</p>
+    <p><strong>“App scan recommended”</strong> means <a href="https://developers.google.com/android/play-protect/warning-dev-guidance">Play Protect</a> wants to check an unfamiliar app. Choose <strong>Scan app</strong> to send it to Google for analysis, or choose <strong>Don’t install app</strong>. Keep protection on. If Google blocks it or reports harm, stop.</p>
+    <div class="downloads">
+     <a class="pill" href="player/index.html">Use web player</a>
+     <a class="pill" href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk" download="Enco-Pod.apk">Download APK</a>
+    </div>
+    <p><a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta">GitHub release</a> · <a href="SHA256SUMS.txt">SHA-256 checksum</a> · <a href="https://github.com/Lalitkishore2/enco-pod/blob/main/SECURITY.md">Verify the signature</a></p>
+  </details>
+  <details id="webapp"><summary>Can I use Enco Pod without an APK?</summary>
+    <p>Open the <a href="player/index.html">web player</a>. In Chrome on Android, open the three-dot menu and choose <strong>Add to Home screen</strong>. In Safari on iPhone, use Share, then <strong>Add to Home Screen</strong>.</p>
+    <p>Play your own files, adjust ten bands and share EQ profiles by QR. The web player processes its own audio. Bluetooth settings and EQ in other compatible music apps require the native Android app.</p>
   </details>
   <details><summary>Will EQ change sound in every app?</summary><p>The browser processes the local files you open here. Android can also apply EQ in compatible players. Some players bypass Android audio effects. Compare Flat and Deep bass on the same passage, or try Compatibility EQ in the Android app.</p></details>
   <details><summary>Can I add ANC to earbuds without it?</summary><p>Noise cancellation needs hardware and a supported control protocol. Other brands can still use playback EQ. Enco Pod sends OPPO controls only to the supported model.</p></details>
