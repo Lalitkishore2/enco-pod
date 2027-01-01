@@ -58,6 +58,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
             }
             Text(label,Modifier.semantics { liveRegion=LiveRegionMode.Polite },
                 style=MaterialTheme.typography.bodyMedium,color=Muted)
+            if (connected && (listening || applied)) {
+                if (eq.gains.distinct().size==1) Note("All bands are equal. Raise bass and lower treble to hear a difference.")
+                TextButton(onClick={ ListeningSession.reapply(context) }) { Text("Reapply EQ") }
+            }
         }
     }
 }

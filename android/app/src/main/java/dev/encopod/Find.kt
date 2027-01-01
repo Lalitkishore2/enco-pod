@@ -2,7 +2,16 @@ package dev.encopod
 
 import androidx.core.content.edit
 import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.*
 import android.bluetooth.le.*
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import android.content.Context
 import android.location.LocationManager
 import androidx.core.net.toUri
@@ -119,8 +128,8 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
     }
     Panel {
         Label("Nearby signal")
-        Note("Nearby search uses Bluetooth scanning and precise location access to estimate proximity from signal strength for 25 seconds. It does not save scan results. Private addresses or a closed case can hide the buds.")
-        if (address != null) Radar(address) else Note("Select a paired device first.")
+        Note("Search for 25 seconds using Bluetooth and precise location. A stronger signal can mean you’re closer. Readings stay on this screen.")
+        if (address != null) key(address) { Radar(address,state.audio) } else Note("Select a paired device first.")
     }
 }
 
@@ -185,49 +194,164 @@ internal fun locatorSamples(): ShortArray {
     )
 }
 
-@Composable private fun Radar(address: String) {
+internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
+    usablePairAddress(selected) && selected.equals(reported,true) && rssi in -127..-1
+
+@SuppressLint("MissingPermission")
+@Composable private fun Radar(address: String, connected: Boolean) {
     val context = LocalContext.current
     val permissions = if (Build.VERSION.SDK_INT >= 31) locationPermissions + Manifest.permission.BLUETOOTH_SCAN else locationPermissions
     fun allowed() = permissions.all { context.granted(it) } && context.hasBluetooth()
     var scan by remember { mutableStateOf(false) }
     var level by remember { mutableStateOf<Int?>(null) }
     var info by remember { mutableStateOf("") }
+    var last by remember { mutableStateOf<String?>(null) }
+    var relative by remember { mutableStateOf(false) }
+    var linkResponded by remember { mutableStateOf(false) }
     var seen by remember { mutableLongStateOf(0L) }
+    var locationOff by remember { mutableStateOf(false) }
+    fun start() {
+        val manager = context.getSystemService(LocationManager::class.java)
+        locationOff = manager == null || !LocationManagerCompat.isLocationEnabled(manager)
+        last=null
+        level=null
+        linkResponded=false
+        info=when {
+            !allowed() -> "Allow Nearby devices and precise location to measure the signal."
+            locationOff -> "Turn on Location, then search again."
+            runCatching { context.adapter?.isEnabled }.getOrNull()!=true -> "Turn on Bluetooth, then search again."
+            else -> ""
+        }
+        scan=info.isEmpty()
+    }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (allowed()) scan = true else info="Signal search needs Nearby devices and precise location."
+        start()
     }
     if (scan) {
         LifecycleResumeEffect(address) {
-            val scanner = runCatching { context.adapter?.bluetoothLeScanner }.getOrNull()
+            val adapter = context.adapter
+            val device = runCatching { adapter?.bondedDevices?.singleOrNull { it.address==address } }.getOrNull()
+            val scanner = runCatching { adapter?.bluetoothLeScanner }.getOrNull()
+            var active = true
+            var discovering = false
+            var receiver: BroadcastReceiver? = null
+            var gatt: BluetoothGatt? = null
+            var linked = false
+            var fallback: Runnable? = null
+            val handler = Handler(Looper.getMainLooper())
+            fun report(id:String?, rssi:Int, link:Boolean=false) {
+                if (active && scan && context.selected==address && signalMatches(address,id,rssi)) {
+                    level = rssi
+                    relative = link
+                    last = if(link) "link RSSI $rssi" else "$rssi dBm"
+                    info = ""
+                    seen = SystemClock.elapsedRealtime()
+                }
+            }
             val callback = object: ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    if (scan && result.device.address.equals(address,true) && result.rssi in -127..-1) {
-                        level = result.rssi
-                        seen = android.os.SystemClock.elapsedRealtime()
-                    }
+                    report(result.device.address,result.rssi)
                 }
-                override fun onScanFailed(errorCode: Int) { info="Bluetooth scan failed ($errorCode).";scan=false }
+                override fun onBatchScanResults(results: MutableList<ScanResult>) {
+                    results.lastOrNull { it.device.address.equals(address,true) }?.let { report(it.device.address,it.rssi) }
+                }
+                override fun onScanFailed(errorCode: Int) {
+                    if (active && scan && !linked) info="Bluetooth advertising scan unavailable ($errorCode)."
+                }
             }
-            val filter = ScanFilter.Builder().setDeviceAddress(address).build()
-            info=""
-            level=null
-            try {
-                if (!allowed() || scanner == null) error("No scanner")
-                scanner.startScan(listOf(filter),ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),callback)
-            } catch (_: SecurityException) { info="Nearby devices access is required.";scan=false }
-            catch (_: IllegalStateException) { info="Turn on Bluetooth and location, then try again.";scan=false }
+            val poll = object: Runnable {
+                override fun run() {
+                    if (!active || !scan || !linked || !allowed() || context.selected!=address) return
+                    runCatching { gatt?.readRemoteRssi() }
+                    handler.postDelayed(this,1200)
+                }
+            }
+            if (device==null || adapter==null || !allowed()) {
+                info="Check that this device is still paired and Bluetooth access is allowed."
+                scan=false
+            } else {
+                val type = runCatching { device.type }.getOrNull()
+                if (type!=BluetoothDevice.DEVICE_TYPE_CLASSIC) runCatching {
+                    val filter = ScanFilter.Builder().setDeviceAddress(address).build()
+                    val settings=ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                    if (adapter.isLeExtendedAdvertisingSupported) settings.setLegacy(false)
+                    scanner?.startScan(listOf(filter),settings.build(),callback)
+                }.onFailure { info="Couldn’t start the Bluetooth advertising scan." }
+                // Connected devices often stop advertising. Read only the selected bond's link.
+                if (connected) {
+                    val link = object: BluetoothGattCallback() {
+                        override fun onConnectionStateChange(client:BluetoothGatt,status:Int,newState:Int) {
+                            if (!active || client!==gatt) return
+                            linked=status==BluetoothGatt.GATT_SUCCESS && newState==BluetoothProfile.STATE_CONNECTED
+                            handler.removeCallbacks(poll)
+                            if (linked) poll.run()
+                        }
+                        override fun onReadRemoteRssi(client:BluetoothGatt,rssi:Int,status:Int) {
+                            if (!active || client!==gatt || status!=BluetoothGatt.GATT_SUCCESS) return
+                            // Some Classic controllers return a neutral zero or a relative value.
+                            // Never turn those into a made-up distance or a full-strength reading.
+                            if (rssi in 0..126) linkResponded=true
+                            report(client.device.address,rssi,link=true)
+                        }
+                    }
+                    val transport = if (type==BluetoothDevice.DEVICE_TYPE_CLASSIC) BluetoothDevice.TRANSPORT_BREDR
+                        else BluetoothDevice.TRANSPORT_LE
+                    fun connect(mode:Int) = runCatching {
+                        device.connectGatt(context.applicationContext,false,link,mode,BluetoothDevice.PHY_LE_1M_MASK,handler)
+                    }.getOrNull()
+                    gatt=connect(transport)
+                    if (type==BluetoothDevice.DEVICE_TYPE_DUAL) {
+                        fallback=Runnable {
+                            if (active && scan && last==null && context.selected==address) {
+                                handler.removeCallbacks(poll)
+                                linked=false
+                                runCatching { gatt?.close() }
+                                gatt=connect(BluetoothDevice.TRANSPORT_BREDR)
+                            }
+                        }.also { handler.postDelayed(it,7000) }
+                    }
+                } else if (type!=BluetoothDevice.DEVICE_TYPE_LE) runCatching {
+                    // Classic inquiry can interrupt streaming. Avoid starting it during media or a call.
+                    val audio=context.mediaManager
+                    if (audio.isMusicActive || audio.mode!=android.media.AudioManager.MODE_NORMAL) {
+                        info="Pause media and finish calls to search for a disconnected Classic device."
+                    } else {
+                        val found=object:BroadcastReceiver() {
+                            override fun onReceive(c:Context, intent:Intent) {
+                                if (intent.action!=BluetoothDevice.ACTION_FOUND) return
+                                val remote=IntentCompat.getParcelableExtra(intent,BluetoothDevice.EXTRA_DEVICE,BluetoothDevice::class.java)
+                                report(remote?.address,intent.getShortExtra(BluetoothDevice.EXTRA_RSSI,Short.MIN_VALUE).toInt())
+                            }
+                        }
+                        ContextCompat.registerReceiver(context,found,IntentFilter(BluetoothDevice.ACTION_FOUND),
+                            ContextCompat.RECEIVER_EXPORTED)
+                        receiver=found
+                        if (!adapter.isDiscovering) discovering=adapter.startDiscovery()
+                    }
+                }.onFailure { info="Classic Bluetooth discovery unavailable." }
+            }
             onPauseOrDispose {
-                try { scanner?.stopScan(callback) } catch (_: SecurityException) { /* Permission revoked. */ }
-                catch (_: IllegalStateException) { /* Bluetooth switched off. */ }
+                active=false
+                fallback?.let { handler.removeCallbacks(it) }
+                handler.removeCallbacks(poll)
+                runCatching { gatt?.close() }
+                runCatching { scanner?.stopScan(callback) }
+                receiver?.let { runCatching { context.unregisterReceiver(it) } }
+                if (discovering) runCatching { adapter?.cancelDiscovery() }
                 scan=false
             }
         }
         LaunchedEffect(Unit) {
             repeat(25) {
                 delay(1000)
-                if (android.os.SystemClock.elapsedRealtime()-seen > 4500) level=null
+                if (SystemClock.elapsedRealtime()-seen > 4500) level=null
             }
-            info=if (level == null) "No recent signal from the selected address." else "Search ended."
+            info=last?.let { "Search ended. Last signal $it." } ?: when {
+                linkResponded -> "Bluetooth responded without a usable signal level. Try the find sound above."
+                connected -> "This connection didn’t report signal strength. Try the find sound above."
+                info.isNotEmpty() -> info
+                else -> "No matching signal. Open the case or make the device discoverable and try again."
+            }
             scan=false
         }
         val accent = Accent
@@ -239,10 +363,14 @@ internal fun locatorSamples(): ShortArray {
             }
             drawCircle(accent,4.dp.toPx(), Offset(size.width/2,size.height/2))
         }
-        Note(level?.let { "$it dBm · " + when { it > -55 -> "Strong"; it > -75 -> "Moderate"; else -> "Weak" } } ?: "Listening for your pair…")
+        Note(level?.let {
+            if(relative) "Link RSSI $it · Look for a rising number as you move."
+            else "$it dBm · " + when { it > -55 -> "Strong"; it > -75 -> "Moderate"; else -> "Weak" }
+        } ?: if (linkResponded) "Connected. Waiting for a usable signal level…" else "Listening for your pair…")
     }
     if (info.isNotEmpty()) Note(info)
+    if (locationOff) Action("Location settings") { context.settings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }
     Action(if(scan) "Stop search" else "Search nearby") {
-        if (scan) scan=false else if (allowed()) scan=true else request.launch(permissions)
+        if (scan) scan=false else if (allowed()) start() else request.launch(permissions)
     }
 }

@@ -234,6 +234,18 @@ class PhoneEqEngineTest {
         assertEquals(EqCheck.MISMATCH, engine.check(request, 34000L))
     }
 
+    @Test fun repairsBandsResetDuringPlaybackAndVerifiesBeforeReportingSuccess() {
+        assertEquals(EqCheck.VERIFIED, engine.check(request, 0L))
+        port.levels.fill(0)
+        assertEquals(EqCheck.VERIFIED, engine.check(request, 30000L))
+        assertEquals(request.gains, port.levels)
+        assertEquals(20, port.writes)
+        port.levels.fill(0)
+        port.control = false
+        assertEquals(EqCheck.CONTROL, engine.check(request, 60000L))
+        assertEquals(20, port.writes)
+    }
+
     @Test fun changingOneBandRetainsIndependentHeadroomAndRechecksBothChannels() {
         assertEquals(EqCheck.VERIFIED, engine.check(request, 0L))
         val change = request.copy(gains=request.gains.toMutableList().apply { this[0] = 6 }, trim=-11f to -6f)

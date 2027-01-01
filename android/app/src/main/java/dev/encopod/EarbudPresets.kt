@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -36,11 +37,15 @@ internal fun CustomEq.shortTitle() = (if (name == "My EQ") curveLabel() ?: name 
 
 @Composable internal fun EarbudPresets(presets: List<CustomEq>, activeId: Int?, openEditor: (CustomEq) -> Unit) {
     val state by controlStatus()
+    val context = LocalContext.current
+    val status by ListeningSession.eqMessage.collectAsState()
+    var onPhone by remember { mutableStateOf<CustomEq?>(null) }
     val scope = rememberCoroutineScope()
     var applying by remember { mutableStateOf<Int?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     Section("Saved on your earbuds")
     Panel {
+        Note("Active means the earbuds report this slot. If it sounds flat, apply those bands to Phone EQ for compatible players.")
         presets.forEachIndexed { index, preset ->
             if (index != 0) HorizontalDivider(color=RuleColor)
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically,
@@ -73,8 +78,19 @@ internal fun CustomEq.shortTitle() = (if (name == "My EQ") curveLabel() ?: name 
                     }
                 }
             }
+            TextButton(onClick={
+                val ok=context.applyPhoneCurve(preset.shortTitle(),preset.frequencies,preset.gains)
+                onPhone=preset.takeIf { ok }
+                notice=if (ok) null else "Couldn’t map this curve to Phone EQ."
+            },enabled=applying==null,modifier=Modifier.fillMaxWidth().semantics {
+                contentDescription="Use slot #${preset.id} on phone"
+            }) { Text("Use on phone") }
+            if (onPhone==preset) {
+                val flat=if (preset.gains.distinct().size==1) "All bands are equal. Expect no tonal change. " else ""
+                Note(flat+(status ?: "Phone EQ saved for the next media connection."))
+            }
         }
         notice?.let { Text(it,color=Muted,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) }
-        Note("Tap a name to edit. Use asks the earbuds to select it. Active requires both device readings to agree.")
+        Note("Tap a name to edit. Use changes the earbuds only. Use on phone replaces the current A or B curve with Undo and stays on when you change earbud presets.")
     }
 }

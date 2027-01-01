@@ -83,6 +83,8 @@ internal fun controlStatus(diagnostics: Boolean = false): State<Status> {
 @Composable
 internal fun Dashboard() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val updates = remember { if (BuildConfig.BUILD_TYPE=="release") AppUpdates(context.applicationContext,scope) else null }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var address by remember { mutableStateOf(context.selected) }
     var allowed by remember { mutableStateOf(context.hasBluetooth()) }
@@ -99,7 +101,6 @@ internal fun Dashboard() {
     var setup by rememberSaveable { mutableStateOf<SetupGroup?>(null) }
     val state by controlStatus(setup == SetupGroup.DETAILS)
     val prefs = context.prefs
-    val scope = rememberCoroutineScope()
     var discovery by remember { mutableIntStateOf(0) }
     var recovery by remember { mutableStateOf(prefs.getBoolean(PAUSE_RECONNECT, false)) }
     fun resumeConnections() {
@@ -145,6 +146,7 @@ internal fun Dashboard() {
         }
     }
     LifecycleResumeEffect(Unit) {
+        updates?.checkNow()
         BudsLink.dashboardVisible.value = true
         check()
         onPauseOrDispose { BudsLink.dashboardVisible.value = false }
@@ -243,6 +245,9 @@ internal fun Dashboard() {
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(activeScroll).padding(horizontal=16.dp)
                     .padding(top=8.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    if (tab==0 && page==null) updates?.available?.let { release ->
+                        Action("Enco Pod build ${release.build} available · See updates") { navigate(3) }
+                    }
                     if (tab == 1 || page != null) state.issue?.let { Note(it) }
                     when (page) {
                         DevicePage.TOUCH -> TouchPage(state.buds.touches)
@@ -308,7 +313,7 @@ internal fun Dashboard() {
                         }
                         1 -> SoundTools(address, state, ::openEditor, soundTab) { page = DevicePage.EQ }
                         2 -> FindTab(state,address,revision) { revision++ }
-                        3 -> SetupTab(state,address,revision,{revision++},setup,{setup=it}) { select(null);setup=null }
+                        3 -> SetupTab(state,address,revision,{revision++},setup,{setup=it},{ select(null);setup=null },pair,updates)
                         }
                     }
                 }

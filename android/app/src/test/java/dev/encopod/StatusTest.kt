@@ -4,6 +4,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StatusTest {
+    @Test fun companionLinkRequiresTheSelectedSupportedModel() {
+        val selected = "03:00:00:00:00:00"
+        fun device(name:String) = PairedOutput(selected,name,true)
+        assertFalse(offersHeyMelody(null,null))
+        assertFalse(offersHeyMelody(selected,null))
+        assertFalse(offersHeyMelody(selected,device("Sesh ANC")))
+        assertFalse(offersHeyMelody(selected,device("Unknown speaker")))
+        assertFalse(offersHeyMelody(null,device(MODEL)))
+        assertFalse(offersHeyMelody(selected,device(MODEL).copy(address="04:00:00:00:00:00")))
+        assertFalse(offersHeyMelody(selected,device(MODEL).copy(leSpeaker=true)))
+        assertTrue(offersHeyMelody(selected,device(MODEL)))
+        assertTrue(offersHeyMelody(selected,device("OnePlus Buds 3")))
+    }
+
+    @Test fun nearbyRequiresAReadingFromTheSelectedDevice() {
+        val address = "03:01:23:45:67:AB"
+        assertTrue(signalMatches(address,address.lowercase(),-53))
+        assertFalse(signalMatches(address,"02:00:00:00:00:00",-55))
+        assertFalse(signalMatches(address,"04:01:23:45:67:AB",-45))
+        for (invalid in listOf(-32768,-128,0,127)) assertFalse(signalMatches(address,address,invalid))
+    }
+
     @Test fun playerPanelCannotReplaceAPlayerWithTheSameSessionNumber() {
         val sessions=PlayerSessions()
         assertFalse(sessions.register("player",0))

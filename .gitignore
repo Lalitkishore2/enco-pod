@@ -8,6 +8,7 @@
 **/__pycache__/
 **/dist/
 release/
+!android/app/src/release/
 *.log
 *.p12
 *.dpapi

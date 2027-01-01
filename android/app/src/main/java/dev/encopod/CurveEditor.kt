@@ -175,6 +175,7 @@ internal fun CurveEditor(state: Status, source: CustomEq?, close: () -> Unit) {
     var library by rememberSaveable { mutableStateOf(false) }
     var copies by remember { mutableStateOf(CurveCopies.read(prefs.getStringSet(CurveCopies.KEY,null))) }
     var keepOld by rememberSaveable { mutableStateOf(true) }
+    var alsoUsePhone by rememberSaveable { mutableStateOf(prefs.getBoolean("alsoUsePhone",true)) }
     fun storeCopies(next: List<CustomEq>) {
         copies=next
         prefs.edit { putStringSet(CurveCopies.KEY,next.map(EqShape::encode).toSet()) }
@@ -299,7 +300,7 @@ internal fun CurveEditor(state: Status, source: CustomEq?, close: () -> Unit) {
                 val title = selected ?: name.trim().takeIf(PhoneCurve::validName) ?: "Custom"
                 stopPreview()
                 applied=context.applyPhoneCurve(title,eq.frequencies,eq.gains)
-                message=if(applied) "Phone EQ enabled. Check the playback status below." else "Couldn’t apply this curve. Try resetting the draft."
+                message=if(applied) "Phone EQ enabled. Check the playback status above." else "Couldn’t apply this curve. Try resetting the draft."
             },modifier=Modifier.weight(1f).heightIn(min=52.dp),enabled=!sending,contentPadding=PaddingValues(8.dp)) {
                 Text("Use phone EQ",textAlign=TextAlign.Center)
             }
@@ -417,6 +418,10 @@ internal fun CurveEditor(state: Status, source: CustomEq?, close: () -> Unit) {
                             !sending -> Toggle("Keep old curve on phone",keepOld) {keepOld=it}
                         }
                     }
+                    if (!sending) {
+                        Toggle("Also use Phone EQ",alsoUsePhone) { alsoUsePhone=it }
+                        Note("Some earbuds store custom bands but play them flat. This replaces your current phone curve with Undo. Phone EQ stays on independently. Turn this off if you already hear the earbud curve.")
+                    }
                     if(unavailable!=null) Note(unavailable)
                     if(sending) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
@@ -429,12 +434,18 @@ internal fun CurveEditor(state: Status, source: CustomEq?, close: () -> Unit) {
                     name=candidate.trim()
                     prefs.edit { putString("$key.name",name) }
                     val request=eq.copy(id=target?.id ?: 0,name=name)
+                    val device=context.selected
                     scope.launch {
                         val confirmed=BudsLink.savePreset(request,target)
                         val saved=BudsLink.status.value.buds.custom.orEmpty().singleOrNull { EqShape.confirmed(request,it) }
                         if(confirmed && saved!=null) {
                             origin=EqShape.encode(saved)
                             message="Saved “${saved.name}” in slot #${saved.id}. Earbuds report it selected."
+                            prefs.edit { putBoolean("alsoUsePhone",alsoUsePhone) }
+                            if (alsoUsePhone && context.selected==device) {
+                                applied=context.applyPhoneCurve(saved.shortTitle(),saved.frequencies,saved.gains)
+                                message+=if (applied) " Phone EQ enabled." else " Phone EQ couldn’t map the curve."
+                            }
                         } else if (saved!=null) {
                             origin=EqShape.encode(saved)
                             message="Slot #${saved.id} matches the draft. Selection unconfirmed. Refresh, then try Use on buds."

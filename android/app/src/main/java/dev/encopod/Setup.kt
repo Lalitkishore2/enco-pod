@@ -40,6 +40,9 @@ private val tileChoices = listOf(
     TileChoice("Phone EQ",R.drawable.tile_phone_eq,PhoneEqTile::class.java,"Toggle your ten-band phone effect.")
 )
 
+internal fun offersHeyMelody(address:String?, pair:PairedOutput?) =
+    pair != null && pair.address == address && (pair.enco || pair.hardware?.brand in listOf("OPPO","OnePlus"))
+
 internal enum class SetupGroup(val title:String, val icon:Int, val hint:String) {
     CONNECTION("Connection",10,"Auto connect, notification and pop-up"),
     BATTERY("Battery & reminders",0,"Low charge, left behind and history"),
@@ -78,9 +81,10 @@ internal fun Context.autostartSettings(): Intent? {
 }
 
 @Composable
-internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit) {
+internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null) {
     if (group==null) {
         AppearancePicker()
+        updates?.Settings(LocalContext.current)
         Section("Earbuds")
         MenuGroup(listOf(SetupGroup.CONNECTION,SetupGroup.BATTERY,SetupGroup.SHORTCUTS),open)
         Section("Phone")
@@ -347,8 +351,10 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Enco Pod",report))
                     if (Build.VERSION.SDK_INT < 33) Toast.makeText(context,"Copied",Toast.LENGTH_SHORT).show()
                 }
-                if (!state.generic) Action("Open HeyMelody") { context.external("com.heytap.headset") }
-                if (!state.generic) Note("End the current session before opening HeyMelody. Enco Pod does not update firmware or use the internet.")
+                if (offersHeyMelody(address,pair)) {
+                    Action("Open HeyMelody") { context.external("com.heytap.headset") }
+                    Note("End the current session before opening HeyMelody for earbud firmware updates.")
+                }
                 var license by remember { mutableStateOf(false) }
                 TextButton({ license = true }) { Text("Manrope font license") }
                 if (license) AlertDialog(onDismissRequest={ license=false },title={ Text("Manrope") },

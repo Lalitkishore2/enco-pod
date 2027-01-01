@@ -1,6 +1,34 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 14
+## Current Android build 15
+
+The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.15) is 3,188,488 bytes. SHA-256 is `94fdee13984beef0100b353a9f2e5c62d80a094410b1a2bd8361799cc6929bcd`. The package is `dev.encopod`, min SDK 28 and target SDK 36. APK signature verification confirmed the same v2 signer as build 14. The only additional permission is Internet for the direct APK's [update checker](protocol/ANDROID-SIGNAL-EQ-UPDATES.md#app-updates).
+
+| Check | Result |
+| --- | --- |
+| Unit tests and release lint | 155 tests passed. Zero lint errors and ten dependency version warnings. A regression test reproduced reset bands on the old engine and verified readback after recovery. |
+| Play bundle | The separate offline AAB passed bundletool, matching signer, manifest and 16 KB alignment checks. All ten device configurations across API 28–36 passed split extraction. The web update endpoint was absent from the bundle's DEX files. No Play submission was made. |
+| Website and player | 29 tests passed, including the download links, checksum record and privacy information. The iOS metadata and source validator also passed. It does not run Xcode or iOS. |
+| Android 15 | The signed APK upgraded build 14 in place and reached GitHub Pages with automatic checks on. The debug suite passed 55 tests with the two virtual Bluetooth tests skipped. Both Android versions recorded 28 EQ readbacks in their regular suites. |
+| Android 16 | The signed APK upgraded build 14 in place. In Setup, the daily check started on and reached the live Pages file. The disabled setting survived a force-stop. A manual check worked with automatic checks off. The debug suite passed 55 tests with two opt-in tests skipped. Both opt-in tests then passed on the virtual Sesh ANC, covering the first Bluetooth grant and the EQ output. |
+| OPPO simulator | Simulated confirmed saves copied the selected bands to Phone EQ with the option on. Failed saves and opted-out saves left it off. Using a saved slot on the phone produced no additional hardware write. |
+| Bluetooth audio | Identical PCM passed through the normal six-band conversion, stored settings and playback engine. The [captured SBC test](protocol/ANDROID-SIGNAL-EQ-UPDATES.md#repeat-the-bluetooth-audio-test) passed on Android 16. |
+| Signal and brand handling | The signed app selected a simulated Sesh ANC and displayed the fixture's 88% left, 60% right and 51% case levels. Diagnostics omitted HeyMelody. A matching virtual Bluetooth link produced a live RSSI of −8 and a labeled last reading at timeout. A second search cleared the old value. Virtual radio levels do not establish accuracy or range on real devices. |
+
+The 125 Hz to 4 kHz level ratios below are measured in the decoded Bluetooth stream. Each row uses the same three synthetic tones as input.
+
+| Virtual Sesh ANC on Android 16 | Flat | Bass up, treble down | Bass down, treble up |
+| --- | --- | --- | --- |
+| Android shared | +0.01 dB | +11.99 dB | −12.00 dB |
+| Player session | +0.01 dB | +12.00 dB | −12.00 dB |
+| Shared compatibility | 0.00 dB | +17.54 dB | −15.03 dB |
+| Player compatibility | +0.01 dB | +17.55 dB | −15.03 dB |
+
+These measurements cover the app's phone effect on an Android emulator and a known AudioTrack. They cannot establish a response on the OPPO hardware, an OEM's Android audio stack or third-party players that bypass effects. No physical device was connected during these tests.
+
+The indexed package inspection used JADX headless 0.7.1. Baseline evidence ID `ev_863d53850140e42dacecda1b431c9850d36864b8367897f3ddea7f7443f66c5c`. Build 15 evidence ID `ev_484e40d5168f146d39b2d653d3ba03b184fd19e3939d7f453bac1bf08f4c95c1`.
+
+## Android build 14
 
 The [signed Android update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.14) is 3,171,700 bytes. SHA-256 is `52dd37b5a30726f1869468a10f74638aeb602c4b8352295163b690a42d5bd452`. Its package, v2 signing certificate and requested permissions match build 13. The minimum SDK is 28 and target SDK is 36.
 

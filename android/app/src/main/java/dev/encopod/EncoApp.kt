@@ -9,6 +9,7 @@ internal const val PAUSE_RECONNECT = "pauseAfterCrash"
 class EncoApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        PlayerSessionReceiver.listen(this,false)
         val system = Thread.getDefaultUncaughtExceptionHandler() ?: return
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {

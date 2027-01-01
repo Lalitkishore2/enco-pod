@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.1.6 beta · Android build 15
+
+- [Install the signed APK](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-15.apk) over your previous beta. For later builds, **Setup → App updates** checks GitHub Pages daily when you open the app. You can switch this off or check manually. Downloads and installation require your action.
+- Choose **Use on phone** beside a saved OPPO curve, including the active one. **Also use Phone EQ** can copy a confirmed save into the current A or B curve with Undo. The buds can report a slot as active even if you hear little difference.
+- Phone EQ listens for player sessions while enabled, checks the bands on playback and retries a reset effect once. **Reapply EQ** reconnects the effect when you switch players. Some outputs bypass Android effects.
+- **Find → Search nearby** checks for a connected signal, Bluetooth advertisements and eligible Classic discovery. Only readings for the selected device count. **Open HeyMelody** only appears for supported OPPO or OnePlus selections.
+
 ## 0.1.6 beta · Android build 14
 
 - [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-14.apk) directly from the website. [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.14) has the same file.

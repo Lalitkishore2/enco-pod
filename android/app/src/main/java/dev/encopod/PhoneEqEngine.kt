@@ -105,8 +105,15 @@ internal class PhoneEqEngine(private val create: () -> SessionEffect) {
             }
             if (!current.enabled) return stop(EqCheck.BYPASSED)
             if (force || old != request || now - lastRead >= 30_000L) {
-                if (!current.matches(request))
-                    return stop(EqCheck.MISMATCH)
+                if (!current.matches(request)) {
+                    // Some output changes reset the bands without disabling the owned effect.
+                    // Only recover a previously verified effect, once, then read it back again.
+                    if (old == null) return stop(EqCheck.MISMATCH)
+                    if (!current.control) return stop(EqCheck.CONTROL)
+                    if (!current.enabled) return stop(EqCheck.BYPASSED)
+                    current.apply(null, request)
+                    if (!current.matches(request)) return stop(EqCheck.MISMATCH)
+                }
                 if (!current.control) return stop(EqCheck.CONTROL)
                 if (!current.enabled) return stop(EqCheck.BYPASSED)
                 lastRead = now

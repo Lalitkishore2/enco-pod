@@ -390,6 +390,27 @@ class ProtocolTest {
         }
     }
 
+    @Test fun wrappedSequenceCannotSubstituteForFreshActivation() {
+        setup()
+        val first = p.readback("custom")
+        receive(0x810F,"00 04",first.single { it.cmd()==0x010F }.seq())
+        repeat(189) { p.readback("noise") }
+        val later = p.readback("custom")
+        assertEquals(first.first().seq(),later.first().seq())
+        receive(0x8122,"00 01 01 FA 06 04 01 42 02 3E00FF FA0002",later.last().seq())
+        assertFalse(p.receivedReadback("custom",later))
+        receive(0x810F,"00 04",later.first().seq())
+        assertTrue(p.receivedReadback("custom",later))
+    }
+
+    @Test fun selectingAnExistingSlotPreservesItsExactFirmwareName() {
+        setup()
+        receive(0x8122,"00 01 01 FA 06 04 03 204220 02 3E00FF FA0002")
+        val slot = requireNotNull(p.state.custom).single()
+        assertArrayEquals(hex("02 FA 06 04 03 204220 02 3E00FF FA0002"),p.saveEq(slot)!!.body())
+        assertTrue(EqShape.confirmed(slot,slot))
+    }
+
     @Test fun customConfirmationCannotBorrowAnEarlierListOrLaterPush() {
         setup()
         receive(0x8122,"00 00")

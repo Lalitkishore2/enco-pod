@@ -117,6 +117,15 @@ object ListeningSession {
     internal fun registerPlayer(owner: String, id: Int) =
         address != null && playerReceiver?.register(owner,id) == true
 
+    internal fun playerEvent(context: Context, intent: Intent, sender: Int) {
+        playerReceiver?.handle(context,intent,sender)
+    }
+
+    internal fun reapply(context: Context) = onMain {
+        clearMix()
+        refresh(context)
+    }
+
     private val engine = PlayerEq(::AndroidPhoneEffect)
     private var playerReceiver: PlayerReceiver? = null
     // A single lane orders effect I/O, including cancellation, release and rapid A/B switches.
@@ -143,6 +152,7 @@ object ListeningSession {
 
     fun disconnected(context: Context) = onMain {
         pair = null
+        PlayerSessionReceiver.listen(context,false)
         playerReceiver?.let { runCatching { context.applicationContext.unregisterReceiver(it) } }
         playerReceiver = null
         appProfile.value=null
@@ -165,7 +175,9 @@ object ListeningSession {
         val target = address?.takeIf { it == app.selected }
         val preview = SoundMatchPreview.gains
         val routine = appProfile.value?.gains
-        if (target == null || (preview == null && routine==null && !prefs.getBoolean("eq", false))) {
+        val enabled = preview != null || routine != null || prefs.getBoolean("eq",false)
+        PlayerSessionReceiver.listen(app,target!=null && enabled && prefs.getBoolean("playerEq",true))
+        if (target == null || !enabled) {
             if (target == null) SoundMatchPreview.clear()
             clearMix()
         } else {
@@ -215,10 +227,15 @@ object ListeningSession {
         eqJob = eqWorker.launch {
             val audio = app.mediaManager
             var force = true
+            var wasPlaying = runCatching { audio.isMusicActive }.getOrDefault(false)
             fun routed() = address == target && app.selected == target && audio.musicReady(target)
 
             while (isActive) {
                 val result = if (routed()) {
+                    val playing = runCatching { audio.isMusicActive }.getOrDefault(false)
+                    // Recheck ownership and all bands when playback starts on this output.
+                    if (playing && !wasPlaying) force = true
+                    wasPlaying = playing
                     engine.check(requested, SystemClock.elapsedRealtime(), force, sessions, compat).takeIf {
                         it.check != EqCheck.VERIFIED || !force || routed()
                     }

@@ -1,10 +1,10 @@
 # Android app content review
 
-These are draft answers for the build 9 **release** bundle. Check them against the final upload and Console questionnaire. The public [Android policy](https://lalitkishore2.github.io/enco-pod/privacy/) and the offline Setup screen use [one source](../android/app/src/main/res/raw/privacy.txt). The public support email is pending.
+These draft answers cover the offline build 15 **play** bundle. Check them against the final upload and Console questionnaire. The public [Android policy](https://lalitkishore2.github.io/enco-pod/privacy/) and the offline Setup screen use [one source](../android/app/src/main/res/raw/privacy.txt). The direct APK's opt-out update checker is excluded from the Play bundle. The public support email is pending.
 
 ## Access and data
 
-No login, payments, ads or advertising ID. No account creation. For app access, explain the hardware dependency in the review notes. The editor, local drafts, QR tools and policy can be explored offline. Pair a Bluetooth media output in system settings to test audio effects with a compatible player. Hardware controls require an OPPO Enco Buds3 Pro+ and a successful device response.
+No login, payments, ads or advertising ID. No account creation. For app access, explain the hardware dependency in the review notes. The editor, local drafts, QR tools and policy can be explored offline. Pair a Bluetooth media output in system settings to test audio effects with a compatible player. Hardware controls require a [compatible model](../protocol/COMPATIBILITY.md) and successful device responses.
 
 The draft [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) answer is **no developer collection or sharing** for this build. It has no Internet permission, analytics or remote service. On-device processing and explicit user-directed exports are distinct. Reassess transfers, libraries and permissions for every package change. The website and other apps have their own processing.
 

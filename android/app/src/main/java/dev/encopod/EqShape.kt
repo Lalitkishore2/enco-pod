@@ -73,12 +73,13 @@ internal object EqShape {
         text.isBlank() -> "Enter a preset name."
         text.any(Char::isISOControl) -> "Use a single line of text."
         text.trim().encodeToByteArray().size > 20 -> "Shorten the name to 20 bytes. Some characters need more than one."
-        slots.any { it.id == id && it.name == text.trim() } -> null
+        slots.any { it.id == id && (it.name == text || it.name == text.trim()) } -> null
         slots.any { it.id != id && it.name.equals(text.trim(),true) } -> "This name is already on your buds. Choose another."
         else -> null
     }
     fun confirmed(request: CustomEq, reported: CustomEq) =
-        (request.id == 0 || request.id == reported.id) && request.name.trim() == reported.name &&
+        (request.id == 0 || request.id == reported.id) &&
+            (request.name == reported.name || request.name.trim() == reported.name) &&
             request.gains == reported.gains && request.frequencies == reported.frequencies &&
             request.min == reported.min && request.max == reported.max
 

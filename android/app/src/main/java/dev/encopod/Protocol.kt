@@ -108,6 +108,7 @@ class Protocol {
     private fun packet(cmd: Int, vararg body: Int): ByteArray {
         require(body.size <= 120)
         sequence = sequence % 191 + 1
+        replies.entries.removeAll { it.value == sequence }
         sent[sequence] = cmd
         return byteArrayOf(
             0xAA.toByte(), (7 + body.size).toByte(), 0, 0, cmd.toByte(), (cmd shr 8).toByte(),
@@ -160,6 +161,8 @@ class Protocol {
                 if (has(8)) add(packet(0x010C, 2, 1))
             } else if (has(3)) add(packet(0x0108))
             "eq", "custom" -> {
+                replies.remove("eq")
+                replies.remove("custom")
                 if (has(10)) add(packet(0x010F))
                 if (has(34)) add(packet(0x0122))
             }
@@ -214,7 +217,7 @@ class Protocol {
             if (existing.size >= 3) return null
             newEq
         } else existing.singleOrNull { it.id == preset.id } ?: return null
-        val name = preset.name.trim().encodeToByteArray()
+        val name = (if (preset.id!=0 && preset.name==template.name) preset.name else preset.name.trim()).encodeToByteArray()
         if (EqShape.invalidName(preset.name,existing,preset.id) != null) return null
         if (preset.min != template.min || preset.max != template.max ||
             preset.frequencies != template.frequencies || preset.gains.size != template.frequencies.size ||

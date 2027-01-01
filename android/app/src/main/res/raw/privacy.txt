@@ -1,8 +1,11 @@
 Enco Pod for Android
-Effective January 1, 2027. Lalitkishore2 maintains this independent earbud companion. The standard Android app works without an account, ads, analytics or Internet permission. The developer does not receive your listening data.
+Effective January 1, 2027. Lalitkishore2 maintains this independent earbud companion. Enco Pod works without an account, ads or analytics. The developer does not receive your listening data.
+
+App updates
+The direct APK uses Internet access to check a small release file on GitHub Pages when you open Enco Pod. This is on by default. Turn it off or check manually in Setup → App updates. A successful check is reused for a day. GitHub receives normal web request information including your IP address. Enco Pod sends no listening history, device identifiers, settings, locations or diagnostic data with this request. Android or your browser downloads an APK only when you choose it. The separate Google Play build has no Internet permission or web updater.
 
 Earbuds and audio
-Nearby devices access lets you select paired audio devices. Enco Pod uses device names and Bluetooth addresses to recognize your selection, reads supported status and sends supported settings to the earbuds. Phone EQ processes compatible playback on this device. Optional auto-connect starts a background connection when your pair reconnects. Turn it off or end the session under Setup, then Connection.
+Nearby devices access lets you select paired audio devices. Enco Pod uses device names and Bluetooth addresses to recognize your selection, reads supported status and sends supported settings to the earbuds. Phone EQ processes compatible playback on this device. Player names and audio session IDs used to link effects are held in memory until the player closes its session or the device disconnects. Optional auto-connect starts a background connection when your pair reconnects. Turn it off or end the session under Setup, then Connection.
 
 Device profiles
 Your phone keeps a separate EQ, playback preferences and app rules for each selected Bluetooth address. Choose Forget in Enco Pod in Setup to delete the selected profile. Your saved library remains available to other devices. Enco Pod can receive battery updates from Android and checks the selected device locally while the Buds screen is open. Supported devices may report chip, model and battery information. Tapping Read earbud settings checks available settings and EQ presets. These readings stay on your phone. The app requests a setting change only when you choose one.

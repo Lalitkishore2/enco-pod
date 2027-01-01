@@ -23,6 +23,7 @@ import org.junit.Test
 @org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class SimulatedSessionTest {
     @get:Rule val ui = createComposeRule()
+    private lateinit var editorContext: ContextWrapper
 
     // A previous run may already have backed up the slot. Use a clean test-only
     // library so the confirmation and duplicate handling stay reproducible.
@@ -33,6 +34,8 @@ class SimulatedSessionTest {
                 super.getSharedPreferences("simulated-session.$name", mode)
         }
         context.prefs.edit().clear().apply()
+        context.listeningPrefs.edit().clear().apply()
+        editorContext=context
         ui.setContent { CompositionLocalProvider(LocalContext provides context, content = content) }
     }
 
@@ -232,6 +235,7 @@ class SimulatedSessionTest {
             show("Save to buds").performClick()
             ui.onNodeWithText("Replace preset?").assertExists()
             ui.onNodeWithText("Keep old curve on phone").assertIsOn()
+            ui.onNodeWithText("Also use Phone EQ").assertIsOn()
             ui.onNodeWithText("Cancel").performClick()
             assertTrue(fake.saves.isEmpty())
             ui.onNodeWithText("My curves").assertExists()
@@ -240,6 +244,13 @@ class SimulatedSessionTest {
             ui.onNodeWithText("Save").assertIsEnabled().performClick()
             ui.waitUntil(10_000) { ui.onAllNodesWithText("Saved “Cinema” in slot #8.",substring=true).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("My curves · 1").assertExists()
+            val prefs=editorContext.listeningPrefs
+            assertTrue(prefs.getBoolean("eq",false))
+            fun checkPhone(preset:CustomEq) {
+                assertEquals(PhoneCurve.fromBands("Test",preset.frequencies,preset.gains)!!.gains,
+                    ListeningPolicy.parseBands(prefs.getString("bands",null)))
+            }
+            checkPhone(BudsLink.status.value.buds.custom!![1])
             show("Done").performClick()
             ui.onNodeWithContentDescription("Use slot #9").performScrollTo().performClick()
             ui.waitUntil(10_000) {
@@ -251,6 +262,8 @@ class SimulatedSessionTest {
             assertEquals("Cinema",final[1].name)
             assertEquals(EqShape.ideas.getValue("Cinema"),final[1].gains)
             assertEquals(original[2],final[2])
+            ui.onNodeWithContentDescription("Use slot #9 on phone").performScrollTo().performClick()
+            checkPhone(original[2])
             assertEquals(listOf(8,9),fake.saves.map { it[3] })
             assertNull(BudsLink.status.value.issue)
         } finally {
@@ -284,11 +297,15 @@ class SimulatedSessionTest {
             ui.onNodeWithText("Save").performClick()
             ui.waitUntil(8000) { ui.onAllNodesWithText("Save unconfirmed",substring=true).fetchSemanticsNodes().isNotEmpty() }
             assertEquals(1,fake.saves.size)
+            assertFalse(editorContext.listeningPrefs.getBoolean("eq",false))
             show("Save to buds").performClick()
             ui.onNodeWithText("Room").assertExists()
+            ui.onNodeWithText("Also use Phone EQ").performScrollTo().performClick().assertIsOff()
             ui.onNodeWithText("Save").performClick()
             ui.waitUntil(8000) { ui.onAllNodesWithText("Saved “Room”",substring=true).fetchSemanticsNodes().isNotEmpty() }
             assertEquals(2,fake.saves.size)
+            assertFalse(editorContext.listeningPrefs.getBoolean("eq",false))
+            assertFalse(editorContext.prefs.getBoolean("alsoUsePhone",true))
             assertEquals(EqShape.ideas.getValue("Cinema"),BudsLink.status.value.buds.custom!!.single().gains)
         } finally {
             scope.cancel()

@@ -76,7 +76,7 @@ internal fun PhoneEqualizer(quick: Boolean = false) {
     var revision by remember { mutableIntStateOf(0) }
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key.startsWith("phone.") || key == "eq" || key == "bands" || key == "playerEq") revision++
+            if (key == null || key.startsWith("phone.") || key == "eq" || key == "bands" || key == "playerEq" || key == "compatEq") revision++
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
@@ -88,7 +88,7 @@ internal fun PhoneEqualizer(quick: Boolean = false) {
     var fine by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableIntStateOf(5) }
     var library by rememberSaveable { mutableStateOf(false) }
-    var compatibility by remember { mutableStateOf(prefs.getBoolean("compatEq",false)) }
+    val compatibility = remember(revision) { prefs.getBoolean("compatEq",false) }
     var options by rememberSaveable { mutableStateOf(false) }
     var preview by remember(curve, b, enabled, fine, selected) { mutableStateOf(curve.gains) }
     fun applyEdit() {
@@ -143,17 +143,17 @@ internal fun PhoneEqualizer(quick: Boolean = false) {
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = Muted, style = MaterialTheme.typography.bodyMedium)
     if (status != null) {
-        OutlinedButton(onClick = { ListeningSession.refresh(context) },
+        OutlinedButton(onClick = { ListeningSession.reapply(context) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text("Check phone EQ")
+            Text("Reapply EQ")
         }
+        Note("Start a track, then reapply if you switched players. Still sounds flat? Try Compatibility EQ in Playback options.")
     }
     TextButton(onClick={options=!options},modifier=Modifier.fillMaxWidth()) {
         Text(if (options) "Hide playback options" else "Playback options")
     }
     if (options) {
         Toggle("Compatibility EQ",compatibility) { use ->
-            compatibility=use
             prefs.edit { putBoolean("compatEq",use) }
             ListeningSession.refresh(context)
         }

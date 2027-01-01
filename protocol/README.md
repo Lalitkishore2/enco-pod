@@ -1,5 +1,7 @@
 # Enco Buds3 Pro+ control link
 
+See [Android playback, signal and updates](ANDROID-SIGNAL-EQ-UPDATES.md) for the difference between a confirmed saved slot and a measured change in audio.
+
 This page describes the OPPO profile. Enco Pod 1.4 also supports paired Bluetooth audio devices through standard OS controls. For other models the app leaves this channel closed. See [device support and EQ paths](COMPATIBILITY.md) for the evidence, limits and playback checks.
 
 ## First check on your own pair

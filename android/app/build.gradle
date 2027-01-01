@@ -12,7 +12,7 @@ android {
         // Android 9 adds both address-matched media routes and DynamicsProcessing.
         minSdk 28
         targetSdk 36
-        versionCode 14
+        versionCode 15
         versionName '0.1.6-beta'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
@@ -28,6 +28,11 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+        // Google Play handles delivery for this offline bundle. Only release has a web updater.
+        play {
+            initWith release
+            matchingFallbacks = ['release']
         }
         store {
             initWith release
@@ -71,6 +76,7 @@ android {
             }
         }
         buildTypes.release.signingConfig = signingConfigs.local
+        buildTypes.getByName('play').signingConfig = signingConfigs.local
         buildTypes.getByName('store').signingConfig = signingConfigs.local
     }
 }

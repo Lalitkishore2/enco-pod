@@ -18,6 +18,31 @@ import org.junit.Test
 class UniversalUiTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test fun updatesDefaultOnAndOptOutRemovesTheCachedOfferAcrossRestarts() {
+        val app=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val phone=object:android.content.ContextWrapper(app) {
+            override fun getSharedPreferences(name:String,mode:Int) =
+                super.getSharedPreferences("updates-test.$name",mode)
+        }
+        val record="a".repeat(64)+"  Enco-Pod-0.1.6-beta-999.apk"
+        phone.prefs.edit().clear().putString("availableUpdate",record).apply()
+        val generation=androidx.compose.runtime.mutableIntStateOf(0)
+        ui.setContent {
+            val scope=androidx.compose.runtime.rememberCoroutineScope()
+            val updates=androidx.compose.runtime.remember(generation.intValue) { AppUpdates(phone,scope) }
+            EncoTheme { Column(Modifier.verticalScroll(rememberScrollState())) { updates.Settings(phone) } }
+        }
+        ui.onNodeWithText("Download build 999").assertIsEnabled()
+        ui.onNodeWithText("Check automatically").assertIsOn().performClick()
+        ui.runOnIdle {
+            assertFalse(phone.prefs.contains("availableUpdate"))
+            generation.intValue++
+        }
+        ui.onNodeWithText("Check automatically").assertIsOff()
+        ui.onNodeWithText("Download build 999").assertDoesNotExist()
+        ui.onNodeWithText("Check now").assertIsEnabled()
+    }
+
     @Test fun hardwareEqShowsTheCurrentChoiceAndOnlyReturnsAnExplicitSelection() {
         var result = -1
         ui.setContent {

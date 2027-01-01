@@ -30,9 +30,9 @@ try {
     }
     $gradle = Join-Path $homeDir "gradle-8.11.1\bin\gradle.bat"
     if (!(Test-Path $gradle)) { $gradle = "$PSScriptRoot\gradlew.bat" }
-    # Both outputs must use the same restricted-permission release manifest.
+    # Only the direct APK checks the website. Play receives the offline app variant.
     $tasks = @("assembleRelease")
-    if ($IncludeBundle) { $tasks += "bundleRelease" }
+    if ($IncludeBundle) { $tasks += "bundlePlay" }
     & $gradle --console=plain @tasks
     if ($LASTEXITCODE) { throw "Android build failed" }
     $apk = "$PSScriptRoot\app\build\outputs\apk\release\app-release.apk"
@@ -44,7 +44,7 @@ try {
         throw "Direct APK must not request access to other notifications, accessibility services or SMS."
     }
     if ($IncludeBundle) {
-        $bundle = "$PSScriptRoot\app\build\outputs\bundle\release\app-release.aab"
+        $bundle = "$PSScriptRoot\app\build\outputs\bundle\play\app-play.aab"
         $verification = & jarsigner.exe -verify $bundle
         if ($LASTEXITCODE -or !($verification -match 'jar verified\.')) { throw "App Bundle signature verification failed" }
         Copy-Item -LiteralPath $bundle -Destination (Join-Path $Destination "Enco-Pod.aab")
