@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Tune Bluetooth earbuds, compare ten-band EQ profiles and share your settings by QR. Try the local web player or get Enco Pod for Android.">
+<meta name="description" content="Browse Bluetooth earbuds and headphones, check Android controls by model and compare ten-band EQ profiles with the Enco Pod web player.">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="Enco Pod 0.1.6 beta — Your buds. Your sound.">
 <meta property="og:description" content="Compare ten-band EQ on your own music, then share a profile by QR. For Bluetooth earbuds, including pairs without an app.">
@@ -33,7 +33,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap">
  <a class="brand" href="#top"><img alt="" src="brand.svg" width="35" height="33">Enco Pod</a>
- <nav id="nav" aria-label="Main"><a href="#lab">Sound lab</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a></nav>
+ <nav id="nav" aria-label="Main"><a href="#lab">Sound lab</a><a href="#models">Models</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a></nav>
  <a class="pill repo" href="{{SOURCE}}"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
  <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
 </header>
@@ -42,12 +42,12 @@
   <div class="lead">
    <div class="release"><span>0.1.6 beta</span> Bluetooth earbud companion</div>
    <h1 id="hero">Your buds.<br><span>Your sound.</span></h1>
-   <p>Tune your earbuds with a 10-band equalizer, compare presets, and share your sound by QR. Even if your buds came without an app.</p>
+   <p>Tune your earbuds or headphones with a 10-band equalizer, compare presets, and share your sound by QR. Even if your pair came without an app.</p>
    <div class="actions">
     <a class="pill primary" href="player/index.html"><svg aria-hidden="true"><use href="#play"/></svg>Open web player</a>
     <a class="pill" href="{{APK}}" download="{{APK_FILE}}"><svg aria-hidden="true"><use href="#android"/></svg>Download APK</a>
    </div>
-   <div class="meta"><span>Android 9+ · {{APK_LABEL}}</span><a href="#install">Install help</a>{{BACKUP}}</div>
+   <div class="meta"><span>Android 9+ · {{APK_LABEL}}</span><a href="#models">Browse models</a><a href="#install">Install help</a>{{BACKUP}}</div>
   </div>
   <picture class="product">
    <source media="(max-width:640px)" srcset="buds-small.webp">
@@ -87,17 +87,32 @@
   </div>
   <noscript>Turn on JavaScript to try the sound lab. The APK download works without it.</noscript>
  </section>
+ <section class="catalog wrap" id="models" aria-labelledby="model-title">
+  <h2 id="model-title">Browse models</h2>
+  <p>Choose a brand to explore earbuds, on-ear and over-ear headphones, neckbands and speakers from India and other markets.</p>
+  <p id="model-note">Phone controls include EQ in compatible players and Find by sound, even for unlisted pairs. Android shows device settings only when the headset confirms them.</p>
+  <div id="model-filters" hidden>
+   <label>Search by brand or model
+    <input id="model-query" type="search" placeholder="AirPods Max, Rockerz 518…" autocomplete="off" maxlength="80">
+   </label>
+   <label>Device type
+    <select id="model-kind"><option value="">All types</option><option>Earbuds</option><option>Headphones</option><option>Neckbands</option><option>Speakers</option></select>
+   </label>
+   <label>Android support
+    <select id="model-support"><option value="">All features</option><option>Device settings</option><option>Battery only</option><option>Phone controls</option></select>
+   </label>
+  </div>
+  <div class="model-total">
+   <span id="model-status" role="status">{{MODEL_COUNT}} names · {{BRAND_COUNT}} brands</span>
+   <button id="model-clear" hidden>Clear filters</button>
+  </div>
+  <div id="model-results">{{MODEL_LIST}}</div>
+  <div class="model-links"><span>Some models use multiple Bluetooth names.</span><a href="{{SOURCE}}/blob/main/protocol/research/HEADPHONES.md">Catalog sources</a><a href="{{REPORT}}">Report a missing model</a></div>
+ </section>
  <section class="devices wrap" id="compatibility" aria-labelledby="devices">
   <div class="screens"><img src="tuning.webp" width="405" height="900" alt="Enco Pod ten-band EQ in the Android app" loading="lazy"><img src="transfer.webp" width="405" height="900" alt="Import preview for the Cinema profile" loading="lazy"></div>
-  <div><h2 id="devices">What works with<br>your earbuds?</h2>
-   <p>Use the web player with any earbuds, headphones or speaker that plays browser audio. Hardware controls depend on the model.</p>
-   <div class="model-check" id="model-check" hidden>
-    <label for="model-query">Check your Android model</label>
-    <input id="model-query" type="search" placeholder="Try Nord Buds 4 or Space A40" autocomplete="off" maxlength="80" aria-describedby="model-note">
-    <small id="model-note">These are possible controls. Only settings confirmed by your connected device appear in the app.</small>
-    <div role="status" id="model-results" aria-live="polite" aria-atomic="true"></div>
-   </div>
-   <script type="application/json" id="model-data">{{MODEL_LIST}}</script>
+  <div><h2 id="devices">What works with<br>your device?</h2>
+   <p>Use the web player with any earbuds, headphones or speaker that plays browser audio. <a href="#models">Check your model</a> for Android hardware controls.</p>
    <dl>
     <dt>Web player</dt><dd>Find by sound, save a mix for each device and adjust balance or mono. Battery checks need a compatible browser and a device that shares a Bluetooth battery level.</dd>
     <dt>Android 9 and up</dt><dd>Play a short find sound on the connected Bluetooth media device and check available battery readings. Save EQ, balance, volume and playback settings for each pair or speaker.</dd>

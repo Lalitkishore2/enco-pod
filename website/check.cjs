@@ -41,27 +41,44 @@ test('the site is static, locally complete and safe to deploy to a project subpa
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
-test('model search distinguishes direct controls, battery checks and phone tools', () => {
+test('the full directory is available without scripts and filterable by type and Android support', () => {
   const page = text('dist/index.html');
-  const data = page.match(/id="model-data">([^<]*)<\/script>/)[1];
-  const all = JSON.parse(data).flatMap(row => row[2]);
-  assert.equal(all.length,new Set(all.map(name => name.toLowerCase())).size);
-  const element = () => ({
-    children: [], textContent: '',
-    append(...nodes) { this.children.push(...nodes); },
-    replaceChildren() { this.children.length=0; this.textContent=''; },
-    addEventListener(_,fn) { this.render=fn; }
-  });
-  const input = {...element(),value:''};
-  const results = element();
-  const nodes = {'model-data':{textContent:data},'model-check':{hidden:true},'model-query':input,'model-results':results};
-  runInNewContext(text('dist/models.js'),{document:{createElement:element,getElementById:id=>nodes[id]}});
-  const search = query => {
-    input.value=query;
-    input.render();
-    return results.children.flatMap(item=>item.children.map(n=>n.textContent)).join(' ') + results.textContent;
+  assert.match(page,/href="#models"/);
+  assert.match(page,/<section [^>]*id="models"/);
+  const groups = [...page.matchAll(/<details><summary>([^<]+) <small>(\d+)<\/small><\/summary><ul>(.*?)<\/ul><\/details>/gs)]
+    .map(([,brand,count,list]) => {
+      const items = [...list.matchAll(/<li><b>(.*?)<\/b><small>(.*?)<\/small><span>(.*?)<\/span>(?:<p>(.*?)<\/p>)?<\/li>/g)]
+        .map(([,b,small,span,p]) => ({
+          text:[b,small,span,p].join(' '),
+          querySelector:tag => ({textContent:{small,b,span}[tag]})
+        }));
+      assert.equal(items.length,Number(count),brand);
+      const badge = {};
+      return {items,badge,querySelector:() => badge,querySelectorAll:() => items};
+    });
+  const names = groups.flatMap(g => g.items.map(item => item.querySelector('b').textContent));
+  assert.ok(names.length >= 600 && groups.length >= 40);
+  assert.equal(names.length,new Set(names.map(s => s.toLowerCase())).size);
+  const input = {value:'',focus(){this.focused=true;}}, kind = {value:''}, support = {value:''};
+  const status = {}, clear = {addEventListener(type,fn){this[type]=fn;}};
+  const filters = {hidden:true,addEventListener(type,fn){this[type]=fn;}};
+  const nodes = {'model-filters':filters,'model-query':input,'model-results':{children:groups},
+    'model-kind':kind,'model-support':support,'model-status':status,'model-clear':clear};
+  runInNewContext(text('dist/models.js'),{document:{getElementById:id=>nodes[id]}});
+  assert.equal(filters.hidden,false);
+  const total = names.length + ' names · ' + groups.length + ' brands';
+  assert.equal(status.textContent,total);
+  const search = (query,type='',level='') => {
+    input.value=query; kind.value=type; support.value=level;
+    filters.input();
+    const shown = groups.filter(g => !g.hidden);
+    return shown.flatMap(g => {
+      const visible = g.items.filter(item => !item.hidden);
+      assert.equal(g.badge.textContent,visible.length);
+      if (shown.length === 1) assert.ok(g.open);
+      return visible.map(item => item.text);
+    }).join('\n');
   };
-  assert.equal(nodes['model-check'].hidden,false);
   assert.match(search('nord buds 3r'),/EQ presets/);
   assert.doesNotMatch(search('Nord Buds 3r'),/Noise control/);
   assert.match(search('Galaxy Buds+'),/Ambient sound/);
@@ -71,8 +88,24 @@ test('model search distinguishes direct controls, battery checks and phone tools
   assert.match(search('Earfun air 2 nc'),/Spatial audio/);
   assert.match(search('FreeBuds SE 3'),/Battery only/);
   assert.match(search('Rockerz 518'),/Phone controls/);
-  assert.match(search('Neverseen 123'),/No listed match/);
-  assert.equal(search(''),'');
+  assert.match(search('boat 450 pro','Headphones'),/boAt Rockerz 450 Pro/);
+  assert.match(search('Nirvanaa 751ANC','Headphones'),/boAt Nirvana 751 ANC/);
+  assert.match(search('Rockerz 551ANC','Headphones'),/Rockerz 551 ANC Pro/);
+  assert.match(search('Rockerz 255','Neckbands'),/Dual connection/);
+  assert.equal(search('Rockerz 255','Headphones'),'');
+  assert.match(search('Apple','Headphones'),/AirPods Max 2 Headphones Phone controls/);
+  assert.doesNotMatch(search('AirPods','Earbuds'),/Max/);
+  assert.match(search('Noise Master Buds Max','Headphones'),/Noise Audio/);
+  assert.match(search('WH 1000XM5','Headphones','Device settings'),/Sony WH-1000XM5/);
+  assert.equal(search('AirPods Max','Headphones','Device settings'),'');
+  assert.match(search('Mini II','Speakers'),/Bose/);
+  assert.ok(search('boAt','Headphones','Phone controls').split('\n').length >= 50);
+  assert.equal(search('Neverseen 123','Headphones','Battery only'),'');
+  assert.match(status.textContent,/No matching models/);
+  clear.click();
+  assert.ok(input.focused && clear.hidden);
+  assert.equal(status.textContent,total);
+  assert.ok(groups.every(g => !g.hidden && !g.open && g.items.every(item => !item.hidden)));
 });
 
 test('the public Android policy matches every section in the app', () => {

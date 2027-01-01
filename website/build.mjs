@@ -19,12 +19,34 @@ const source = 'release/Android-build-' + build + '/' + apk;
 if (bundle && createHash('sha256').update(read(source)).digest('hex') !== hash) {
   throw Error('APK does not match release');
 }
+const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+// Keep the directory browsable without JavaScript, even from a saved copy.
+const brands = new Map();
+const names = new Set();
+for (const row of read('website/models.tsv','utf8').trimEnd().split(/\r?\n/).slice(1)) {
+  const [brand, kind, models, detail, support, extra] = row.split('\t');
+  if (!brand || !models || (!detail && support !== 'Phone controls') || extra !== undefined ||
+      !['Earbuds','Headphones','Neckbands','Speakers'].includes(kind) ||
+      !['Device settings','Battery only','Phone controls'].includes(support)) throw Error('Invalid model row: '+row);
+  if (!brands.has(brand)) brands.set(brand,[]);
+  for (const model of models.split('|')) {
+    const name = brand+' '+model;
+    if (!model.trim() || model !== model.trim() || names.has(name.toLowerCase())) throw Error('Invalid or duplicate model: '+name);
+    names.add(name.toLowerCase());
+    brands.get(brand).push({name,kind,support,detail});
+  }
+}
+const compare = new Intl.Collator('en',{numeric:true,sensitivity:'base'}).compare;
+const directory = [...brands].sort(([a],[b]) => compare(a,b)).map(([brand,entries]) => {
+  const items = entries.sort((a,b) => compare(a.kind,b.kind) || compare(a.name,b.name))
+    .map(({kind,name,support,detail}) =>
+      `<li><b>${escape(name)}</b><small>${kind}</small><span>${support}</span>${detail ? '<p>'+escape(detail)+'</p>' : ''}</li>`).join('\n');
+  return `<details><summary>${escape(brand)} <small>${entries.length}</small></summary><ul>${items}</ul></details>`;
+}).join('\n');
 const fields = {
-  MODEL_LIST:JSON.stringify(read('website/models.tsv','utf8').trim().split(/\r?\n/).map(row => {
-    const [support, detail, names] = row.split('\t');
-    if (!support || !detail || !names) throw Error('Invalid device entry');
-    return [support,detail,names.split('|')];
-  })).replaceAll('<','\\u003c'),
+  MODEL_LIST:directory,
+  MODEL_COUNT:names.size,
+  BRAND_COUNT:brands.size,
   HOME:home, SOURCE:repo,
   REPORT:repo + '/issues/new?template=device-report.yml',
   IOS:repo + '/tree/main/ios',
@@ -47,7 +69,6 @@ const page = read('website/index.html','utf8').replace(/\{\{([A-Z_]+)\}\}/g, (_,
   return fields[key];
 });
 write('dist/index.html',page);
-const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const issues = repo.slice('https://'.length) + '/issues';
 const policy = read('android/app/src/main/res/raw/privacy.txt','utf8')
   .trim().split(/\r?\n\r?\n/).map(section => {
