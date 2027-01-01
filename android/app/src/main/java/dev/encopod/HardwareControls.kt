@@ -1,0 +1,170 @@
+package dev.encopod
+
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.*
+import java.io.DataInputStream
+
+private data class HardwareResult(val reply: BudReply = BudReply(), val reason: String? = null)
+
+@SuppressLint("MissingPermission")
+private suspend fun Context.readHardware(
+    pair: PairedOutput, profile: HardwareProfile, change: BudChange?
+): HardwareResult = withContext(Dispatchers.IO) {
+    val operation = currentCoroutineContext()
+    fun ready() = operation.isActive && selected == pair.address && ListeningSession.address == pair.address &&
+        hasBluetooth() && mediaManager.musicReady(pair.address)
+    val lost = HardwareResult(reason="Choose this device for music and try again outside a call.")
+    if (!ready()) return@withContext lost
+    val device = bondedAudioCandidates().singleOrNull { it.address == pair.address } ?: return@withContext lost
+    val actual = device.pairedOutput(mediaManager.attachedOutputs())
+    if (actual.title != pair.title || actual.hardware?.brand != profile.brand) return@withContext lost
+    val service = profile.select(device.uuids.orEmpty().map { it.uuid })
+        ?: return@withContext HardwareResult(reason="Android didn’t list a compatible control service. Phone EQ and playback are still available.")
+
+    val socket = device.createRfcommSocketToServiceRecord(service)
+    var result = BudReply()
+    coroutineScope {
+        val io = launch(Dispatchers.IO) {
+            try {
+                socket.connect()
+                val out = socket.outputStream
+                val wire = BudWire(DataInputStream(socket.inputStream.buffered()),change) {
+                    ensureActive()
+                    check(ready() && device.bondState == BluetoothDevice.BOND_BONDED)
+                    out.write(it)
+                    out.flush()
+                }
+                result = profile.run(wire,service)
+            } catch (_: java.io.IOException) {
+                // The system or another companion may hold the serial connection.
+            } catch (_: RuntimeException) {
+                result = BudReply()
+            }
+        }
+        try { withTimeoutOrNull(9000) { io.join() } }
+        finally { runCatching { socket.close() } }
+    }
+    if (ready()) HardwareResult(result) else lost
+}
+
+@Composable
+internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
+    val profile = remember(pair) { pair.hardware } ?: return
+    Panel {
+        Label("${profile.brand} settings · Beta")
+        if (pair.title.lowercase().removePrefix("skullcandy ") == "sesh anc") {
+            Note("With both buds connected, hold either for 3 seconds to cycle ANC, Off and Stay-Aware.")
+        }
+        if (!ready) {
+            Note("Select this device for music outside a call to check its settings.")
+            return@Panel
+        }
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        var state by remember { mutableStateOf(BudReply()) }
+        var message by remember { mutableStateOf<String?>(null) }
+        var job by remember { mutableStateOf<Job?>(null) }
+        LifecycleResumeEffect(pair.address) {
+            onPauseOrDispose {
+                job?.cancel()
+                job = null
+                state = BudReply()
+                message = null
+            }
+        }
+        fun refresh(change: BudChange? = null) {
+            if (job != null) return
+            message = null
+            job = scope.launch {
+                val result = try { context.readHardware(pair,profile,change) }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { HardwareResult() }
+                ensureActive()
+                val reply = result.reply
+                state = if (change == null || result.reason != null) reply else state.copy(
+                    controls = state.controls.mapNotNull { old ->
+                        if (old.title == change.before.title) reply.controls.singleOrNull() else old
+                    }
+                )
+                message = result.reason ?: when {
+                    change != null && reply.confirmed -> "Confirmed by the device."
+                    change != null -> "Change unconfirmed. Refresh before trying again."
+                    reply.empty -> "No compatible reply. Close other earbud apps and try again. Phone controls still work."
+                    reply.controls.isEmpty() -> "This device reported battery only. Use phone EQ below."
+                    else -> null
+                }
+                job = null
+            }
+        }
+        if (state.battery.isNotEmpty()) {
+            Note(state.battery.entries.joinToString("   ·   ") { (part,level) -> "$part $level%" })
+        }
+        if (job == null) {
+            for (control in state.controls) key(control.title) {
+                HardwareSetting(control) { next ->
+                    if (next != control.selected) refresh(BudChange(control,next))
+                }
+            }
+            if (state.controls.isNotEmpty()) Note("These settings change the device and may play a voice prompt. Refresh after using its buttons.")
+            else if (message == null) Note("Check which controls this device reports. Reading leaves your settings unchanged.")
+            message?.let { Note(it) }
+            Action(if (state.empty) "Read earbud settings" else "Refresh earbud settings") { refresh() }
+        } else {
+            Note("Checking ${pair.title}…")
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+internal fun HardwareSetting(control: BudControl, pick: (Int) -> Unit) {
+    when {
+        control.options == offOn -> Toggle(control.title,control.selected == 1) { pick(if (it) 1 else 0) }
+        control.options.size <= 3 && control.options.all { it.length <= 10 } -> {
+            Label(control.title)
+            PhoneTabs(control.options,control.selected,pick)
+        }
+        else -> {
+            var open by remember(control) { mutableStateOf(false) }
+            TextButton({ open = true },Modifier.fillMaxWidth()) {
+                Text(control.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+                Text(control.current,color=Muted)
+                Spacer(Modifier.width(8.dp))
+                Text("›")
+            }
+            if (open) AlertDialog(
+                onDismissRequest = { open = false }, title = { Text(control.title) },
+                text = {
+                    LazyColumn(Modifier.selectableGroup()) {
+                        items(control.options.size) { index ->
+                            val active = index == control.selected
+                            Row(Modifier.fillMaxWidth().selectable(active, role=Role.RadioButton) {
+                                open = false
+                                pick(index)
+                            }.heightIn(min=48.dp), verticalAlignment=Alignment.CenterVertically) {
+                                RadioButton(active,null)
+                                Spacer(Modifier.width(12.dp))
+                                Text(control.options[index])
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton({ open = false }) { Text("Cancel") } }
+            )
+        }
+    }
+}

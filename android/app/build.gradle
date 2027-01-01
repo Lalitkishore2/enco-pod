@@ -12,7 +12,7 @@ android {
         // Android 9 adds both address-matched media routes and DynamicsProcessing.
         minSdk 28
         targetSdk 36
-        versionCode 12
+        versionCode 13
         versionName '0.1.6-beta'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }

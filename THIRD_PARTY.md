@@ -12,4 +12,6 @@ The [MIT license](LICENSE) applies to original Enco Pod code. Other works keep t
 
 The [protocol notes](protocol/README.md) cite OPPO's documentation, QuickBuds model data and interoperability notes, and OppoPods research. Device support is based on model-specific evidence. Consult the original projects for terms on their source and data.
 
+The [Android research index](protocol/APPS.md) records the versions and public sources consulted for additional device support, including PairFree, QuickBuds, realbuds-oss, GalaxyBudsClient and LibreBuds. The Android release contains independently written implementations. The project license does not cover third-party apps, recordings or documentation.
+
 The website uses original generated product artwork to illustrate wireless earbuds. It does not depict a specific supported model. The application screenshots show the Enco Pod interface.

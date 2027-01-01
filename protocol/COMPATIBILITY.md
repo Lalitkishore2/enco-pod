@@ -6,13 +6,35 @@ This review covers Enco Pod (`dev.encopod`) on Android and Windows. [Verificatio
 
 The selected Bluetooth address owns its phone EQ, A/B history, custom curve draft, balance, effect preferences, app rules, personalized volume, volume ceiling, disconnect pause, break interval and sleep timer duration. The active timer ends on disconnect. Saved curves remain reusable across devices. Switching profiles does not change Android’s output selection. The effect and volume watcher check the route and audio mode again before applying the profile.
 
+### Android hardware controls
+
+In **Buds**, choose the paired headset that Android is using for media. End any call. Tap **Read earbud settings** and wait up to nine seconds. If necessary, close the manufacturer's app so it releases its Bluetooth connection. Repeat the check after pressing a hardware button, switching devices or returning to the app.
+
+| Family and example names | What the beta can read or change | Extra checks |
+| --- | --- | --- |
+| Skullcandy Sesh ANC, Sesh ANC Active, Push ANC Active | Noise, Game mode and an existing earbud EQ preset | Airoha service, module replies, known chip and preset table for EQ |
+| Samsung Galaxy Buds, Buds+, Live, Pro, Buds2, FE, Core and selected Buds3 and Buds4 models | Earbud levels, case on newer models, ambient sound or noise control, preset EQ and Game mode where present | Extended status with a valid checksum and model-specific offsets |
+| OnePlus Buds 3 / 4, Nord Buds and selected OPPO Enco models | Battery, noise, factory EQ, Game mode, wear detection and dual connection according to model | Product ID, capability bits, per-model settings, matching command and sequence |
+| Nothing Ear and CMF Buds families with checksummed replies | Battery, noise strength and transparency, Game mode and wear detection | Product ID, frame sequence, response code and checksum |
+| Huawei FreeBuds, FreeLace Pro 2, FreeClip and FreeArc selections | Battery, plus noise control on models that report the two-byte mode | Packet integrity and tag lengths. Legacy one-byte noise commands are excluded |
+| Sony WF / WH, LinkBuds and selected WI models | Device or component battery, noise control | Negotiated protocol version, advertised functions and recognized status layout |
+| Bose QuietComfort, SoundSport and selected other headphones | Battery, tone bands within reported ranges, automatic play/pause, auto answer and QC35 noise control | Reported product and successful status for each function |
+
+These are candidates for a live check. A Bluetooth name alone cannot confirm a model. Use only your own known devices. Speakers, unknown models, unrecognized settings and devices without an advertised compatible service keep the shared phone tools. For example, the Bose SoundLink Mini II speaker does not use the QuietComfort profile. LE Audio alone does not provide the required serial service.
+
+Each change opens a new connection, reads the existing value, checks the current audio route and sends at most one setting change. Only a matching returned value counts as confirmation. If a request times out, the state may have changed on the hardware. Check before trying again. The app drops the hardware readings when you leave the screen. There is no automatic write on connect.
+
+The existing [OPPO Enco Buds3 Pro+](README.md) integration is separate. An onboard preset changes the headset. Phone EQ processes compatible Android playback and can be combined with it. Turn off phone EQ while comparing onboard presets to hear them in isolation.
+
+See the [app and protocol evidence](APPS.md) and [test results](../VERIFICATION.md). Availability depends on the exact model, firmware and connection. Other operating systems do not inherit these Android profiles.
+
 ### Skullcandy beta
 
 Android offers a manual check on Sesh ANC, Sesh ANC Active and Push ANC Active. The check requires an audio device with a matching Bluetooth name, a bond, the selected media route and the Airoha serial service. An Android alias alone cannot enable it. Bluetooth names and service identifiers do not authenticate a model. Use only with your own known earbuds.
 
-The app reads noise and low-latency modes independently. It offers a control only after receiving a bounded, successful response for that module. Before a change, the app rereads the old value and checks the route. It displays the value the earbuds return afterward. A timeout or rejection leaves the change unconfirmed. There is no automatic retry of a write. The check does not request firmware, onboard EQ or gesture changes.
+The app checks noise and low-latency modes independently. On known chip layouts it reads the audio path and preset table, then the active group. A Sesh ANC with the expected three groups offers Music, Podcast and Movie. On the two Active models the third preset is Bass boost. A recognized fourth custom group can be recalled. Enco Pod never writes the filter coefficients or replaces stored presets on these models.
 
-[Skullcandy’s Sesh ANC guide](https://www.skullcandy.com/blogs/product-help/sesh-anc) describes the modes and physical button behavior. The independent [model table](https://github.com/mlaify/PearPair/blob/main/docs/devices/skullcandy.md) and [Airoha protocol notes, sections 9.4 and 16](https://github.com/mlaify/PearPair/blob/main/docs/skullcandy/PROTOCOL.md) document the service, module numbers and candidate mode encodings. [RACE framing](https://github.com/mlaify/PearPair/blob/main/android/protocol/src/main/kotlin/io/github/omegadestroyer/pairfree/protocol/jbl/RacePacket.kt) describes the module response layout. These are interoperability references. Physical behavior on these three models remains unverified.
+[Skullcandy’s Sesh ANC guide](https://www.skullcandy.com/blogs/product-help/sesh-anc) describes the modes and physical button behavior. The [Airoha protocol notes](https://github.com/Omega-Destroyer/PairFree/blob/67877f47ebce79ce2893799384f36ee48eb0e36e/docs/skullcandy/PROTOCOL.md) document the mode encodings and EQ categories. [RACE framing](https://github.com/Omega-Destroyer/PairFree/blob/67877f47ebce79ce2893799384f36ee48eb0e36e/docs/jbl/PROTOCOL.md) describes the module response layout. One physical Sesh ANC answered read-only checks over Bluetooth from Windows. Hardware writes and the two Active models still need physical testing.
 
 ## What a generic pair can expose
 

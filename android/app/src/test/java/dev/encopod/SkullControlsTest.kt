@@ -11,16 +11,19 @@ class SkullControlsTest {
         byteArrayOf(5,0x5b,6,0,1,9,id.toByte(),0,error.toByte(),value.toByte())
     private val output = ByteArrayOutputStream()
     private fun link(input: ByteArray, ready: () -> Boolean = { true }) =
-        SkullLink(DataInputStream(input.inputStream()),output,ready)
+        SkullLink(DataInputStream(input.inputStream())) { check(ready()); output.write(it) }
+
+    private fun SkullLink.change(before: SkullMode, after: SkullMode) =
+        change(before.module) { after.takeIf { _ -> it == before } }
 
     @Test fun exactModelAndAudioClassOnly() {
         val pair = PairedOutput("A","Sesh ANC",true)
-        assertTrue(pair.skullControls)
-        assertTrue(pair.copy(name="Skullcandy Sesh ANC Active").skullControls)
-        assertFalse(pair.copy(name="Sesh ANC clone").skullControls)
-        assertFalse(pair.copy(name="Sesh ANC",leSpeaker=true).skullControls)
-        assertFalse(pair.copy(name="Skullcandy").skullControls)
-        assertFalse(pair.copy(audio=false).skullControls)
+        assertEquals("Skullcandy",pair.hardware?.brand)
+        assertEquals("Skullcandy",pair.copy(name="Skullcandy Sesh ANC Active").hardware?.brand)
+        assertNull(pair.copy(name="Sesh ANC clone").hardware)
+        assertNull(pair.copy(name="Sesh ANC",leSpeaker=true).hardware)
+        assertNull(pair.copy(name="Skullcandy").hardware)
+        assertNull(pair.copy(audio=false).hardware)
     }
 
     @Test fun readsTwoSettingsWithoutMakingChanges() {

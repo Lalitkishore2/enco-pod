@@ -164,7 +164,7 @@ internal fun OutputPicker(pairs: List<PairedOutput>, address: String?, dismiss: 
                             Text(pair.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
                             Text((when {
                                 pair.enco -> "Enco controls"
-                                pair.skullControls -> "Noise and game mode check"
+                                pair.hardware != null -> "Check ${pair.hardware?.brand} settings"
                                 pair.speaker -> "Speaker or stereo"
                                 pair.audio -> "EQ and playback"
                                 else -> "Other paired device"
@@ -232,8 +232,8 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         else -> "Selected for media"
     }
     Note(caption)
-    if (state.generic && state.audio && pair?.skullControls == true) {
-        SkullControls(pair, ready)
+    if (state.generic && state.audio && pair != null) {
+        key(pair.address,pair.title) { HardwareControls(pair, ready) }
     }
     if (state.standardBattery != null) StandardBattery(state,address)
     Panel {

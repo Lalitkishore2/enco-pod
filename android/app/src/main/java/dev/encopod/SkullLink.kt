@@ -2,13 +2,6 @@ package dev.encopod
 
 import java.io.DataInputStream
 import java.io.IOException
-import java.io.OutputStream
-
-internal val PairedOutput.skullModel get() = title.lowercase().removePrefix("skullcandy ")
-internal val PairedOutput.skullControls get() = audio && !speaker && when (skullModel) {
-    "sesh anc", "sesh anc active", "push anc active" -> true
-    else -> false
-}
 
 // Airoha RACE module reads and transient controls only. See VERIFICATION.md for sources.
 internal enum class SkullMode(val module: Int, val label: String) {
@@ -18,11 +11,9 @@ internal enum class SkullMode(val module: Int, val label: String) {
 
 internal class SkullLink(
     private val input: DataInputStream,
-    private val output: OutputStream,
-    private val ready: () -> Boolean
+    private val output: (ByteArray) -> Unit
 ) {
     private fun send(command: Int, vararg body: Int) {
-        check(ready())
         val bytes = ByteArray(6 + body.size)
         bytes[0] = 5
         bytes[1] = 0x5a
@@ -30,46 +21,101 @@ internal class SkullLink(
         bytes[4] = command.toByte()
         bytes[5] = (command shr 8).toByte()
         body.forEachIndexed { i, value -> bytes[6+i] = value.toByte() }
-        output.write(bytes)
-        output.flush()
+        output(bytes)
     }
 
     private fun word() = input.readUnsignedByte() or (input.readUnsignedByte() shl 8)
 
-    fun read(module: Int): SkullMode? {
-        require(module == 5 || module == 6)
-        send(0x0901, module, 0)
-        // Ignore unrelated notifications and command acknowledgements. Cap time in the caller.
+    private fun response(command: Int, module: Int? = null): ByteArray? {
         repeat(12) {
             if (input.readUnsignedByte() != 5) throw IOException("Invalid RACE header")
             val type = input.readUnsignedByte()
             val count = word()
-            if (count !in 2..512) throw IOException("Invalid RACE length")
-            val command = word()
-            val data = ByteArray(count - 2)
-            input.readFully(data)
-            if (type != 0x5b || command != 0x0901 || data.size < 3 ||
-                data[0].toInt() != module || data[1].toInt() != 0) return@repeat
-            if (data[2].toInt() != 0 || data.size < 4) return null
-            val value = data[3].toInt()
-            return if (module == 5) when (value) {
-                0 -> SkullMode.OFF
-                in 1..4 -> SkullMode.ANC
-                in 9..11 -> SkullMode.AWARE
-                else -> null
-            } else when (value) {
-                0 -> SkullMode.GAME_OFF
-                1 -> SkullMode.GAME_ON
-                else -> null
-            }
+            if (count !in 2..1004) throw IOException("Invalid RACE length")
+            val id = word()
+            val data = input.takeBytes(count-2)
+            if (type != 0x5b || id != command) return@repeat
+            if (module == null) return data
+            if (data.size < 3 || data.le(0) != module) return@repeat
+            if (data.u(2) != 0) return null
+            return data.copyOfRange(3,data.size)
         }
         return null
     }
 
-    fun change(previous: SkullMode, next: SkullMode): SkullMode? {
-        require(previous.module == next.module)
-        val current = read(previous.module)
-        if (current != previous || current == next) return current
+    private fun current(module: Int): Int? {
+        send(0x0901,module,0)
+        return response(0x0901,module)?.firstOrNull()?.toInt()
+    }
+
+    fun read(module: Int): SkullMode? {
+        require(module == 5 || module == 6)
+        val value = current(module) ?: return null
+        return if (module == 5) when (value) {
+            0 -> SkullMode.OFF
+            in 1..4 -> SkullMode.ANC
+            in 9..11 -> SkullMode.AWARE
+            else -> null
+        } else when (value) {
+            0 -> SkullMode.GAME_OFF
+            1 -> SkullMode.GAME_ON
+            else -> null
+        }
+    }
+
+    // Read only the chip, layout and existing preset table. Never program coefficients or slots.
+    fun presets(active: Boolean, choose: (List<String>,Int) -> Int?) {
+        fun readKey(key: Int): ByteArray? {
+            send(0x0a00,key,key shr 8,0xe8,3)
+            val reply = response(0x0a00) ?: return null
+            if (reply.size < 2 || reply.le(0) != reply.size-2) return null
+            return reply.copyOfRange(2,reply.size)
+        }
+        val chip = readKey(0x1002)?.decodeToString()?.take(6) ?: return
+        val modern = when {
+            chip.startsWith("AB158") -> true
+            chip == "AB1565" || chip == "AB1568" -> (readKey(0x1001)?.firstOrNull()?.toInt() ?: return) > 1
+            chip.startsWith("AB155") || chip == "AB1562" -> false
+            else -> return
+        }
+        val base = if (modern) 0xe402 else 0xf234
+        val coefficients = if (modern) 0xe410 else 0xf260
+        val path = readKey(base-1) ?: return
+        if (path.size < 2 || path.le(0) !in 0..12 || path.size < 2+4*path.le(0)) return
+        val slot = (0 until path.le(0)).firstOrNull { path.u(3+4*it) == 0 }
+        val key = if (slot == null) base else path.le(4+4*slot)
+        if (key !in base until coefficients) return
+        val groups = readKey(key) ?: return
+        if (groups.size < 2 || groups.le(0) !in 3..4) return
+        val keys = mutableSetOf<Int>()
+        var pos = 2
+        repeat(groups.le(0)) { index ->
+            if (pos+2 > groups.size) return
+            val entries = groups.le(pos)
+            pos += 2
+            if (entries !in 1..12 || pos+entries*4 > groups.size) return
+            val filter = groups.le(pos+2)
+            if (filter == 0 || filter == 0xffff || !keys.add(filter)) return
+            if (index == 3 && filter != coefficients+28) return
+            if (index < 3 && filter in coefficients+28..coefficients+31) return
+            pos += entries*4
+        }
+        val labels = listOf("Music","Podcast",if (active) "Bass boost" else "Movie","Custom").take(keys.size)
+        val group = current(0) ?: return
+        if (group !in 1..labels.size) return
+        val index = choose(labels,group-1) ?: return
+        if (index !in labels.indices || index+1 == group) return
+        send(0x0900,0,0,index+1)
+        response(0x0900,0) ?: return
+        val actual = current(0) ?: return
+        if (actual in 1..labels.size) choose(labels,actual-1)
+    }
+
+    fun change(module: Int, choose: (SkullMode) -> SkullMode?): SkullMode? {
+        val current = read(module) ?: return null
+        val next = choose(current) ?: return current
+        require(module == next.module)
+        if (current == next) return current
         when (next) {
             SkullMode.OFF -> send(0x0e06,0,11,1)
             SkullMode.ANC -> send(0x0e06,0,10,3,0,1)

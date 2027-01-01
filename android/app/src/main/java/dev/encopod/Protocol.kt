@@ -478,7 +478,7 @@ class Protocol {
 private fun List<Int>.text() = ByteArray(size) { this[it].toByte() }.decodeToString()
 
 /** Length-delimited stream reader. A transport read can split any field or contain multiple frames. */
-private class FrameStream {
+internal class FrameStream {
     private val frame = ByteArray(4096)
     private val slices = ByteArrayOutputStream()
     private var expectedSlice = 0

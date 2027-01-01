@@ -18,6 +18,33 @@ import org.junit.Test
 class UniversalUiTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test fun hardwareEqShowsTheCurrentChoiceAndOnlyReturnsAnExplicitSelection() {
+        var result = -1
+        ui.setContent {
+            EncoTheme {
+                HardwareSetting(BudControl("Earbud EQ",listOf("Normal","Bass","Soft","Dynamic","Clear"),3)) {
+                    result = it
+                }
+            }
+        }
+        ui.onNodeWithText("Dynamic").performClick()
+        ui.onNodeWithText("Clear").assertExists()
+        ui.onNodeWithText("Cancel").performClick()
+        ui.runOnIdle { assertEquals(-1,result) }
+        ui.onNodeWithText("Dynamic").performClick()
+        ui.onNodeWithText("Bass").performClick()
+        ui.runOnIdle { assertEquals(1,result) }
+        ui.onNodeWithText("Dynamic").assertExists()
+    }
+
+    @Test fun unknownModelsNeverShowHardwareChanges() {
+        ui.setContent { EncoTheme {
+            HardwareControls(PairedOutput("03:00:00:00:00:00","Unknown Buds",true),ready=true)
+        } }
+        ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
+        ui.onNodeWithText("Noise control").assertDoesNotExist()
+    }
+
     @Test fun wideWindowsKeepNavigationBesideContentWhenHeightIsScarce() {
         var chosen = -1
         ui.setContent {
@@ -75,7 +102,7 @@ class UniversalUiTest {
 
     @Test fun seshDoesNotOfferHardwareWritesWhenMusicIsUnavailable() {
         val pair = PairedOutput("03:00:00:00:00:00","Sesh ANC",true)
-        ui.setContent { EncoTheme { SkullControls(pair,ready=false) } }
+        ui.setContent { EncoTheme { HardwareControls(pair,ready=false) } }
         ui.onNodeWithText("hold either",substring=true).assertExists()
         ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
         ui.onNodeWithText("Game mode").assertDoesNotExist()
