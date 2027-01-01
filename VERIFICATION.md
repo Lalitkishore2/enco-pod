@@ -1,5 +1,13 @@
 # Enco Pod 0.1.6 beta verification
 
+## Current Android build 9
+
+The [published APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.9) is 3,089,408 bytes. It has SHA-256 `f33ef491d99471974d888d2ee469d832e6be66ba7edcf1c16059c14ab34187f7`. Its package ID is `dev.encopod`, version code 9, minimum SDK 28 and target SDK 36. The public download matches the tested file and the [existing signing certificate](SECURITY.md).
+
+The Android 15 emulator accepted an in-place upgrade from build 8. See [Android checks and limits](play/testing.md) for the emulator and audio test results.
+
+## Earlier build 8
+
 The beta begins a new public version series and retains the prior Android package name and signing key. Its Android sources match the signed build. The earlier 1.6.0 evidence is archived below.
 
 | Area | What was checked |

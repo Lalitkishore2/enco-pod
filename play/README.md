@@ -1,6 +1,8 @@
 # Enco Pod for Google Play
 
-This is a **free app submission candidate**, version 0.1.6-beta, code 9, application ID `dev.encopod`. It targets Android 16 and runs from Android 9. It has no Play listing or production approval. The public GitHub APK remains build 8. [Use the web player](https://lalitkishore2.github.io/enco-pod/player/) to play local files without installing an APK.
+The signed [Android build 9](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.9) is distributed free through GitHub. It targets Android 16 and runs from Android 9. Its application ID is `dev.encopod`. [Use the web player](https://lalitkishore2.github.io/enco-pod/player/) to play local files without installing an APK.
+
+Google Play publication is on hold. The following notes document the optional Play bundle for version 0.1.6-beta. No Play Console registration is needed to download the APK from GitHub.
 
 ## Build and verify
 

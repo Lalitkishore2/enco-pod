@@ -1,8 +1,8 @@
 # Release notes
 
-## 0.1.6 beta · build 9 candidate
+## 0.1.6 beta · Android build 9
 
-This [Play candidate](play/README.md) targets Android 16. The existing public APK remains build 8.
+The [signed Android download](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk) runs on Android 9 and later and targets Android 16. It updates build 8 in place.
 
 - Compatibility EQ calculates headroom from the bands a driver can reproduce. The app warns when a non-flat curve maps to a single level.
 - Repeated device names get distinct suffixes. Ambiguous or masked media routes no longer qualify as a selected output for listening tools.

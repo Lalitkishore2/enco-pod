@@ -30,8 +30,9 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /v0\.1\.6-beta\/Enco-Pod\.apk/);
-  assert.match(text('dist/SHA256SUMS.txt'), /^[a-f0-9]{64}  Enco-Pod\.apk\n$/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.9"/);
+  assert.equal(text('dist/SHA256SUMS.txt'),
+    'f33ef491d99471974d888d2ee469d832e6be66ba7edcf1c16059c14ab34187f7  Enco-Pod-0.1.6-beta-9.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
@@ -55,18 +56,21 @@ test('the published site and share card include the GitHub Pages project path', 
   assert.ok(text('dist/robots.txt').includes('Sitemap: '+home+'/sitemap.xml'));
 });
 
-test('Android visitors can play without installing and see both warnings before download', () => {
+test('both Android buttons download the same signed build directly and keep install help available', () => {
   const page = text('dist/index.html');
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  assert.doesNotMatch(hero, /\.apk/i);
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.9/Enco-Pod-0.1.6-beta-9.apk';
+  assert.ok(hero.includes('href="' + direct + '"'));
+  assert.match(hero,/Build 9 · 3\.09 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
-  const apk = guide.indexOf('https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk');
+  const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {
     assert.ok(guide.includes(phrase) && guide.indexOf(phrase) < apk, phrase);
   }
-  assert.equal((page.match(/href="[^"]+\.apk"/gi) || []).length, 1);
+  assert.deepEqual([...page.matchAll(/href="([^"]+\.apk)"/gi)].map(link=>link[1]),[direct,direct]);
+  assert.doesNotMatch(page,/3\.07 MB|v0\.1\.6-beta\//);
 });
 
 test('each lab preset sends the exact player curve to the review screen', () => {

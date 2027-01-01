@@ -10,14 +10,19 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = 'b01474fea3b0845cc21d5613275d22e9e9fb6bc8305c09cf23571deb861e924b';
-const apk = 'Enco-Pod.apk';
+const hash = 'f33ef491d99471974d888d2ee469d832e6be66ba7edcf1c16059c14ab34187f7';
+const build = 9;
+const tag = 'v0.1.6-beta.' + build;
+const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
 const fields = {
   HOME:home, SOURCE:repo,
   REPORT:repo + '/issues/new?template=device-report.yml',
   IOS:repo + '/tree/main/ios',
   WINDOWS:repo + '/tree/main/windows',
-  APK:bundle ? apk : repo + '/releases/download/v0.1.6-beta/' + apk
+  RELEASE:repo + '/releases/tag/' + tag,
+  APK_FILE:apk,
+  APK_LABEL:'Build ' + build + ' · 3.09 MB',
+  APK:bundle ? apk : repo + '/releases/download/' + tag + '/' + apk
 };
 for (const file of ['brand.svg','buds.webp','buds-small.webp','tuning.webp','transfer.webp','style.css','app.js','share.jpg']) {
   copy('website/'+file,'dist/'+file);
@@ -77,7 +82,8 @@ write('dist/.nojekyll','');
 write('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+home+'/sitemap.xml\n');
 write('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+home+'/</loc></url><url><loc>'+home+'/player/</loc></url><url><loc>'+home+'/privacy/</loc></url></urlset>\n');
 if (bundle) {
-  if (createHash('sha256').update(read('release/'+apk)).digest('hex') !== hash) throw Error('APK does not match release');
-  copy('release/'+apk, 'dist/'+apk);
+  const source = 'release/Android-build-' + build + '/' + apk;
+  if (createHash('sha256').update(read(source)).digest('hex') !== hash) throw Error('APK does not match release');
+  copy(source, 'dist/'+apk);
 }
 console.log('Built the landing page and local player in',output);
