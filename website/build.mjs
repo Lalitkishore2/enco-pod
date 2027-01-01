@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const repo = 'https://github.com/Lalitkishore2/enco-pod';
-const home = (process.env.SITE_URL || 'https://enco-pod.sams-foods-a-0485.chatgpt.site').replace(/\/$/,'');
+const home = (process.env.SITE_URL || 'https://lalitkishore2.github.io/enco-pod').replace(/\/$/,'');
 if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid site URL');
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');

@@ -13,7 +13,9 @@ before(() => {
       'android/app/src/main/res/raw/manrope_license.txt']) {
     cpSync(join(root,path), join(folder,path),{recursive:true});
   }
-  execFileSync(process.execPath,[join(folder,'website/build.mjs')]);
+  const env = {...process.env};
+  delete env.SITE_URL;
+  execFileSync(process.execPath,[join(folder,'website/build.mjs')], {env});
 });
 after(() => rmSync(folder, {recursive:true,force:true}));
 
@@ -31,6 +33,15 @@ test('the site is static, locally complete and safe to deploy to a project subpa
   assert.match(text('dist/index.html'), /v0\.1\.6-beta\/Enco-Pod\.apk/);
   assert.match(text('dist/SHA256SUMS.txt'), /^[a-f0-9]{64}  Enco-Pod\.apk\n$/);
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
+});
+
+test('the published site and share card include the GitHub Pages project path', () => {
+  const home = 'https://lalitkishore2.github.io/enco-pod';
+  const html = text('dist/index.html');
+  assert.ok(html.includes('rel="canonical" href="' + home + '/"'));
+  assert.ok(html.includes('property="og:image" content="' + home + '/share.jpg"'));
+  assert.ok(text('dist/sitemap.xml').includes('<loc>'+home+'/player/</loc>'));
+  assert.ok(text('dist/robots.txt').includes('Sitemap: '+home+'/sitemap.xml'));
 });
 
 test('each lab preset sends the exact player curve to the review screen', () => {

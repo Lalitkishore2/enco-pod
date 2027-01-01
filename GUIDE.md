@@ -6,14 +6,14 @@ Enco Pod is an independent earbud companion for phones, tablets and Windows. Blu
 
 | Device | Open | What runs here |
 | --- | --- | --- |
-| Android 9 or newer | [Enco-Pod.apk](https://enco-pod.sams-foods-a-0485.chatgpt.site/Enco-Pod.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
-| iPhone, iPad or Android browser | [Web player](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/) | Local file queue, playback, ten-band EQ, A/B, profiles and sleep timer |
+| Android 9 or newer | [Enco-Pod.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
+| iPhone, iPad or Android browser | [Web player](https://lalitkishore2.github.io/enco-pod/player/) | Local file queue, playback, ten-band EQ, A/B, profiles and sleep timer |
 | iOS and iPadOS 15 or newer | [Native project and build instructions](ios/README.md) | Xcode source for local playback, routing, EQ and optional Bluetooth battery check. Needs Apple build and signing |
 | Windows x64 | [Windows guide](windows/README.md) | Existing 1.4 companion with device selection, tray controls, shortcuts, preset editor and EQ export |
 
 ## Use the player on a phone
 
-Open the [web player](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/). On iPhone you can use [Safari’s Add to Home Screen](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios). Choose the audio output in the system controls, then tap **Choose audio**. The page plays selected local files through Web Audio. Their contents and filenames stay local. Check the output before pressing Play since the browser can use speakers.
+Open the [web player](https://lalitkishore2.github.io/enco-pod/player/). On iPhone you can use [Safari’s Add to Home Screen](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios). Choose the audio output in the system controls, then tap **Choose audio**. The page plays selected local files through Web Audio. Their contents and filenames stay local. Check the output before pressing Play since the browser can use speakers.
 
 Compare **Deep bass** and **Dialogue** with A and B. **Easy** changes groups while **10 bands** lets you adjust them individually. EQ applies to this page. The browser cannot change other apps’ playback or operate ANC. Timers can be delayed if the browser stops running. Keep the page open during playback. The hosted page needs a connection to load. A standalone copy in [web/index.html](web/index.html) can be opened directly in browsers that support local HTML and Web Audio.
 
@@ -21,7 +21,7 @@ The same ten starting curves are available on Android, iOS and the web. Each app
 
 ## Move an EQ between devices
 
-1. Select a ten-band sound on the sending device. On Android go to **Sound → Tuning → Share or import EQ**. The native iPhone project has **Sound → Share or import EQ**. In the [web player](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/) use **Share QR**. The [share screen](preview/ShareEQ.png) displays a QR and a shorter code.
+1. Select a ten-band sound on the sending device. On Android go to **Sound → Tuning → Share or import EQ**. The native iPhone project has **Sound → Share or import EQ**. In the [web player](https://lalitkishore2.github.io/enco-pod/player/) use **Share QR**. The [share screen](preview/ShareEQ.png) displays a QR and a shorter code.
 2. On the receiving device choose A or B. Open **Import** or **Import QR** inside Enco Pod. Take a photo of the other screen, use a screenshot, or paste the copied code. Include the white margin around the QR. The short code under the image transfers just the gains. The QR and copied text also include a supported name.
 3. Check the [profile preview](preview/ImportEQ.png) before confirming. Import replaces the selected draft. Android also enables phone EQ when you apply it. Save it to the local profile library separately if you want to keep it. It does not write to the earbuds or automatically replace a saved preset.
 
@@ -39,7 +39,7 @@ Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabl
 
 ## Start on Android
 
-1. Transfer [Enco-Pod.apk](https://enco-pod.sams-foods-a-0485.chatgpt.site/Enco-Pod.apk) to the phone, open the file and follow the Android installation prompts. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
+1. Transfer [Enco-Pod.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk) to the phone, open the file and follow the Android installation prompts. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
 2. Pair your earbuds in Android Bluetooth settings and choose them for media playback. For OPPO Enco Buds3 Pro+, keep the stock name and close HeyMelody or the Windows controller if hardware controls are missing.
 3. Open [Enco Pod](preview/Welcome.png), allow **Nearby devices** if requested, then tap **Choose earbuds** or **Switch earbuds**. An existing selection is kept, and a single matching OPPO pair can be selected automatically. Compare the last digits for identical names. Devices with no audio class are listed so unknown brands can be chosen. Selecting a device in Enco Pod does not change Android’s output. Unrelated peripherals cannot start a media session.
 4. Check **Setup → Diagnostics** for the firmware, product and readings. A dash means the buds did not report that level. Open the case with a bud in it, then tap **Refresh readings**. For an unresponsive control channel, end the session, close the other controller and retry. A contradictory model ID stops hardware changes.

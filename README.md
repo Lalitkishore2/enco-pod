@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://enco-pod.sams-foods-a-0485.chatgpt.site/"><img src="website/share.jpg" alt="Enco Pod. Compare ten-band EQ presets on Bluetooth earbuds and share them by QR." width="100%"></a>
+  <a href="https://lalitkishore2.github.io/enco-pod/"><img src="website/share.jpg" alt="Enco Pod. Compare ten-band EQ presets on Bluetooth earbuds and share them by QR." width="100%"></a>
 </p>
 
 <h1 align="center">Enco Pod</h1>
@@ -7,17 +7,17 @@
   <strong>Give your Bluetooth earbuds an equalizer, even if they came without an app.</strong>
 </p>
 <p align="center">
-  <a href="https://enco-pod.sams-foods-a-0485.chatgpt.site/#lab"><strong>Try the sound lab</strong></a> &nbsp;·&nbsp;
+  <a href="https://lalitkishore2.github.io/enco-pod/#lab"><strong>Try the sound lab</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk"><strong>Download Android</strong></a> &nbsp;·&nbsp;
-  <a href="https://enco-pod.sams-foods-a-0485.chatgpt.site/player/"><strong>Open web player</strong></a> &nbsp;·&nbsp;
+  <a href="https://lalitkishore2.github.io/enco-pod/player/"><strong>Open web player</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta">0.1.6 beta</a>
 </p>
 
 ## Hear the difference
 
-1. Open the [sound lab](https://enco-pod.sams-foods-a-0485.chatgpt.site/#lab), choose a local track and press Play. Start at a comfortable volume.
+1. Open the [sound lab](https://lalitkishore2.github.io/enco-pod/#lab), choose a local track and press Play. Start at a comfortable volume.
 2. Switch between **Flat**, **Deep bass** and **Dialogue** on the same passage. The ten points show exactly which bands change.
-3. Choose **Copy preset link** to let someone else try the curve with their own music. Or open the [Cinema preset](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/index.html#eq=EP1-9987657878-5.Q2luZW1h) and adjust it in the player. Changes require a tap on Apply.
+3. Choose **Copy preset link** to let someone else try the curve with their own music. Or open the [Cinema preset](https://lalitkishore2.github.io/enco-pod/player/index.html#eq=EP1-9987657878-5.Q2luZW1h) and adjust it in the player. Changes require a tap on Apply.
 
 The audio stays on your device. An EQ link carries a name and ten gains. You can also share your own settings by QR between Android and the web player.
 
@@ -33,7 +33,7 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 
 | What you have | What you can do | Start here |
 | --- | --- | --- |
-| Any headphones that play browser audio | Compare A/B profiles, tune ten bands, save sounds and set a sleep timer for local tracks | [Web player](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/) |
+| Any headphones that play browser audio | Compare A/B profiles, tune ten bands, save sounds and set a sleep timer for local tracks | [Web player](https://lalitkishore2.github.io/enco-pod/player/) |
 | Android 9+ with Bluetooth earbuds | Try phone EQ in compatible players, create app routines and see available battery readings | [Signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta) |
 | OPPO Enco Buds3 Pro+ | Use noise controls, touch mapping, dual connection and Game mode when reported by the earbuds | [Model guide](protocol/README.md) |
 | iPhone or iPad | Use the player in Safari. Native iOS 15+ source needs Xcode, signing and device testing | [iOS project](ios/) |
@@ -43,7 +43,7 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 
 ## Install Android 0.1.6 beta
 
-Download **Enco-Pod.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta). This independent beta uses Android build 8 so it can upgrade earlier personal builds signed with the same key. Keep Play Protect enabled. If Android blocks the app or flags it as harmful, stop and use the [web player](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/).
+Download **Enco-Pod.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta). This independent beta uses Android build 8 so it can upgrade earlier personal builds signed with the same key. Keep Play Protect enabled. If Android blocks the app or flags it as harmful, stop and use the [web player](https://lalitkishore2.github.io/enco-pod/player/).
 
 [File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
 

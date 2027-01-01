@@ -2,7 +2,7 @@
 
 This folder contains the native SwiftUI project for iOS and iPadOS 15 or later. It targets both device families. The project uses Apple frameworks and has no package dependencies. This is source for Xcode. The Windows build host has no Apple SDK, so Swift compilation, XCTest, signing and device playback are unverified.
 
-For immediate use without Xcode, open the [web player](https://enco-pod.sams-foods-a-0485.chatgpt.site/player/) in Safari. It can play local files and apply equalization. The web player does not request Bluetooth access.
+For immediate use without Xcode, open the [web player](https://lalitkishore2.github.io/enco-pod/player/) in Safari. It can play local files and apply equalization. The web player does not request Bluetooth access.
 
 ## Native build
 
