@@ -20,6 +20,7 @@ import kotlinx.coroutines.*
 /** Render the difference locally. OS and earbud effects remain common to both samples. */
 @Composable internal fun EqAudition(frequencies: List<Int>, gains: List<Int>) {
     val audio = LocalContext.current.mediaManager
+    val headphones = selectedOutput(ListeningSession.address, privateAudio = true) != null
     var curved by remember(frequencies, gains) { mutableStateOf<Boolean?>(null) }
     var error by remember { mutableStateOf(false) }
     var playback by remember { mutableStateOf<Job?>(null) }
@@ -51,14 +52,15 @@ import kotlinx.coroutines.*
             }
         }
     }
-    Note(if (error) "Select these earbuds for media and finish any calls before testing."
+    Note(if (!headphones) "Test sounds require Bluetooth headphones. To hear phone EQ on a speaker, play music in a compatible app."
+        else if (error) "Select these earbuds for media and finish any calls before testing."
         else "Compare one second of soft noise at low volume. This tests the sample only. Other effects still apply.")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (eq in listOf(false, true)) {
             val active = curved == eq
             OutlinedButton(
                 onClick = { if (active) stop() else curved = eq },
-                enabled = active || curved == null,
+                enabled = active || (headphones && curved == null),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 contentPadding = PaddingValues(8.dp)
             ) { Text(if (active) "Stop sample" else if (eq) "Play curve" else "Play flat") }

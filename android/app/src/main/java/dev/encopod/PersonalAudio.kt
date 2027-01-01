@@ -81,11 +81,11 @@ internal fun SoundTools(address: String?, state: Status, openEditor: ((CustomEq?
     val context = LocalContext.current
     Panel {
         Label("Android spatial audio")
-        var result by remember { mutableStateOf("Choose your earbuds as the media output to check this route.") }
+        var result by remember { mutableStateOf("Choose this media output in Android to check spatial audio.") }
         LaunchedEffect(connected,address) {
             while (isActive && connected) {
                 result = runCatching {
-                    if (context.mediaManager.budsOutput(address) == null) "Select your earbuds as the media output."
+                    if (context.mediaManager.selectedMediaOutput(address) == null) "Select this device as the media output."
                     else {
                         val engine = context.mediaManager.spatializer
                         when {
@@ -98,7 +98,7 @@ internal fun SoundTools(address: String?, state: Status, openEditor: ((CustomEq?
                 delay(4000)
             }
         }
-        Note(if (connected) result else "Connect the buds to check this phone’s spatial audio support.")
+        Note(if (connected) result else "Connect a Bluetooth audio device to check spatial audio support.")
         Action("Open sound settings") { context.settings(Settings.ACTION_SOUND_SETTINGS) }
     }
 }
@@ -140,7 +140,7 @@ internal fun CoroutineScope.learnVolume(context: Context, address: String) = lau
             stable=0
             continue
         }
-        if (manager.budsOutput(address) == null || manager.mode != AudioManager.MODE_NORMAL ||
+        if (manager.selectedMediaOutput(address) == null || manager.mode != AudioManager.MODE_NORMAL ||
             manager.isVolumeFixed || ListeningSession.mic.value != null) {
             stable=0
             continue

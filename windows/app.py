@@ -283,6 +283,8 @@ class Flyout(Glass):
             active(b, index == i)
         if index == 1:
             self.update_audio()
+        else:
+            self.monitor.audio_watch = None
 
     def home(self):
         page = self.page()
@@ -411,14 +413,14 @@ class Flyout(Glass):
         )
         layout.addWidget(label("Music microphone", "caption"))
         self.mic = combo({}, lambda _: None)
-        self.mic.setPlaceholderText("No other microphone")
-        self.mic.setAccessibleName("Microphone to use with stereo playback")
+        self.mic.setAccessibleName("Microphone preference for music")
         layout.addWidget(self.mic)
         self.music = button(
             "Music  ·  Selected microphone", lambda: self.route(False), "sound"
         )
+        self.mic.currentIndexChanged.connect(self.update_music_label)
         self.calls = button(
-            "Calls  ·  Earbud microphone", lambda: self.route(True), "link"
+            "Calls  ·  Device microphone", lambda: self.route(True), "link"
         )
         self.undo = button("Restore previous defaults", self.restore)
         for wgt in (self.music, self.calls, self.undo):
@@ -651,6 +653,10 @@ class Flyout(Glass):
         else:
             QApplication.quit()
 
+    def hideEvent(self, event):
+        self.monitor.audio_watch = None
+        super().hideEvent(event)
+
     def closeEvent(self, event):
         event.ignore()
         self.hide_flyout()
@@ -724,9 +730,7 @@ class Flyout(Glass):
             return
         endpoint = self.state.connected and audio.default_output(self.state.device)
         if not endpoint or not self.state.connected:
-            self.sleep_hint.setText(
-                "Choose these headphones as your Windows output first."
-            )
+            self.sleep_hint.setText("Choose this device as your Windows output first.")
             return
         self.sleep_cancel.set()
         self.sleep_cancel = threading.Event()
@@ -920,11 +924,11 @@ class Flyout(Glass):
             caption, title = "Bluetooth unavailable", "Check your Bluetooth adapter"
             hint = "Turn Bluetooth on in Windows and connect the buds."
         elif not device:
-            caption, title = "No device selected", "Choose your headphones"
+            caption, title = "No device selected", "Choose an audio device"
             hint = "Pair in Windows, then choose a Bluetooth device or a playback output. Any brand can use Windows audio controls."
         elif not state.connected:
             caption, title = "Disconnected", "Ready when you are"
-            hint = "Connect your headphones in Windows or choose another device."
+            hint = "Connect your headphones or speaker in Windows or choose another device."
         elif not state.enco:
             caption = (
                 "Windows output available" if device.endpoint else "Bluetooth connected"
@@ -1018,6 +1022,8 @@ class Flyout(Glass):
                 break
             if key == "status" and data.choice == self.monitor.selected:
                 self.update_status(data)
+            elif key == "audio" and data[0] is self.monitor.audio_watch:
+                self.show_audio(data[1])
             elif key == "link" and self.state.enco:
                 self.link = data
                 self.info = Report()
@@ -1038,53 +1044,95 @@ class Flyout(Glass):
                     self.editor.sync()
                 self.message(data)
 
+    def update_music_label(self):
+        label = (
+            "Playback only" if self.mic.currentData() is None else "Selected microphone"
+        )
+        self.music.setText("Music  ·  " + label)
+        self.music.setAccessibleName(self.music.text())
+
     def update_audio(self):
+        self.monitor.audio_watch = object() if self.isVisible() else None
+        if self.monitor.driver and self.monitor.audio_watch:
+            self.music.setEnabled(False)
+            self.calls.setEnabled(False)
+            self.volume.setEnabled(False)
+            self.undo.setEnabled(False)
+            self.current_route.setText("Checking audio devices…")
+            self.monitor.check.set()
+            return
+        try:
+            snapshot = (audio.routes(), audio.defaults())
+        except audio.ERRORS:
+            snapshot = None
+        self.show_audio(snapshot)
+
+    def show_audio(self, snapshot):
         device = self.state.device
         self.calls.setVisible(not (device and device.endpoint))
-        try:
-            ports, defaults = audio.routes(), audio.defaults()
+        if snapshot is not None:
+            ports, defaults = snapshot
             by_id = {p.id: p for p in ports}
             output = by_id.get(defaults.get((0, audio.ERole.eMultimedia)))
             microphone = by_id.get(defaults.get((1, audio.ERole.eCommunications)))
             lines = [
+                "Selected   " + (device.name if device else "None"),
                 "Output   " + (output.name if output else "None"),
                 "Call mic   " + (microphone.name if microphone else "None"),
             ]
             self.current_route.setText("\n".join(lines))
-            selected = self.mic.currentData()
-            self.mic.clear()
+            selected = (
+                self.mic.currentData()
+                if self.mic.count()
+                else defaults.get((1, audio.ERole.eMultimedia))
+            )
             earbud_mics = []
+            microphones = [("Keep current microphones", None)]
             for port in ports:
                 if not port.capture:
                     continue
                 if device and device.matches(port.id, port.name):
                     earbud_mics.append(port.id)
                 else:
-                    self.mic.addItem(port.name, port.id)
+                    microphones.append((port.name, port.id))
             self.earbud_mic = earbud_mics[0] if len(earbud_mics) == 1 else None
-            if self.mic.count():
-                index = self.mic.findData(selected)
-                if index < 0:
-                    index = self.mic.findData(
-                        defaults.get((1, audio.ERole.eMultimedia))
-                    )
-                self.mic.setCurrentIndex(max(0, index))
+            current = [
+                (self.mic.itemText(i), self.mic.itemData(i))
+                for i in range(self.mic.count())
+            ]
+            if microphones != current:
+                self.mic.clear()
+                for title, key in microphones:
+                    self.mic.addItem(title, key)
+                self.mic.setCurrentIndex(max(0, self.mic.findData(selected)))
+            self.update_music_label()
             music = audio.profile_output(ports, device, False) if device else None
             calls = audio.profile_output(ports, device, True) if device else None
             if self.state.connected and not music:
-                hint = (
-                    "Only hands-free audio is connected. Connect stereo for Music."
-                    if calls and "hands-free" in calls.name.casefold()
-                    else "Choose a matching playback output in Devices."
-                )
+                if calls and "hands-free" in calls.name.casefold():
+                    hint = (
+                        "Only hands-free audio is connected. Connect stereo for Music."
+                    )
+                elif device.ambiguous or any(
+                    not p.capture and device.matches(p.id, p.name) for p in ports
+                ):
+                    hint = "Choose a matching playback output in Devices."
+                else:
+                    hint = "Bluetooth is connected but Windows has no playback output for this device."
                 self.current_route.setText(self.current_route.text() + "\n" + hint)
-            self.music.setEnabled(music is not None and self.mic.count() > 0)
+            available = music is not None or calls is not None
+            if not available and self.sleep_timer.isActive():
+                self.stop_sleep("Timer canceled because the output is unavailable.")
+            self.sleep_toggle.setEnabled(available)
+            self.music.setEnabled(music is not None)
             self.calls.setEnabled(calls is not None and self.earbud_mic is not None)
-        except audio.ERRORS:
+        else:
             self.current_route.setText("Windows audio devices are unavailable.")
+            self.sleep_toggle.setEnabled(self.sleep_timer.isActive())
             self.music.setEnabled(False)
             self.calls.setEnabled(False)
         self.undo.setEnabled(bool(self.previous))
+        self.stack.widget(1).widget().layout().activate()
         self.volume_read()
 
     def volume_read(self):
@@ -1107,7 +1155,7 @@ class Flyout(Glass):
         self.level.setText(
             f"Output volume  ·  {result}%"
             if result is not None
-            else "Select these headphones as the default output"
+            else "Select this device as the default output"
         )
 
     def volume_change(self, value):

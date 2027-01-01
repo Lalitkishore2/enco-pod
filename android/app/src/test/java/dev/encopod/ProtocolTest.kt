@@ -187,6 +187,9 @@ class ProtocolTest {
             assertNull(p.write(action, 1))
         }
         setup()
+        assertFalse(p.state.canFind)
+        assertNull(p.write("find", 1))
+        receive(0x8103, "00 10 A0 06")
         assertTrue(p.state.canFind)
         assertArrayEquals(hex("01"), p.write("find", 1)!!.body())
         assertArrayEquals(hex("00"), p.write("find", 0)!!.body())
@@ -197,6 +200,15 @@ class ProtocolTest {
         assertNull(p.write("dual", 1))
         assertNull(p.write("eq", 1))
         assertNull(p.write("touch:0", 1))
+    }
+
+    @Test fun productIdentityAndChimeCapabilityAreBothRequiredInEitherOrder() {
+        receive(0x8103, "00 10 A0 06")
+        assertFalse(p.state.canFind)
+        assertNull(p.write("find", 1))
+        setup()
+        assertTrue(p.state.canFind)
+        assertArrayEquals(hex("01"), p.write("find", 1)!!.body())
     }
 
     @Test fun proPlusNoiseMasksAreNotGenericBudsMasks() {

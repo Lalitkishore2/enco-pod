@@ -924,6 +924,83 @@ class Interface(unittest.TestCase):
             self.assertLess(menu.sizeHint().width(), 430)
             self.assertNotEqual(choices["out:first"], choices["out:second"])
 
+    def test_route_watcher_refreshes_a_returning_speaker_and_ignores_late_results(self):
+        w = self.window
+        speaker = winlink.Device(17, True, "Pocket Speaker")
+        phone = audio.Port("Headset (Pocket Speaker Hands-Free)", "hfp", False)
+        stereo = audio.Port("Speakers (Pocket Speaker)", "music", False)
+        with (
+            patch.object(audio, "routes", return_value=[phone]) as routes,
+            patch.object(audio, "defaults", return_value={}),
+            patch.object(audio, "output_volume", return_value=None),
+        ):
+            w.update_status(Status(speaker))
+            w.tab(1)
+            self.assertIn("Pocket Speaker", w.current_route.text())
+            self.assertFalse(w.music.isEnabled())
+            routes.return_value = [phone, stereo]
+            self.monitor.poll_audio()
+            self.monitor.poll_audio()
+            self.assertEqual(self.monitor.events.qsize(), 1)
+            with patch.object(
+                audio, "routes", side_effect=AssertionError("UI enumerated audio")
+            ):
+                w.pump()
+                self.assertTrue(w.music.isEnabled())
+                self.assertNotIn("hands-free", w.current_route.text())
+            routes.return_value = [phone]
+            self.monitor.poll_audio()
+            routes.return_value = [stereo]
+            w.update_audio()
+            w.pump()
+            self.assertTrue(w.music.isEnabled())
+            # A Bluetooth record can stay connected as both Windows audio
+            # endpoints disappear, then come back without a new pairing.
+            routes.return_value = []
+            self.monitor.poll_audio()
+            w.pump()
+            self.assertFalse(w.music.isEnabled() or w.calls.isEnabled())
+            self.assertFalse(w.sleep_toggle.isEnabled())
+            self.assertIn("no playback output", w.current_route.text())
+            routes.return_value = [stereo]
+            self.monitor.poll_audio()
+            w.pump()
+            self.assertTrue(w.music.isEnabled() and w.sleep_toggle.isEnabled())
+            w.tab(0)
+            routes.reset_mock()
+            self.monitor.poll_audio()
+            routes.assert_not_called()
+
+    def test_speaker_can_play_without_mic_and_keeps_input_roles_untouched(self):
+        w = self.window
+        speaker = winlink.Device(17, True, "Pocket Speaker")
+        ports = [audio.Port("Speakers (Pocket Speaker)", "bt", False)]
+        before = {(0, role): "old" for role in audio.ROLES}
+        with (
+            patch.object(audio, "routes", return_value=ports),
+            patch.object(audio, "defaults", return_value=before),
+            patch.object(audio, "output_volume", return_value=None),
+            patch.object(audio, "apply", return_value={}) as change,
+        ):
+            w.update_status(Status(speaker))
+            w.tab(1)
+            self.assertTrue(w.music.isEnabled())
+            self.assertFalse(w.calls.isEnabled())
+            self.assertIsNone(w.mic.currentData())
+            self.assertIn("playback only", w.music.text().lower())
+            w.music.click()
+            self.assertEqual(
+                change.call_args.args[0], {(0, r): "bt" for r in audio.ROLES}
+            )
+            ports.append(audio.Port("New microphone", "new", True))
+            before.update({(1, r): "new" for r in audio.ROLES})
+            w.update_audio()
+            self.assertIsNone(w.mic.currentData())
+            w.music.click()
+            self.assertEqual(
+                change.call_args.args[0], {(0, r): "bt" for r in audio.ROLES}
+            )
+
     def test_music_uses_the_windows_media_mic_before_an_unrelated_headset(self):
         w = self.window
         ports = [
@@ -944,6 +1021,10 @@ class Interface(unittest.TestCase):
             w.mic.setCurrentIndex(w.mic.findData("other"))
             w.update_audio()
             self.assertEqual(w.mic.currentData(), "other")
+            w.mic.setCurrentIndex(w.mic.findText("Keep current microphones"))
+            w.update_audio()
+            self.assertIsNone(w.mic.currentData())
+            self.assertIn("playback only", w.music.text().lower())
 
     def test_hands_free_only_keeps_calls_and_recovers_when_stereo_appears(self):
         w = self.window

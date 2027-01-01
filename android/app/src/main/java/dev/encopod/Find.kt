@@ -85,7 +85,7 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         if (state.buds.canFind) {
             if (state.ringing) Action("Stop sound",true) { BudsLink.send("find",0) }
             else Action("Ring both earbuds",true) { ask=true }
-        } else Note("Ringing is available when connected firmware reports chime support.")
+        } else Note("Ringing requires verified Enco Buds3 Pro+ firmware with chime support.")
         Action("Open Google Find Hub") { context.external("com.google.android.apps.adm") }
     }
     if (ask) AlertDialog(onDismissRequest={ask=false},title={Text("Take both earbuds out")},

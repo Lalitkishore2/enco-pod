@@ -2,6 +2,7 @@ package dev.encopod
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -18,11 +19,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
-internal data class PairedOutput(val address: String, val name: String?, val audio: Boolean) {
+internal data class PairedOutput(
+    val address: String, val name: String?, val audio: Boolean,
+    val deviceClass: Int? = null, val leSpeaker: Boolean = false
+) {
     val title get() = name?.trim()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
-    val enco get() = isModel(name)
+    val speaker get() = leSpeaker || when (deviceClass) {
+        BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER, BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO,
+        BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO, BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO,
+        BluetoothClass.Device.AUDIO_VIDEO_VIDEO_DISPLAY_AND_LOUDSPEAKER -> true
+        else -> false
+    }
+    val enco get() = !speaker && isModel(name)
+
+    // A2DP is also used by speakers and cars. A name alone cannot authorize private audio.
+    @Suppress("InlinedApi")
+    fun privateAudio(type: Int, product: String?): Boolean = !speaker && when (type) {
+        AudioDeviceInfo.TYPE_BLE_HEADSET -> true
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ->
+            deviceClass == BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES ||
+                deviceClass == BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET ||
+                (enco && product == Protocol.PRODUCT_ID)
+        else -> false
+    }
 
     // Two pairs of the same model can share the last two address bytes.
     fun suffix(pairs: List<PairedOutput>): String {
@@ -35,30 +60,39 @@ internal data class PairedOutput(val address: String, val name: String?, val aud
 }
 
 @SuppressLint("MissingPermission")
+@Suppress("InlinedApi")
+internal fun BluetoothDevice.pairedOutput(outputs: List<AudioDeviceInfo>): PairedOutput {
+    val info = bluetoothClass
+    val matching = outputs.filter { bluetoothMedia(it.type) && it.address.equals(address, true) }
+    return PairedOutput(address, name,
+        matching.isNotEmpty() || info?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO,
+        info?.deviceClass, matching.any { it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER })
+}
+
+@SuppressLint("MissingPermission")
 internal fun Context.pairedOutputs(): List<PairedOutput> {
     if (!hasBluetooth()) return emptyList()
-    val outputs = mediaManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        .filter { bluetoothMedia(it.type) }.mapTo(sortedSetOf(String.CASE_INSENSITIVE_ORDER)) { it.address }
+    val outputs = mediaManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).filter { bluetoothMedia(it.type) }
+    val addresses = outputs.mapTo(sortedSetOf(String.CASE_INSENSITIVE_ORDER)) { it.address }
     return adapter?.bondedDevices.orEmpty().mapNotNull { device ->
         if (!usablePairAddress(device.address)) return@mapNotNull null
-        PairedOutput(device.address,device.name,device.address in outputs ||
-            device.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO)
-    }.sortedWith(compareByDescending<PairedOutput> { it.address in outputs }.thenByDescending { it.enco || it.audio }.thenBy { it.title })
+        device.pairedOutput(outputs)
+    }.sortedWith(compareByDescending<PairedOutput> { it.address in addresses }.thenByDescending { it.enco || it.audio }.thenBy { it.title })
 }
 
 @Composable
 internal fun OutputPicker(pairs: List<PairedOutput>, address: String?, dismiss: () -> Unit, select: (String) -> Unit) {
     val context = LocalContext.current
-    AlertDialog(onDismissRequest=dismiss, title={ Text("Choose earbuds") },text={
+    AlertDialog(onDismissRequest=dismiss, title={ Text("Choose audio device") },text={
         Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Note("Choose your paired audio device. To switch playback, select the same output in Android.")
-            if (pairs.isEmpty()) Note("No paired devices found. Pair your earbuds in Bluetooth settings first.")
+            if (pairs.isEmpty()) Note("Pair headphones or a speaker in Bluetooth settings first.")
             LazyColumn(Modifier.weight(1f,fill=false)) {
                 items(pairs,key={it.address}) { pair ->
                     TextButton({ select(pair.address) },Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f)) {
                             Text(pair.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
-                            Text((if(pair.enco) "Enco controls" else if(pair.audio) "Bluetooth audio" else "Other paired device")+
+                            Text((if(pair.enco) "Enco controls" else if(pair.speaker) "Speaker or stereo" else if(pair.audio) "Bluetooth audio" else "Other paired device")+
                                 " · "+pair.suffix(pairs),color=Muted,style=MaterialTheme.typography.bodySmall)
                         }
                         if (pair.address==address) Text("Selected",style=MaterialTheme.typography.labelMedium)
@@ -70,23 +104,33 @@ internal fun OutputPicker(pairs: List<PairedOutput>, address: String?, dismiss: 
         dismissButton={TextButton(dismiss) { Text("Cancel") }})
 }
 
+// A media switch between connected devices need not add or remove a device.
+// This is UI state only. Every playback action checks its route independently.
+@Composable
+internal fun selectedOutput(address: String?, privateAudio: Boolean): AudioDeviceInfo? {
+    val manager = LocalContext.current.mediaManager
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var output by remember(address, privateAudio) { mutableStateOf<AudioDeviceInfo?>(null) }
+    LaunchedEffect(address, privateAudio, lifecycle) {
+        if (address == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                output = if (privateAudio) manager.budsOutput(address) else manager.selectedMediaOutput(address)
+                delay(2000)
+            }
+        }
+    }
+    return output
+}
+
 @Composable
 internal fun StandardControls(state: Status, address: String?, edit: () -> Unit, sound: () -> Unit) {
     val context = LocalContext.current
-    val manager = context.mediaManager
-    var output by remember(address) { mutableStateOf<AudioDeviceInfo?>(null) }
-    LifecycleResumeEffect(address) {
-        val callback = object : android.media.AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) { output = manager.budsOutput(address) }
-            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) { output = manager.budsOutput(address) }
-        }
-        output = manager.budsOutput(address)
-        manager.registerAudioDeviceCallback(callback,null)
-        onPauseOrDispose { manager.unregisterAudioDeviceCallback(callback) }
-    }
+    val output = selectedOutput(address, privateAudio = false)
     Panel {
         Label(when (output?.type) {
             AudioDeviceInfo.TYPE_BLE_HEADSET -> "LE Audio"
+            AudioDeviceInfo.TYPE_BLE_SPEAKER -> "LE Audio speaker"
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth audio"
             else -> "Choose media output"
         })
@@ -107,8 +151,8 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     }
     Panel {
         Label("Device controls")
-        Note("Use the earbuds’ own gestures for noise cancellation and touch settings. This pair has no compatible control profile in Enco Pod.")
-        Note("Sound includes balance, app presets, background sounds, a sleep timer and pause on disconnect.")
+        Note("Use the device’s own controls for hardware settings. Enco Pod can adjust compatible music players on this phone.")
+        Note("Sound includes balance, app presets, a sleep timer and pause on disconnect. Microphone and private playback tools require headphones.")
     }
 }
 
@@ -118,7 +162,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     fun request(action: () -> Unit) {
         problem=runCatching {
             check(address!=null && address==ListeningSession.address && audio.mode==AudioManager.MODE_NORMAL &&
-                audio.budsOutput(address)!=null)
+                audio.selectedMediaOutput(address)!=null)
             action()
         }.isFailure
     }
@@ -139,7 +183,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
             } }) { Text(if(step<0) "Lower" else "Raise") }
         }
     }
-    if (problem) Note("Choose these earbuds for media and finish any calls before trying again.")
+    if (problem) Note("Choose this device for media and finish any calls before trying again.")
 }
 
 // Preserve 1.3's active keys while keeping measurements and opt-ins separate across pairs.

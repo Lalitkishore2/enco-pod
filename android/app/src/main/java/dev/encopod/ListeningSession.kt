@@ -22,10 +22,12 @@ internal fun privateMedia(contentType: Int): AudioAttributes =
         }.build()
 
 internal val mediaSpeech by lazy { privateMedia(AudioAttributes.CONTENT_TYPE_SPEECH) }
+internal val mediaMusic by lazy { privateMedia(AudioAttributes.CONTENT_TYPE_MUSIC) }
 
-// This is a numeric comparison only. Older releases never return the LE headset type.
+// Numeric comparisons only. Older releases do not report LE Audio sinks.
 @Suppress("InlinedApi")
-internal fun bluetoothMedia(type: Int) = type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLE_HEADSET
+internal fun bluetoothMedia(type: Int) = type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+    type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER
 
 // API 33+ predicts the actual set of media routes, including mirrored outputs.
 // Older Android only lists attached hardware. A2DP being connected is not proof
@@ -48,11 +50,11 @@ internal inline fun <T : Any> mediaRoute(
     return sink.takeIf { bluetoothMedia(type(it)) && address(it).equals(selected, ignoreCase = true) }
 }
 
-internal fun AudioManager.budsOutput(address: String?): AudioDeviceInfo? {
+internal fun AudioManager.selectedMediaOutput(address: String?, speech: Boolean = false): AudioDeviceInfo? {
     if (address.isNullOrBlank()) return null
     return runCatching {
         val outputs = if (Build.VERSION.SDK_INT >= 33) {
-            getAudioDevicesForAttributes(mediaSpeech)
+            getAudioDevicesForAttributes(if (speech) mediaSpeech else mediaMusic)
         } else {
             @Suppress("DEPRECATION")
             if (!isBluetoothA2dpOn) return null
@@ -60,6 +62,15 @@ internal fun AudioManager.budsOutput(address: String?): AudioDeviceInfo? {
         }
         mediaRoute(address, outputs, Build.VERSION.SDK_INT < 33, { it.type }, { it.address })
     }.getOrNull()
+}
+
+// Private audio producers must keep using this stricter route, including their periodic rechecks.
+internal fun AudioManager.budsOutput(address: String?): AudioDeviceInfo? {
+    if (address == null) return null
+    val pair = ListeningSession.pair?.takeIf { it.address == address } ?: return null
+    return selectedMediaOutput(address, speech = true)?.takeIf {
+        pair.privateAudio(it.type, BudsLink.status.value.buds.product)
+    }
 }
 
 internal fun Context.volumeLimit(): Int {
@@ -83,8 +94,9 @@ object ListeningSession {
     internal val ttsMessage = MutableStateFlow<String?>(null)
     internal val access = MutableStateFlow(false)
     internal var stopSpeech: (() -> Unit)? = null
-    @Volatile internal var address: String? = null
+    @Volatile internal var pair: PairedOutput? = null
         private set
+    internal val address get() = pair?.address
     internal val appProfile = MutableStateFlow<PhoneCurve?>(null)
 
     internal fun applyRoutine(context: Context, profile:String?) = onMain {
@@ -115,10 +127,10 @@ object ListeningSession {
         if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block)
     }
 
-    fun connected(context: Context, address: String) = onMain {
-        if (this.address != address) {
-            if (this.address != null) disconnected(context)
-            this.address = address
+    internal fun connected(context: Context, device: PairedOutput) = onMain {
+        if (address != device.address) {
+            if (address != null) disconnected(context)
+            pair = device
             val app = context.applicationContext
             playerReceiver = runCatching {
                 PlayerReceiver {
@@ -130,7 +142,7 @@ object ListeningSession {
     }
 
     fun disconnected(context: Context) = onMain {
-        address = null
+        pair = null
         playerReceiver?.let { runCatching { context.applicationContext.unregisterReceiver(it) } }
         playerReceiver = null
         appProfile.value=null
@@ -166,7 +178,7 @@ object ListeningSession {
         tick = object : Runnable {
             override fun run() {
                 if (this !== tick || address != target) return
-                val available = audio.budsOutput(target) != null
+                val available = audio.selectedMediaOutput(target) != null
                 limitMessage.value = if (available) enforceLimit(app) else null
                 main.postDelayed(this, if (available) 450L else 1500L)
             }
@@ -204,7 +216,7 @@ object ListeningSession {
             val audio = app.mediaManager
             var force = true
             fun routed() = address == target && runCatching {
-                audio.mode == AudioManager.MODE_NORMAL && audio.budsOutput(target) != null
+                audio.mode == AudioManager.MODE_NORMAL && audio.selectedMediaOutput(target) != null
             }.getOrDefault(false)
 
             while (isActive) {
@@ -231,7 +243,7 @@ object ListeningSession {
                         result?.check == EqCheck.VERIFIED && !(preview && compat)
                     }
                     eqMessage.value = result?.message
-                        ?: "Phone EQ paused. Select your earbuds for media and finish any call."
+                        ?: "Phone EQ paused. Select this device for media and finish any call."
                 }
                 delay(1500L)
             }

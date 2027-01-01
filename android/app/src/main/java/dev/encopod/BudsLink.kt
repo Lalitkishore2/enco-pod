@@ -7,6 +7,7 @@ import android.bluetooth.*
 import android.content.*
 import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.*
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
@@ -43,7 +44,8 @@ internal fun matchesPair(selected: String?, address: String, bonded: Boolean) =
 // Only a media route already matched to the same address can keep the session alive.
 @Suppress("InlinedApi")
 internal fun otherTransportRouted(disconnected: Int, routed: Int?) = when (disconnected) {
-    BluetoothDevice.TRANSPORT_BREDR -> routed == AudioDeviceInfo.TYPE_BLE_HEADSET
+    BluetoothDevice.TRANSPORT_BREDR -> routed == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+        routed == AudioDeviceInfo.TYPE_BLE_SPEAKER
     BluetoothDevice.TRANSPORT_LE -> routed == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
     else -> false
 }
@@ -151,7 +153,7 @@ class ConnectReceiver : BroadcastReceiver() {
                 else BluetoothDevice.TRANSPORT_AUTO
             else -> return
         }
-        if (otherTransportRouted(transport, context.mediaManager.budsOutput(device.address)?.type)) return
+        if (otherTransportRouted(transport, context.mediaManager.selectedMediaOutput(device.address)?.type)) return
         PlaybackSession.disconnected(device.address)
         BatteryCare.lost(context)
         BudsLink.stop(context)
@@ -246,24 +248,29 @@ open class BudsService : Service() {
         } catch (_: SecurityException) { null }
         if (address == null || device == null) { stopSelf(); return }
         val connected = profiles.values.any { runCatching { hasBluetooth() && device in it.connectedDevices }.getOrDefault(false) }
-        if (!connected && mediaManager.budsOutput(address) == null) {
+        val output = mediaManager.selectedMediaOutput(address)
+        if (!connected && output == null) {
             if (audioAddress != null) stopSelf()
             return
         }
         profileTimeout?.cancel()
-        val name = try { if (hasBluetooth()) device.name else null } catch (_: SecurityException) { null }
-        val enco = isModel(name)
-        if (audioAddress != null && audioAddress != address) { stopSelf(); return }
+        val pair = try {
+            if (!hasBluetooth()) { stopSelf(); return }
+            val attached = mediaManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            device.pairedOutput(attached.asList() + listOfNotNull(output))
+        } catch (_: SecurityException) { stopSelf(); return }
+        val enco = pair.enco
+        if (audioAddress != null && (audioAddress != address || (!state.generic && !enco))) { stopSelf(); return }
         if (audioAddress == null) {
             audioAddress = address
             BatteryCare.connected(this)
             prefs.edit { putLong("last", System.currentTimeMillis()) }
             BudsLink.status.value = if (enco) Status(true, true, stage = "Reading earbuds…")
-                else Status(audio=true, stage="Audio connected", deviceName=name?.takeIf { it.isNotBlank() } ?: "Bluetooth device")
-            ListeningSession.connected(this, address)
+                else Status(audio=true, stage="Audio connected", deviceName=pair.title)
+            ListeningSession.connected(this, pair)
             PlaybackSession.attach(this, address) {
                 try {
-                    val route = mediaManager.budsOutput(address)
+                    val route = mediaManager.selectedMediaOutput(address)
                     // PlaybackSession checks active media separately. A2DP's playing flag excludes LE.
                     hasBluetooth() && route != null && (route.type != android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
                         (profiles[BluetoothProfile.A2DP] as? BluetoothA2dp)?.isA2dpPlaying(device) == true)

@@ -97,7 +97,7 @@ internal class PlaybackSession private constructor(
     private fun selected() = owner.selected == address && ListeningSession.address == address &&
         BudsLink.status.value.audio && owner.hasBluetooth()
 
-    private fun onBuds() = selected() && manager.budsOutput(address) != null
+    private fun onBuds() = selected() && manager.selectedMediaOutput(address) != null
 
     // Avoid pausing another player because Enco Pod itself is producing audio.
     private fun mediaPlaying() = manager.mode == AudioManager.MODE_NORMAL &&
@@ -138,7 +138,7 @@ internal class PlaybackSession private constructor(
     fun start(minutes: Int) {
         if (clock.deadline != 0L) return
         message = when {
-            !onBuds() -> "Select your earbuds as the media output, then try again."
+            !onBuds() -> "Select this device as the media output, then try again."
             !clock.start(SystemClock.elapsedRealtime(), minutes) -> "Choose a duration from 5 to 180 minutes."
             else -> null
         }
@@ -167,7 +167,7 @@ internal class PlaybackSession private constructor(
                 if (clock.expire(now)) {
                     message = when {
                         now - due > 30_000L -> "The timer ran late. Playback was left alone."
-                        !playingOnBuds() -> "Timer ended. No active media on your earbuds."
+                        !playingOnBuds() -> "Timer ended. No active media on this device."
                         pause() -> "Timer ended. Pause requested."
                         else -> "Timer ended. Android blocked the pause request."
                     }
@@ -188,7 +188,7 @@ internal class PlaybackSession private constructor(
                 if (cadence != Long.MAX_VALUE && clock.sample(now, playing, interval)) {
                     if (owner.breakAlertsEnabled()) {
                         BatteryCare.post(owner, BREAK_ID, "Time for a break?",
-                            "You’ve listened for about $interval minutes on your earbuds.")
+                            "You’ve listened for about $interval minutes.")
                     }
                 }
                 publish()
@@ -205,8 +205,8 @@ internal class PlaybackSession private constructor(
     private fun eligibleAfterDrop(): Boolean = runCatching {
         if (!selected() || !mediaPlaying() || !clock.recentlyPlaying(SystemClock.elapsedRealtime())) return false
         if (Build.VERSION.SDK_INT < 33) return onBuds()
-        val route = manager.getAudioDevicesForAttributes(mediaSpeech).singleOrNull() ?: return false
-        route.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER || manager.budsOutput(address)?.id == route.id
+        val route = manager.getAudioDevicesForAttributes(mediaMusic).singleOrNull() ?: return false
+        route.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER || manager.selectedMediaOutput(address)?.id == route.id
     }.getOrDefault(false)
 
     private fun finish(dropped: Boolean) {
@@ -215,7 +215,7 @@ internal class PlaybackSession private constructor(
         val requested = dropped && pauseOnDrop && eligibleAfterDrop() && pause()
         current = null
         state.value = PlaybackState(message = when {
-            requested -> "Earbuds disconnected. Pause requested."
+            requested -> "Audio device disconnected. Pause requested."
             clock.deadline != 0L -> "Sleep timer canceled when the session ended."
             else -> null
         })

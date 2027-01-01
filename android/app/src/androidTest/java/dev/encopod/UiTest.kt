@@ -97,7 +97,7 @@ class UiTest {
     }
 
     @Test fun batteryPartialStateAndFindConfirmation() {
-        val state = Status(true,buds=BudsState(left=Cell(82,false),right=Cell(50,true),canFind=true))
+        val state = Status(true,buds=BudsState(left=Cell(82,false),right=Cell(50,true),canFind=true,product=Protocol.PRODUCT_ID))
         ui.setContent { EncoTheme { Column { Hero(state); FindTab(state,null,0) {} } } }
         ui.onNodeWithText("82%",useUnmergedTree=true).assertIsDisplayed()
         ui.onNodeWithText("50%",useUnmergedTree=true).assertIsDisplayed()

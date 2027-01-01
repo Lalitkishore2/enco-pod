@@ -52,7 +52,7 @@ fun ListeningControls() {
         var percent by remember { mutableIntStateOf(prefs.getInt("percent", 70)) }
         val status by ListeningSession.limitMessage.collectAsState()
         ListeningSwitch("Media volume ceiling", limit) { limit = it; save("limit", it) }
-        ListeningText("Checks Android’s media level while the buds are selected. Brief peaks are possible. This does not measure sound pressure.")
+        ListeningText("Checks Android’s media level on the selected Bluetooth device. Brief peaks are possible. This does not measure sound pressure.")
         if (limit) {
             Text("Maximum  $percent%", style = MaterialTheme.typography.titleMedium)
             ToneSlider(
@@ -70,8 +70,9 @@ fun ListeningControls() {
 }
 
 @Composable internal fun AssistControls(address: String?, connected: Boolean) {
+    val privateOutput = selectedOutput(if (connected) address else null, privateAudio = true)
     Section("Phone microphone")
-    Panel { MicrophoneTools(if (connected) address else null) }
+    Panel { MicrophoneTools(address?.takeIf { privateOutput != null }) }
     if (BuildConfig.BUILD_TYPE == "store") {
         Section("Notifications")
         Panel { AnnouncementsPanel() }
@@ -153,7 +154,7 @@ private fun MicrophoneTools(address: String?) {
     }
     fun stop() { Intent(context, ListeningService::class.java).let { context.stopService(it) } }
     val muted = current == null && address == null
-    if (muted) ListeningText("Select your earbuds for media to start a session.")
+    if (muted) ListeningText("Select Bluetooth headphones for media. Microphone tools stay off on speakers and when Android can’t confirm a headphone output.")
     ListeningText("When you start a mode, the phone microphone stays active in the background and while locked. Audio is processed locally. No recordings are saved. Switch the mode off here or tap Stop in its notification.")
     message?.let {
         ListeningText(it)
@@ -217,7 +218,7 @@ internal fun AnnouncementsPanel() {
         prefs.edit { putBoolean("say", it) }
         ListeningSession.refresh(context)
     }
-    ListeningText("Speaks only the app name with an installed offline voice. Skips the lock screen, quiet modes, calls and mic sessions.")
+    ListeningText("Speaks only the app name on a verified headphone output using an offline voice. Skips the lock screen, quiet modes, calls and mic sessions.")
     if (!enabled) return
     if (!access) {
         ListeningText("Android grants notification access across apps. Enco Pod ignores message text and filters by your choices.")

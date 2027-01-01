@@ -313,6 +313,24 @@ class Monitor:
         self.active = None
         self.selected = ""
         self.visible_address = None
+        self.audio_watch = None
+        self.last_audio = None
+
+    def poll_audio(self):
+        # Windows can remove or re-create an audio endpoint while the Bluetooth
+        # record remains connected. Enumerate on the COM worker, only on demand.
+        watch = self.audio_watch
+        if watch is None:
+            self.last_audio = None
+            return
+        try:
+            snapshot = (audio.routes(), audio.defaults())
+        except audio.ERRORS:
+            snapshot = None
+        event = (watch, snapshot)
+        if self.audio_watch is watch and self.last_audio != event:
+            self.events.put(("audio", event))
+            self.last_audio = event
 
     def choose(self, key):
         if self.selected != key:
@@ -423,6 +441,7 @@ class Monitor:
                     target=self.connect, args=(self.session,), daemon=True
                 )
                 self.active.start()
+            self.poll_audio()
             self.check.wait(2)
 
     def make_session(self, address):

@@ -57,9 +57,10 @@ class StatusTest {
         }
     }
 
-    @Test fun bothBluetoothMediaTransportsAreSupportedWithoutEnablingCallsOrSpeakers() {
+    @Test fun bluetoothMediaSupportsHeadphonesAndSpeakersButExcludesCallsAndPhoneAudio() {
         assertTrue(bluetoothMedia(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP))
         assertTrue(bluetoothMedia(android.media.AudioDeviceInfo.TYPE_BLE_HEADSET))
+        assertTrue(bluetoothMedia(android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER))
         assertFalse(bluetoothMedia(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO))
         assertFalse(bluetoothMedia(android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER))
     }

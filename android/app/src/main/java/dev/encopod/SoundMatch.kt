@@ -73,7 +73,7 @@ private fun Context.canCompare(): Boolean = runCatching {
     val address = ListeningSession.address
     address != null && selected == address && BudsLink.status.value.audio &&
         mediaManager.mode == AudioManager.MODE_NORMAL && mediaManager.isMusicActive &&
-        mediaManager.budsOutput(address) != null
+        mediaManager.selectedMediaOutput(address) != null
 }.getOrDefault(false)
 
 @Composable
@@ -121,7 +121,7 @@ internal fun SoundMatchDialog(
     fun preview(which: Int) {
         if (!canCompare()) {
             restore()
-            error = "Play music through these earbuds, then try again."
+            error = "Play music through this device, then try again."
             return
         }
         val bands = if (round.complete) round.result else round.sample(which)
@@ -192,7 +192,7 @@ internal fun SoundMatchDialog(
                     }
                 }
                 Text(when {
-                    !state.audio -> "Connect your earbuds for media to start."
+                    !state.audio -> "Connect a Bluetooth audio device for media to start."
                     error != null -> error.orEmpty()
                     active -> if (round.complete) "Previewing your mix on this phone." else
                         "Previewing $name. " + if (round.ready) "Pick this one or switch back." else "Try the other mix."

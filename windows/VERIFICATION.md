@@ -2,13 +2,20 @@
 
 ## 0.1.6 beta with multiple connected devices
 
-The offline Windows suite passed 75 tests. New cases cover overlapping device labels, call-only outputs, the return of a stereo route and retaining the user's microphone choice.
+The offline Windows suite passed 89 tests. Cases include speakers without a microphone, overlapping device names, LE Audio, simultaneous pairs, call-only devices, disappearing outputs, the return of a stereo route, partial failures and rollback. The tests also check that a previously selected microphone is retained while available.
 
 On a Windows 11 PC, the app enumerated four connected Bluetooth audio devices. The live monitor switched among their records and back to the supported OPPO pair. Its device-specific controls disappeared on other models. Qualifying outputs also worked through explicit endpoint selection.
 
 Windows accepted a short, low-level signal on three 48 kHz stereo endpoints and one 16 kHz mono hands-free endpoint. All four endpoint meters registered the signal and all four buffers drained. This does not measure the acoustic sound or certify a codec. The call-only device temporarily lost both endpoints and later returned. A cached Bluetooth connection alone cannot prove that audio is available.
 
-Three music profiles and four call profiles selected the expected six Windows defaults per switch. The original playback and capture defaults were verified after every profile. No live conversation or microphone recording was used. The OPPO pair confirmed changes to noise control, a factory EQ preset and game mode, followed by restoration. Saved presets and touch mappings stayed intact.
+| Physical device | Playback only | Music with a separate mic | Calls | Meter |
+| --- | --- | --- | --- | --- |
+| OPPO Enco Buds3 Pro+ | Passed | Passed | Passed | Left and right |
+| Sesh ANC | Passed | Passed | Passed | Left and right |
+| boAt Rockerz 518 | Passed | Passed | Passed | Left and right |
+| Bose Mini II SoundLink | No stereo endpoint | No stereo endpoint | Passed | Mono |
+
+All ten available profile changes selected the expected Windows defaults. The original three playback and three capture defaults were verified after each restore. The Bose later disconnected, so Windows could select a fallback for calls. No live conversation or microphone recording was used. The OPPO pair confirmed all three noise modes, all three factory EQ presets and both game mode states, followed by restoration. Saved presets and touch mappings stayed intact. Preset readback does not measure the acoustic EQ response.
 
 These are Windows results. They do not establish Android, iOS or other firmware compatibility.
 

@@ -24,6 +24,7 @@ import kotlin.math.roundToInt
 @Composable
 fun BackgroundSounds(address: String?, connected: Boolean) {
     val context = LocalContext.current
+    val headphones = selectedOutput(if (connected) address else null, privateAudio = true) != null
     val state by BackgroundSoundService.state.collectAsState()
     var settings by remember { mutableStateOf(BackgroundSoundService.settings(context)) }
     fun update(next: SoundOptions, save: Boolean = true) {
@@ -66,8 +67,8 @@ fun BackgroundSounds(address: String?, connected: Boolean) {
             }
             Note("Stops in ${seconds / 60}m ${seconds % 60}s · Fades over the last 15 seconds.")
         } else if (!state.active) {
-            Note(if (connected && address != null) "Generated on this phone. Mixes with music without changing your media volume."
-                else "Connect your earbuds and select them for media to play these sounds.")
+            Note(if (headphones) "Generated on this phone. Mixes with music without changing your media volume."
+                else "Select Bluetooth headphones for media. Background sounds require a verified headphone output.")
         }
         state.message?.let { Note(it) }
         Button(
@@ -75,7 +76,7 @@ fun BackgroundSounds(address: String?, connected: Boolean) {
                 if (state.active) BackgroundSoundService.fadeOut()
                 else if (connected && address != null) BackgroundSoundService.play(context, address)
             },
-            enabled = state.active || (connected && address != null),
+            enabled = state.active || headphones,
             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
         ) { Text(if (state.active) "Stop sounds" else "Play ${settings.scene.label.lowercase()}") }
     }

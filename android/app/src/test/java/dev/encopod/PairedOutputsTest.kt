@@ -1,6 +1,7 @@
 package dev.encopod
 
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothClass.Device
 import android.media.AudioDeviceInfo
 import org.junit.Assert.*
 import org.junit.Test
@@ -11,12 +12,13 @@ class PairedOutputsTest {
     private val other = "AA:BB:CC:DE:EE:10"
     private val classic = Output(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, selected.lowercase())
     private val le = Output(AudioDeviceInfo.TYPE_BLE_HEADSET, selected)
+    private val leSpeaker = Output(AudioDeviceInfo.TYPE_BLE_SPEAKER, selected.lowercase())
     private val speaker = Output(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "")
     private fun route(vararg outputs: Output, legacy: Boolean = false, pair: String? = selected) =
         mediaRoute(pair, outputs.asList(), legacy, Output::type, Output::address)
 
     @Test fun mediaRequiresOneMatchingActiveRouteEvenWhenAnotherOutputHasTheSameName() {
-        for (sink in listOf(classic, le)) {
+        for (sink in listOf(classic, le, leSpeaker)) {
             assertSame(sink, route(sink))
             assertNull(route(sink, pair = null))
             assertNull(route(sink.copy(address = other)))
@@ -25,6 +27,8 @@ class PairedOutputsTest {
             assertNull(route(speaker, sink))
         }
         assertNull(route(classic, le))
+        assertNull(route(classic, leSpeaker))
+        assertNull(route(le, leSpeaker))
         assertNull(route())
     }
 
@@ -41,8 +45,9 @@ class PairedOutputsTest {
         )) {
             val competing = Output(type, selected)
             assertNull("Unexpected legacy route with type $type", route(classic, competing, legacy = true))
-            if (type != le.type) assertNull(route(competing))
+            if (type != le.type && type != leSpeaker.type) assertNull(route(competing))
         }
+        assertNull(route(leSpeaker, legacy = true))
         assertNull(route(callEndpoint))
     }
 
@@ -60,12 +65,50 @@ class PairedOutputsTest {
         val bredr = BluetoothDevice.TRANSPORT_BREDR
         val lowEnergy = BluetoothDevice.TRANSPORT_LE
         assertTrue(otherTransportRouted(bredr, le.type))
+        assertTrue(otherTransportRouted(bredr, leSpeaker.type))
+        assertFalse(otherTransportRouted(lowEnergy, leSpeaker.type))
         assertTrue(otherTransportRouted(lowEnergy, classic.type))
         assertFalse(otherTransportRouted(bredr, classic.type))
         assertFalse(otherTransportRouted(lowEnergy, le.type))
         assertFalse(otherTransportRouted(BluetoothDevice.TRANSPORT_AUTO, le.type))
         assertFalse(otherTransportRouted(bredr, speaker.type))
         assertFalse(otherTransportRouted(lowEnergy, null))
+    }
+
+    @Test fun speakersAndCarsKeepMediaButCannotUsePrivateAudioOrEncoCommands() {
+        for (deviceClass in listOf(Device.AUDIO_VIDEO_LOUDSPEAKER, Device.AUDIO_VIDEO_PORTABLE_AUDIO,
+            Device.AUDIO_VIDEO_CAR_AUDIO, Device.AUDIO_VIDEO_HIFI_AUDIO,
+            Device.AUDIO_VIDEO_VIDEO_DISPLAY_AND_LOUDSPEAKER)) {
+            val device = PairedOutput(selected, MODEL, true, deviceClass)
+            assertFalse(device.enco)
+            assertSame(classic, route(classic))
+            assertFalse(device.privateAudio(classic.type, "06A010"))
+            assertFalse(device.privateAudio(le.type, null))
+        }
+        val speaker = PairedOutput(selected, MODEL, true, leSpeaker = true)
+        assertFalse(speaker.enco)
+        assertFalse(speaker.privateAudio(classic.type, null))
+        assertFalse(speaker.privateAudio(leSpeaker.type, "06A010"))
+    }
+
+    @Test fun privatePlaybackNeedsAHeadsetRouteOrVerifiedClassicHeadphones() {
+        val unknown = PairedOutput(selected, null, true)
+        assertSame(classic, route(classic))
+        assertFalse(unknown.privateAudio(classic.type, null))
+        assertTrue(unknown.privateAudio(le.type, null))
+        for (deviceClass in listOf(Device.AUDIO_VIDEO_HEADPHONES, Device.AUDIO_VIDEO_WEARABLE_HEADSET)) {
+            val headphones = unknown.copy(deviceClass = deviceClass)
+            assertTrue(headphones.privateAudio(classic.type, null))
+            assertTrue(headphones.privateAudio(le.type, null))
+            assertFalse(headphones.privateAudio(leSpeaker.type, null))
+            assertFalse(headphones.privateAudio(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, null))
+            assertFalse(headphones.privateAudio(speaker.type, null))
+        }
+        val named = unknown.copy(name = MODEL)
+        assertFalse(named.privateAudio(classic.type, null))
+        assertFalse(named.privateAudio(classic.type, "OTHER"))
+        assertTrue(named.privateAudio(classic.type, "06A010"))
+        assertFalse(unknown.privateAudio(classic.type, "06A010"))
     }
 
     @Test fun duplicateNamesAndSuffixesRemainDistinctWithoutGrantingVendorAccess() {

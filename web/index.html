@@ -320,7 +320,7 @@ const easyBands = [
 ];
 const limit = n => Math.max(-6, Math.min(6, n));
 const validCurve = g => Array.isArray(g) && g.length === bands.length &&
-  g.every(n => Number.isInteger(n) && n === limit(n));
+  bands.every((_,i) => Number.isInteger(g[i]) && g[i] === limit(g[i]));
 const same = (a, b) => a.every((n,i) => n === b[i]);
 const mean = (g, indexes) => Math.round(indexes.reduce((n,i) => n + g[i], 0) / indexes.length) || 0;
 const hz = n => n < 1000 ? String(n) : n/1000 + 'k';
@@ -473,7 +473,7 @@ function buildGraph(ctx, audio) {
   source.connect(input);
 
   function apply(gains, enabled) {
-    const target = enabled ? gains : presets.Flat;
+    const target = enabled && validCurve(gains) ? gains : presets.Flat;
     response.fill(1);
     const now = ctx.currentTime;
     filters.forEach((band, i) => {

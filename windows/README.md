@@ -20,7 +20,9 @@ The default Windows theme uses charcoal glass panels with white selections. Enco
 | Paired Bluetooth audio | Shows authenticated Bluetooth Classic devices with the Audio/Video class, the Audio service bit or the exact Enco name. Windows can report a cached battery level. Connection alerts, pause, sleep timer, volume and microphone profiles use Windows support. |
 | Windows outputs · Audio only | Select an available playback endpoint by ID. Try this for LE Audio, a renamed pair, an unusual brand or an audio device missing from the Bluetooth list. This follows the Windows output and cannot read a Bluetooth battery. Choose the microphone manually. |
 
-If a pair shows only a hands-free output, Calls can still work while Music is unavailable. Connect its stereo output in Windows, then reopen Audio. Music starts with the Windows multimedia microphone when eligible and preserves a manual choice while it remains available. Check the selected microphone before switching profiles.
+If a device shows only a hands-free output, Calls can still work while Music is unavailable. Connect its stereo output in Windows. The Audio page refreshes while open, even if the Bluetooth device stays connected throughout.
+
+For a speaker or headphones without a mic, choose **Keep current microphones** and then **Music · Playback only**. This changes the three Windows playback defaults and leaves microphone defaults alone. You can also choose a microphone for Music. Check the selected input before switching profiles.
 
 When Windows labels overlap, for example “TWS” and “TWS Stereo”, choose the exact endpoint under **Windows outputs**. Name matching stays off for those two records while both are connected. This keeps changes from reaching the wrong output.
 

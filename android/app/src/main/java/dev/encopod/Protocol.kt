@@ -46,6 +46,7 @@ data class BudsState(
 class Protocol {
     companion object {
         const val UUID = "0000079a-d102-11e1-9b23-00025b00a5a5"
+        internal const val PRODUCT_ID = "06A010"
         // Firmware 110.110.100 reported IDs 7, 8 and 9 together. Other firmware
         // uses lower IDs. Only a freshly listed slot can be written.
         val customIds = 3..9
@@ -274,7 +275,8 @@ class Protocol {
                 head == 0 -> when (cmd) {
                     0x8100 -> if (capabilities.isEmpty() && args.size in 1..32) {
                         capabilities = args
-                        state = state.copy(canFind = has(5))
+                        // A loud chime requires both a known product and the capability.
+                        state = state.copy(canFind = has(5) && state.product == PRODUCT_ID)
                         addAll(subscription())
                         addAll(controls())
                     }
@@ -282,11 +284,11 @@ class Protocol {
                         val id = args.take(3).reversed().joinToString("") { it.toString(16).padStart(2, '0') }.uppercase()
                         // Some Enco models skip this response, so the transport also checks
                         // the exact paired model name. Never override an explicit mismatch.
-                        if (id != "06A010") {
+                        if (id != PRODUCT_ID) {
                             profileConflict = true
                             error = "Product $id is outside the Enco Buds3 Pro+ profile. Battery only."
                             state = BudsState(state.left, state.right, state.case, product = id, firmware = state.firmware)
-                        } else state = state.copy(product = id)
+                        } else state = state.copy(product = id, canFind = has(5))
                     }
                     0x8200 -> if (args.size >= 2 && args[0] == args.size - 1) {
                         events = args.drop(1).filter { it in listOf(1, 3, 5, 6) }.distinct()

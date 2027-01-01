@@ -234,7 +234,7 @@ internal fun Dashboard() {
                             Hero(state)
                             if (allowed && enabled && pairs.isNotEmpty() && (pair==null || pairs.size>1)) {
                                 OutlinedButton(onClick={check();choosing=true}, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                                    Text(if (pair==null) "Choose earbuds" else "Switch earbuds")
+                                    Text(if (pair==null) "Choose audio device" else "Switch audio device")
                                 }
                             }
                             if (!bluetoothHardware && !state.audio) {
@@ -244,8 +244,8 @@ internal fun Dashboard() {
                                 }
                             } else if (!allowed && !state.audio) {
                                 Panel {
-                                    Label("Link your earbuds")
-                                    Note("Allow Nearby devices to choose your paired earbuds and see available controls.")
+                                    Label("Link a Bluetooth audio device")
+                                    Note("Allow Nearby devices to choose paired earbuds, headphones or speakers and see available controls.")
                                     Action("Allow nearby devices",true) {
                                         if (Build.VERSION.SDK_INT >= 31) permissions.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT))
                                     }
@@ -255,11 +255,11 @@ internal fun Dashboard() {
                                 }
                             } else if (!state.audio) {
                                 Panel {
-                                    Label(if (!enabled) "Turn on Bluetooth" else if (pairs.isEmpty()) "Pair your earbuds" else if (address == null) "Choose a pair" else "Waiting for your earbuds")
+                                    Label(if (!enabled) "Turn on Bluetooth" else if (pairs.isEmpty()) "Pair an audio device" else if (address == null) "Choose a device" else "Waiting for your device")
                                     Note(when {
                                         pair?.enco == true -> "Connect for media audio. Close HeyMelody if controls don’t appear."
-                                        pair != null -> "Connect this pair for media audio, then check the connection."
-                                        else -> "Pair any Bluetooth earbuds in Android settings. No companion app is required."
+                                        pair != null -> "Connect this device for media audio, then check the connection."
+                                        else -> "Pair Bluetooth earbuds, headphones or speakers in Android settings."
                                     })
                                     Action("Bluetooth settings", true) { context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }
                                     Action("Check connection") { check() }

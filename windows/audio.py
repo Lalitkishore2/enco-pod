@@ -67,7 +67,9 @@ def apply(changes, original):
                 changed[key] = original[key]
                 AudioUtilities.SetDefaultDevice(endpoint_id, [key[1]])
         after = defaults()
-        if any(after.get(key) != changes[key] for key in changed):
+        # A simultaneous reconnect can change a role that was already correct.
+        # Validate the full request, but only roll back our own writes.
+        if any(after.get(key) != value for key, value in changes.items()):
             raise OSError("Windows didn’t confirm the route.")
     except ERRORS as exc:
         restored = True
@@ -94,28 +96,26 @@ def profile_output(ports: list[Port], device: Device, calls: bool) -> Port | Non
     return matched[0] if len(matched) == 1 else None
 
 
-def use_route(mic_id: str, calls: bool, device: Device):
+def use_route(mic_id: str | None, calls: bool, device: Device):
     ports = routes()
     output = profile_output(ports, device, calls)
     if output is None:
         raise OSError(
             "Select one matching playback output. Music requires a non-hands-free output."
         )
-    inputs = [
-        p
-        for p in ports
-        if p.capture and p.id == mic_id and device.matches(p.id, p.name) == calls
-    ]
-    if len(inputs) != 1:
-        raise OSError("Connect your buds and choose an available microphone.")
+    targets = {(0, role): output.id for role in ROLES}
+    if calls or mic_id is not None:
+        inputs = [
+            p
+            for p in ports
+            if p.capture and p.id == mic_id and device.matches(p.id, p.name) == calls
+        ]
+        if len(inputs) != 1:
+            raise OSError("Connect your device and choose an available microphone.")
+        targets.update({(1, role): mic_id for role in ROLES})
     before = defaults()
-    if len(before) != len(ROLES) * 2:
-        raise OSError("No complete set of Windows audio defaults was available.")
-    targets = {
-        (direction, role): mic_id if direction else output.id
-        for direction in (0, 1)
-        for role in ROLES
-    }
+    if not targets.keys() <= before.keys():
+        raise OSError("A required Windows audio default is unavailable.")
     return apply(targets, before)
 
 
