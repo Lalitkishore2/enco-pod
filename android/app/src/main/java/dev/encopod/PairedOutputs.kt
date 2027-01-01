@@ -6,6 +6,12 @@ import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.AudioFormat
+import android.media.AudioRouting
+import android.media.AudioTrack
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.content.SharedPreferences
 import androidx.core.content.edit
@@ -22,8 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal data class PairedOutput(
     val address: String, val name: String?, val audio: Boolean,
@@ -79,6 +87,39 @@ private fun AudioDeviceInfo.mediaAddress(): String? = try {
 internal fun AudioManager.attachedOutputs(): List<AudioDeviceInfo> = try {
     getDevices(AudioManager.GET_DEVICES_OUTPUTS).asList()
 } catch (_: RuntimeException) { emptyList() }
+
+// Android can retain audio ports with masked addresses after granting Nearby
+// devices. A fresh routing callback updates the port list. No samples, focus
+// request, or system volume change. Normal address checks still apply.
+internal suspend fun Context.refreshGrantedRoute() {
+    if (Build.VERSION.SDK_INT < 31 || !hasBluetooth()) return
+    val track = try {
+        val manager = mediaManager
+        if (manager.mode != AudioManager.MODE_NORMAL || manager.attachedOutputs().none {
+                bluetoothMedia(it.type) && !usablePairAddress(it.address)
+            }) return
+        AudioTrack.Builder().setAudioAttributes(mediaMusic)
+            .setAudioFormat(AudioFormat.Builder().setSampleRate(48000)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
+            .setBufferSizeInBytes(32768).build()
+    } catch (_: RuntimeException) { return }
+    val updated = CompletableDeferred<Unit>()
+    val listener = AudioRouting.OnRoutingChangedListener { updated.complete(Unit) }
+    try {
+        track.addOnRoutingChangedListener(listener, Handler(Looper.getMainLooper()))
+        track.setVolume(0f)
+        track.play()
+        withTimeoutOrNull(600) { updated.await() }
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (_: RuntimeException) {
+        // If the system cannot refresh, keep controls disabled until the route changes.
+    } finally {
+        runCatching { track.removeOnRoutingChangedListener(listener) }
+        runCatching { track.release() }
+    }
+}
 
 @SuppressLint("MissingPermission")
 internal fun Context.bondedAudioCandidates(): Set<BluetoothDevice> = try {

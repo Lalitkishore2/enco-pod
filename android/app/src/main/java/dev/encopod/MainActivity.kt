@@ -126,11 +126,15 @@ internal fun Dashboard() {
     fun check(reconnect: Boolean = true) {
         revision++
         val request = ++discovery
+        val previouslyAllowed = allowed
         allowed = context.hasBluetooth()
         enabled = allowed && runCatching { context.adapter?.isEnabled == true }.getOrDefault(false)
         if (!enabled) { pairs = emptyList(); return }
         scope.launch {
-            val result = withContext(Dispatchers.IO) { context.pairedOutputs() }
+            val result = withContext(Dispatchers.IO) {
+                if (!previouslyAllowed) context.refreshGrantedRoute()
+                context.pairedOutputs()
+            }
             if (request != discovery) return@launch
             allowed = context.hasBluetooth()
             pairs = if (allowed) result else emptyList()
