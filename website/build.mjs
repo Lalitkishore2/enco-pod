@@ -10,10 +10,15 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = '38684e9cd7d095de5eb25c0b384078b5b998f03149d86aa6f755b62566ae0766';
-const build = 13;
+const hash = '52dd37b5a30726f1869468a10f74638aeb602c4b8352295163b690a42d5bd452';
+const build = 14;
 const tag = 'v0.1.6-beta.' + build;
 const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
+const mirror = repo + '/releases/download/' + tag + '/' + apk;
+const source = 'release/Android-build-' + build + '/' + apk;
+if (bundle && createHash('sha256').update(read(source)).digest('hex') !== hash) {
+  throw Error('APK does not match release');
+}
 const fields = {
   HOME:home, SOURCE:repo,
   REPORT:repo + '/issues/new?template=device-report.yml',
@@ -21,8 +26,9 @@ const fields = {
   WINDOWS:repo + '/tree/main/windows',
   RELEASE:repo + '/releases/tag/' + tag,
   APK_FILE:apk,
-  APK_LABEL:'Build ' + build + ' · 3.16 MB',
-  APK:bundle ? apk : repo + '/releases/download/' + tag + '/' + apk
+  APK_LABEL:'Build ' + build + ' · 3.17 MB',
+  APK:bundle ? apk : mirror,
+  BACKUP:bundle ? '<a href="'+mirror+'">GitHub mirror</a>' : ''
 };
 for (const file of ['brand.svg','buds.webp','buds-small.webp','tuning.webp','transfer.webp','style.css','app.js','share.jpg']) {
   copy('website/'+file,'dist/'+file);
@@ -31,7 +37,7 @@ copy('android/app/src/main/res/font/manrope.ttf','dist/manrope.ttf');
 copy('android/app/src/main/res/raw/manrope_license.txt','dist/manrope-license.txt');
 cpSync('website/player','dist/player',{recursive:true});
 const page = read('website/index.html','utf8').replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
-  if (!fields[key]) throw Error('Missing site field ' + key);
+  if (!Object.hasOwn(fields,key)) throw Error('Missing site field ' + key);
   return fields[key];
 });
 write('dist/index.html',page);
@@ -68,22 +74,27 @@ const player = read('web/index.html','utf8');
 const core = player.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 if (!core?.includes('function buildGraph(') || !core.includes('function encodeProfile(')) throw Error('No EQ engine found');
 write('dist/sound.js',core);
-write('dist/player/index.html',player
-  .replace('img-src blob:',"manifest-src 'self'; img-src 'self' blob:")
+const hosted = player
+  .replace('img-src blob:',"worker-src 'self'; manifest-src 'self'; img-src 'self' blob:")
   .replace('<link rel="icon" href="data:,">', [
    '<link rel="icon" href="icon-192.png">',
    '<link rel="apple-touch-icon" href="icon-180.png">',
    '<link rel="manifest" href="app.webmanifest">',
    '<meta name="apple-mobile-web-app-title" content="Enco Pod">',
    '<meta name="mobile-web-app-capable" content="yes">'
-  ].join('\n')));
+  ].join('\n'))
+  .replace('</body>', `<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+}
+</script></body>`);
+write('dist/player/index.html',hosted);
+const version = createHash('sha256').update(hosted).digest('hex').slice(0,16);
+const worker = read('website/player/sw.js','utf8').replace('__PLAYER_VERSION__',version);
+write('dist/player/sw.js',worker);
 write('dist/SHA256SUMS.txt',hash+'  '+apk+'\n');
 write('dist/.nojekyll','');
 write('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+home+'/sitemap.xml\n');
 write('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+home+'/</loc></url><url><loc>'+home+'/player/</loc></url><url><loc>'+home+'/privacy/</loc></url></urlset>\n');
-if (bundle) {
-  const source = 'release/Android-build-' + build + '/' + apk;
-  if (createHash('sha256').update(read(source)).digest('hex') !== hash) throw Error('APK does not match release');
-  copy(source, 'dist/'+apk);
-}
+if (bundle) copy(source, 'dist/'+apk);
 console.log('Built the landing page and local player in',output);

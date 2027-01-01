@@ -1,10 +1,12 @@
 package dev.encopod
 
 import android.media.AudioFormat
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioRouting
 import android.media.AudioTrack
 import android.os.Handler
+import android.os.Build
 import android.os.Looper
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.OutlinedButton
@@ -68,37 +70,49 @@ import kotlinx.coroutines.*
     }
 }
 
-private suspend fun playSample(audio: AudioManager, address: String, pcm: ShortArray) {
-    val target = checkNotNull(audio.budsOutput(address))
+// EQ previews stay private. Only the explicit Find action can target a Bluetooth speaker.
+internal suspend fun playSample(audio: AudioManager, address: String, pcm: ShortArray, locator: Boolean = false) {
+    fun output() = if (locator) audio.selectedMediaOutput(address) else audio.budsOutput(address)
+    val target = checkNotNull(output())
     check(audio.mode == AudioManager.MODE_NORMAL && address == ListeningSession.address)
+    if (locator) check(audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0)
     val format = AudioFormat.Builder().setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
         .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(AuditionNoise.RATE).build()
-    val track = AudioTrack.Builder().setAudioAttributes(mediaSpeech).setAudioFormat(format).build()
+    val track = AudioTrack.Builder().setAudioAttributes(if (locator) mediaMusic else mediaSpeech)
+        .setAudioFormat(format).build()
+    fun routed() = if (Build.VERSION.SDK_INT >= 36) track.routedDevices.singleOrNull()?.id else track.routedDevice?.id
     val lost = AtomicBoolean(false)
-    val watcher = AudioRouting.OnRoutingChangedListener {
-        if (runCatching { it.routedDevice?.id }.getOrNull() != target.id) {
-            lost.set(true)
-            runCatching { track.setVolume(0f) }
-        }
+    fun mute() {
+        lost.set(true)
+        runCatching { track.setVolume(0f) }
     }
+    val watcher = AudioRouting.OnRoutingChangedListener {
+        if (runCatching { routed() }.getOrNull() != target.id) mute()
+    }
+    val focus = if (locator) AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(mediaMusic)
+        .setOnAudioFocusChangeListener { if (it < 0) mute() }
+        .build() else null
     try {
+        if (focus != null) check(audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
         check(track.setPreferredDevice(target))
         check(track.setVolume(0f) == AudioTrack.SUCCESS)
         track.play()
         // An output preference alone cannot establish the actual route. Start with silence.
         val silence = ShortArray(track.bufferSizeInFrames)
         check(track.write(silence, 0, silence.size) == silence.size)
-        while (track.routedDevice == null) delay(10)
+        while (routed() == null && !lost.get()) delay(10)
         track.addOnRoutingChangedListener(watcher, Handler(Looper.getMainLooper()))
         var sent = 0
         while (track.playbackHeadPosition < silence.size + pcm.size) {
             currentCoroutineContext().ensureActive()
             check(!lost.get() && AuditionNoise.onRoute(
-                address, ListeningSession.address, target.id, audio.budsOutput(address)?.id,
-                track.routedDevice?.id, audio.mode != AudioManager.MODE_NORMAL
+                address, ListeningSession.address, target.id, output()?.id,
+                routed(), audio.mode != AudioManager.MODE_NORMAL
             ))
             if (sent < pcm.size) {
                 if (sent == 0) check(track.setVolume(1f) == AudioTrack.SUCCESS)
+                check(!lost.get())
                 val count = track.write(pcm, sent, minOf(960, pcm.size - sent), AudioTrack.WRITE_NON_BLOCKING)
                 check(count >= 0)
                 sent += count
@@ -110,6 +124,7 @@ private suspend fun playSample(audio: AudioManager, address: String, pcm: ShortA
         runCatching { track.removeOnRoutingChangedListener(watcher) }
         runCatching { track.pause() }
         runCatching { track.flush() }
+        if (focus != null) runCatching { audio.abandonAudioFocusRequest(focus) }
         track.release()
     }
 }

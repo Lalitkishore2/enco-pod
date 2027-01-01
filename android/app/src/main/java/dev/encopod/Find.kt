@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import java.util.Locale
 import kotlin.math.*
 
@@ -62,7 +62,7 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
 @Composable internal fun FindTab(state: Status,address: String?, revision: Int, refresh: () -> Unit) {
     val context = LocalContext.current
     val prefs = context.prefs
-    var ask by remember { mutableStateOf(false) }
+    var ask by remember(address) { mutableStateOf(false) }
     var save by remember(revision) { mutableStateOf(prefs.getBoolean("savePlace",false)) }
     var point by remember { mutableStateOf(prefs.getString("point",null)) }
     DisposableEffect(Unit) {
@@ -85,10 +85,12 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         if (state.buds.canFind) {
             if (state.ringing) Action("Stop sound",true) { BudsLink.send("find",0) }
             else Action("Ring both earbuds",true) { ask=true }
-        } else Note("Ringing requires verified Enco Buds3 Pro+ firmware with chime support.")
+        } else if (address != null && state.audio) {
+            key(address) { FindSound(address,state.title) }
+        } else Note("Connect your Bluetooth device and select it for media to play a find sound.")
         Action("Open Google Find Hub") { context.external("com.google.android.apps.adm") }
     }
-    if (ask) AlertDialog(onDismissRequest={ask=false},title={Text("Take both earbuds out")},
+    if (ask && state.buds.canFind) AlertDialog(onDismissRequest={ask=false},title={Text("Take both earbuds out")},
         text={Text("Both earbuds may make a loud sound. Make sure nobody is wearing them. Enco Pod requests a stop after eight seconds. A lost connection may interrupt the stop request.")},
         confirmButton={TextButton({ ask=false; BudsLink.send("find",1) }) {Text("Ring both")}},
         dismissButton={TextButton({ask=false}) {Text("Cancel")}})
@@ -120,6 +122,67 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         Note("Nearby search uses Bluetooth scanning and precise location access to estimate proximity from signal strength for 25 seconds. It does not save scan results. Private addresses or a closed case can hide the buds.")
         if (address != null) Radar(address) else Note("Select a paired device first.")
     }
+}
+
+// Two short ascending chirps each second, starting softly. Never raise system volume.
+internal fun locatorSamples(): ShortArray {
+    val rate = AuditionNoise.RATE
+    val pulse = rate / 5
+    return ShortArray(6*rate) { i ->
+        val part = i % rate
+        val offset = if (part >= rate/3) part-rate/3 else part
+        if (offset >= pulse) 0 else {
+            val hz = if (part >= rate/3) 1560 else 1040
+            val ramp = minOf(offset,pulse-1-offset,rate/60).toDouble() / (rate/60)
+            val volume = 1800 + (i/rate)*1100
+            (volume*ramp*sin(2*PI*hz*offset/rate)).roundToInt().toShort()
+        }
+    }
+}
+
+@Composable internal fun FindSound(address: String, name: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var ask by remember { mutableStateOf(false) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    fun stop() {
+        job?.cancel()
+        job = null
+        ask = false
+    }
+    LifecycleResumeEffect(address) { onPauseOrDispose { stop() } }
+    Note("Use $name as your media output. The sound plays for six seconds at your current media volume.")
+    if (job != null) Action("Stop sound",true) { stop() }
+    else Action("Play find sound",true) { ask = true }
+    message?.let { Note(it) }
+    if (ask) AlertDialog(
+        onDismissRequest = { ask = false },
+        title = { Text("Play sound on $name?") },
+        text = { Text("Remove headphones and earbuds first. Make sure nobody is wearing them and check your media volume. The sound gets louder over six seconds.") },
+        dismissButton = { TextButton({ ask=false }) { Text("Cancel") } },
+        confirmButton = {
+            TextButton({
+                ask = false
+                message = null
+                if (job != null) return@TextButton
+                job = scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            check(context.hasBluetooth() && address == context.selected)
+                            withTimeout(8500) { playSample(context.mediaManager,address,locatorSamples(),locator=true) }
+                        }
+                        message = "Find sound finished."
+                    } catch (_: Exception) {
+                        ensureActive()
+                        message = "Check the media output and volume, then try again outside a call."
+                    } finally {
+                        if (job === coroutineContext.job) job = null
+                    }
+                }
+            }) { Text("Play sound") }
+        }
+    )
 }
 
 @Composable private fun Radar(address: String) {

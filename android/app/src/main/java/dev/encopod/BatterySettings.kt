@@ -70,7 +70,7 @@ internal fun BatterySettings(connected: Boolean, generic: Boolean=false) {
         }
     }
     if (generic) {
-        Note("Use Check battery on the Buds screen for a single reading. History and low battery alerts need automatic reports.")
+        Note("Buds checks the battery while open. Android can also report changes. History and low battery alerts need a supported earbud profile.")
         return
     }
     Panel {

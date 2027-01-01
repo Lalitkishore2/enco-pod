@@ -31,6 +31,32 @@ class StatusTest {
         for (bad in listOf(null,byteArrayOf(),byteArrayOf(-1),byteArrayOf(101),byteArrayOf(10,90)))
             assertNull(standardLevel(bad))
     }
+
+    @Test fun batterySourcesBelongToOneConnectionAndKeepZeroDistinctFromUnknown() {
+        val pair = "03:00:00:00:00:00"
+        val connected = Status(audio=true,stage="Audio connected",deviceName="TWS",batteryAddress=pair)
+        val current = connected.withSystemLevel(pair,0)
+        assertEquals("Battery 0%",current.summary)
+        assertEquals(current,current.withSystemLevel("04:00:00:00:00:00",96))
+        assertEquals(current,current.withSystemLevel(pair,101))
+        assertEquals(connected,current.withSystemLevel(pair,-1))
+        val cells = current.withCells(pair,mapOf("Left" to 51, "Right" to 0,"Case" to 255))
+        assertEquals("L 51%   R 0%",cells.summary)
+        assertEquals(cells,cells.withCells("04:00:00:00:00:00",mapOf("Left" to 75)))
+        assertEquals("Battery 0%",cells.withCells(pair,emptyMap()).summary)
+        assertEquals("Disconnected",Status().withSystemLevel(pair,78).summary)
+    }
+
+    @Test fun locatorIsShortPulsedAndBounded() {
+        val samples = locatorSamples()
+        assertEquals(6*AuditionNoise.RATE,samples.size)
+        assertTrue(samples.all { it.toInt() in -8192..8192 })
+        for (second in samples.toList().chunked(AuditionNoise.RATE)) {
+            assertEquals(0,second.first().toInt())
+            assertTrue(second.any { it.toInt() > 1000 })
+            assertTrue(second.takeLast(5000).all { it.toInt() == 0 })
+        }
+    }
     @Test fun pairedNameIsModelSpecific() {
         assertTrue(isModel("OPPO Enco Buds3 Pro+"))
         assertTrue(isModel("Enco Buds 3 Pro+"))

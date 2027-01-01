@@ -232,10 +232,10 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         else -> "Selected for media"
     }
     Note(caption)
+    if (state.generic && state.audio) StandardBattery(state,address,pair,ready)
     if (state.generic && state.audio && pair != null) {
         key(pair.address,pair.title) { HardwareControls(pair, ready) }
     }
-    if (state.standardBattery != null) StandardBattery(state,address)
     Panel {
         PhoneEqualizer(quick = true)
         HorizontalDivider(color = RuleColor)
@@ -250,12 +250,9 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         Note("Saved on this phone for $name. Other devices keep their own settings.")
     }
     if (ready) Panel { MediaButtons(address) }
-    if (!ready || state.generic && state.standardBattery == null) Panel {
-        if (state.generic && state.standardBattery == null) StandardBattery(state,address)
-        if (!ready) {
-            if (!state.audio) Action("Check connection", onClick=retry)
-            TextButton({ context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Bluetooth settings") }
-        }
+    if (!ready) Panel {
+        if (!state.audio) Action("Check connection", onClick=retry)
+        TextButton({ context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Bluetooth settings") }
     }
 }
 

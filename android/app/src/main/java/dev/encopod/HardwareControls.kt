@@ -16,14 +16,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.DataInputStream
 
-private data class HardwareResult(val reply: BudReply = BudReply(), val reason: String? = null)
+internal data class HardwareResult(val reply: BudReply = BudReply(), val reason: String? = null)
+private val controlSocket = Mutex()
 
 @SuppressLint("MissingPermission")
-private suspend fun Context.readHardware(
-    pair: PairedOutput, profile: HardwareProfile, change: BudChange?
-): HardwareResult = withContext(Dispatchers.IO) {
+internal suspend fun Context.readHardware(
+    pair: PairedOutput, profile: HardwareProfile, change: BudChange?, batteryOnly: Boolean = false
+): HardwareResult = controlSocket.withLock { withContext(Dispatchers.IO) {
     val operation = currentCoroutineContext()
     fun ready() = operation.isActive && selected == pair.address && ListeningSession.address == pair.address &&
         hasBluetooth() && mediaManager.musicReady(pair.address)
@@ -42,7 +46,7 @@ private suspend fun Context.readHardware(
             try {
                 socket.connect()
                 val out = socket.outputStream
-                val wire = BudWire(DataInputStream(socket.inputStream.buffered()),change) {
+                val wire = BudWire(DataInputStream(socket.inputStream.buffered()),change,batteryOnly) {
                     ensureActive()
                     check(ready() && device.bondState == BluetoothDevice.BOND_BONDED)
                     out.write(it)
@@ -55,11 +59,11 @@ private suspend fun Context.readHardware(
                 result = BudReply()
             }
         }
-        try { withTimeoutOrNull(9000) { io.join() } }
+        try { withTimeoutOrNull(if (batteryOnly) 4000L else 9000L) { io.join() } }
         finally { runCatching { socket.close() } }
     }
     if (ready()) HardwareResult(result) else lost
-}
+} }
 
 @Composable
 internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
@@ -95,6 +99,9 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
                     catch (_: Exception) { HardwareResult() }
                 ensureActive()
                 val reply = result.reply
+                if (reply.battery.isNotEmpty() && context.selected == pair.address) {
+                    BudsLink.status.update { it.withCells(pair.address,reply.battery) }
+                }
                 state = if (change == null || result.reason != null) reply else state.copy(
                     controls = state.controls.mapNotNull { old ->
                         if (old.title == change.before.title) reply.controls.singleOrNull() else old
@@ -109,9 +116,6 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean) {
                 }
                 job = null
             }
-        }
-        if (state.battery.isNotEmpty()) {
-            Note(state.battery.entries.joinToString("   ·   ") { (part,level) -> "$part $level%" })
         }
         if (job == null) {
             for (control in state.controls) key(control.title) {

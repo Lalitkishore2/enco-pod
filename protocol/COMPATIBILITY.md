@@ -12,7 +12,7 @@ In **Buds**, choose the paired headset that Android is using for media. End any 
 
 | Family and example names | What the beta can read or change | Extra checks |
 | --- | --- | --- |
-| Skullcandy Sesh ANC, Sesh ANC Active, Push ANC Active | Noise, Game mode and an existing earbud EQ preset | Airoha service, module replies, known chip and preset table for EQ |
+| Skullcandy Sesh ANC, Sesh ANC Active, Push ANC Active | Reported battery levels (beta), noise, Game mode and an existing earbud EQ preset | Airoha service, module replies, known chip and preset table for EQ |
 | Samsung Galaxy Buds, Buds+, Live, Pro, Buds2, FE, Core and selected Buds3 and Buds4 models | Earbud levels, case on newer models, ambient sound or noise control, preset EQ and Game mode where present | Extended status with a valid checksum and model-specific offsets |
 | OnePlus Buds 3 / 4, Nord Buds and selected OPPO Enco models | Battery, noise, factory EQ, Game mode, wear detection and dual connection according to model | Product ID, capability bits, per-model settings, matching command and sequence |
 | Nothing Ear and CMF Buds families with checksummed replies | Battery, noise strength and transparency, Game mode and wear detection | Product ID, frame sequence, response code and checksum |
@@ -30,7 +30,7 @@ See the [app and protocol evidence](APPS.md) and [test results](../VERIFICATION.
 
 ### Skullcandy beta
 
-Android offers a manual check on Sesh ANC, Sesh ANC Active and Push ANC Active. The check requires an audio device with a matching Bluetooth name, a bond, the selected media route and the Airoha serial service. An Android alias alone cannot enable it. Bluetooth names and service identifiers do not authenticate a model. Use only with your own known earbuds.
+Android checks battery automatically and offers a manual settings check on Sesh ANC, Sesh ANC Active and Push ANC Active. The check requires an audio device with a matching Bluetooth name, a bond, the selected media route and the Airoha serial service. An Android alias alone cannot enable it. Bluetooth names and service identifiers do not authenticate a model. Use only with your own known earbuds.
 
 The app checks noise and low-latency modes independently. On known chip layouts it reads the audio path and preset table, then the active group. A Sesh ANC with the expected three groups offers Music, Podcast and Movie. On the two Active models the third preset is Bass boost. A recognized fourth custom group can be recalled. Enco Pod never writes the filter coefficients or replaces stored presets on these models.
 
@@ -38,13 +38,13 @@ The app checks noise and low-latency modes independently. On known chip layouts 
 
 ## What a generic pair can expose
 
-Track **paired**, **profile connected** and **routed** separately. [Device class][class] is a hint. Reserve OPPO RFCOMM, ANC, gestures, onboard EQ, game mode, multipoint settings and Find chime for [verified models and capabilities](README.md).
+Track **paired**, **profile connected** and **routed** separately. [Device class][class] is a hint. Reserve OPPO RFCOMM, ANC, gestures, onboard EQ, game mode, multipoint settings and the native Find chime for [verified models and capabilities](README.md).
 
 | Feature | Android 15 | Windows |
 | --- | --- | --- |
 | Choose a pair | Request [`BLUETOOTH_CONNECT`][perm] for [bonded devices and profile proxies][adapter], `BLUETOOTH_SCAN` for discovery. Check [A2DP streaming][a2dp], [SCO call audio][hfp] and [LE Audio groups][le] separately. | [BluetoothFindFirstDevice][find] covers Classic only. Include active [render endpoints][enum] for LE audio. Use endpoint IDs and [container identity][container] where available. Never auto-select by ambiguous name. |
 | Playback | Match the selected device or LE group to an [A2DP or BLE headset output][type]. [AudioManager][am] predicts the route for media attributes, changes media volume unless fixed and dispatches media keys to the current consumer. Pause automatic actions on ambiguous routes or calls. | Check [default role and direction][default] before changing [endpoint volume][volume]. [Pause][pause] is a player request. Windows 11 [unifies Classic outputs][classic] and may switch to HFP when the headset mic opens or a communications stream starts. |
-| Battery | No public API 35 [BluetoothDevice][device] battery getter. Try [GATT][agatt] where available. | [HFP indicators][wbatt] may supply a [cached reading](../windows/winlink.py). [WinRT GATT][wgatt] is another optional source. |
+| Battery | No public API 35 [BluetoothDevice][device] battery getter. See [battery sources and Find sound](BATTERY-FIND.md) for Android system reports, [GATT][agatt] and model-specific data. | [HFP indicators][wbatt] may supply a [cached reading](../windows/winlink.py). [WinRT GATT][wgatt] is another optional source. |
 
 For [Battery Service][bas] read [`180F` / `2A19`][ids] as 0–100%. Show one unlabeled reading as **Device**. Identify multiple instances by their descriptors. Leave unknown sides, case and charging blank. Never infer them from ordering.
 

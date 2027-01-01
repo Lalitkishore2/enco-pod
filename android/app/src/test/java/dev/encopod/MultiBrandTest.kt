@@ -179,6 +179,37 @@ class MultiBrandTest {
         assertEquals(4,packets.size)
     }
 
+    @Test fun batteryOnlyCheckEndsBeforeSettingsQueries() {
+        val input = hexBytes("5A001000010801014A020364544A03030000005536")
+        val profile = hardwareProfile("HUAWEI FreeBuds 5i")!!
+        val wire = BudWire(DataInputStream(input.inputStream()),null,batteryOnly=true) { packets.add(it) }
+        val result = profile.run(wire,serialPort)
+        assertEquals(84,result.battery["Right"])
+        assertTrue(result.controls.isEmpty())
+        assertEquals(1,packets.size)
+    }
+
+    @Test fun skullBatteryMapsRolesValidatesThePeerAndKeepsPartialResults() {
+        fun read(data: String): Map<String,Int> {
+            packets.clear()
+            val profile = hardwareProfile("Sesh ANC")!!
+            val wire = BudWire(DataInputStream(hexBytes(data).inputStream()),null,true) { packets.add(it) }
+            return profile.run(wire,profile.services.first()).battery
+        }
+        val first = "055b0400d40c0001 055b0300d60c00 055d0500d60c00003c"
+        val peers = "055b0a00000a0600414231353632 055b0600000d00000508"
+        val partner = "055d0d00010d0508055d0500d60c000058"
+        val box = "055d04000b000033"
+        assertEquals(mapOf("Left" to 88,"Right" to 60,"Case" to 51),read(first+peers+partner+box))
+        assertArrayEquals(hexBytes("055a0b00010d0508055a0300d60c00"),packets[4])
+        assertEquals(mapOf("Right" to 60),read(first+peers+partner.replace("0508","0507")+box.replace("33","ff")))
+        assertEquals(mapOf("Left" to 60),read(first.replace("0c0001","0c0000")))
+        assertTrue(read(first.replace("0c0001","0c0002")).isEmpty())
+        assertEquals(1,packets.size)
+        val other = "055b0a00000a0600414231353638 055d0500d60c000100"
+        assertEquals(mapOf("Right" to 60,"Left" to 0),read(first+other+box.replace("33","00")))
+    }
+
     @Test fun huaweiBatteryAndNoiseMatchIndependentFrames() {
         val reply = run("HUAWEI FreeBuds Pro 2",
             "5A 00 10 00 01 08 01 01 4A 02 03 64 54 4A 03 03 00 00 00 55 36" +

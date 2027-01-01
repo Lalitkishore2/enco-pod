@@ -41,6 +41,7 @@ internal fun sonyProfile(name: String): HardwareProfile? {
                 }
             }
         }
+        if (batteryOnly) return@HardwareProfile
         val types = if (v2) mapOf(0x6d to 0x19,0x6c to 0x18,0x6b to 0x17,0x6a to 0x16,0x68 to 0x15)
             else mapOf(0x62 to 2,0x61 to 1)
         val type = types.entries.firstOrNull { it.key in functions }?.value ?: return@HardwareProfile

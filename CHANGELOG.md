@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.1.6 beta · Android build 14
+
+- [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-14.apk) directly from the website. [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.14) has the same file.
+- Open Buds for automatic battery checks, manual refresh and reported left, right and case levels on supported devices. Android can also report changes for Classic headsets. Some devices keep their levels private.
+- Select a Bluetooth device for music, remove headphones first and use **Find → Play find sound** for six seconds of chirps on connected earbuds, headphones and speakers. The existing OPPO chime remains available on supported models.
+- The [web player](https://lalitkishore2.github.io/enco-pod/player/) adds left, right and stereo Find sounds, Bluetooth battery checks in supported browsers, named mixes, balance, mono, volume, longer sleep timers, headset controls and offline reopening. Confirm the browser’s output before playing a sound.
+
 ## 0.1.6 beta · Android build 13
 
 The [free APK](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.13/Enco-Pod-0.1.6-beta-13.apk) adds model-specific checks to the Buds tab.

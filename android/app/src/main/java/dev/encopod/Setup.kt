@@ -311,11 +311,11 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
             Panel {
                 val b = state.buds
                 Label(state.stage)
-                if (state.generic) Note("Standard Bluetooth audio · No manufacturer commands. Battery readings depend on the standard Battery Service.")
+                if (state.generic) Note(state.batterySummary ?: "Battery readings depend on what Android or the connected device reports.")
                 else Note("Firmware  " + (b.firmware ?: "Unavailable") + "\nProduct  " + (b.product ?: "Unavailable") +
                     "\nValid control frames  " + state.frames)
                 val responses = listOfNotNull(
-                    "Battery".takeIf { state.standardBattery!=null || b.left != null || b.right != null || b.case != null },
+                    "Battery".takeIf { state.batterySummary!=null || b.left != null || b.right != null || b.case != null },
                     "Noise control".takeIf { b.noise != null }, "Game mode".takeIf { b.game != null },
                     "Dual connection".takeIf { b.dual != null }, "EQ".takeIf { b.eq != null },
                     "Custom EQ".takeIf { b.custom != null }, "Gestures".takeIf { b.touches.isNotEmpty() },

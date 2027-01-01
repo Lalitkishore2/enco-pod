@@ -46,6 +46,10 @@ internal val PairedOutput.hardware: HardwareProfile?
 
 private fun skullProfile(active: Boolean) = HardwareProfile("Skullcandy", UUID.fromString("00000000-0000-0000-0099-aabbccddeeff")) {
     val link = SkullLink(input,send)
+    if (batteryOnly) {
+        link.battery(::cell)
+        return@HardwareProfile
+    }
     for (module in 5..6) {
         val title = if (module == 5) NOISE else GAME
         if (!wants(title)) continue
@@ -73,13 +77,14 @@ internal fun hardwareProfile(name: String): HardwareProfile? {
 internal class BudWire(
     val input: DataInputStream,
     private val change: BudChange?,
+    val batteryOnly: Boolean = false,
     val send: (ByteArray) -> Unit
 ) {
     private val cells = linkedMapOf<String,Int>()
     private val observed = linkedMapOf<String,BudControl>()
     private var requested = false
     val reading get() = change == null
-    fun wants(title: String) = reading || change?.before?.title == title
+    fun wants(title: String) = !batteryOnly && (reading || change?.before?.title == title)
     val reply get() = BudReply(observed.values.toList(),cells.toMap(),
         requested && change != null && observed[change.before.title] == change.before.copy(selected = change.index))
 

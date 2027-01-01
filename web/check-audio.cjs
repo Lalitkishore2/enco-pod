@@ -28,12 +28,14 @@ async function renderSequence(rate, channels, steps, outputs=channels.length) {
   const clock = {
     sampleRate:rate, currentTime:0, destination:context.destination,
     createGain:() => context.createGain(), createBiquadFilter:() => context.createBiquadFilter(),
+    createChannelSplitter:n=>context.createChannelSplitter(n),createChannelMerger:n=>context.createChannelMerger(n),
     createMediaElementSource:() => source
   };
   const graph = buildGraph(clock, null);
   steps.forEach((step,i) => {
     clock.currentTime = i*segment/rate;
-    graph.apply(...step);
+    graph.apply(step[0], step[1]);
+    if (step[2]) graph.mix(step[2]);
   });
   source.start(0);
   const result = await context.startRendering();
@@ -119,6 +121,17 @@ test('Custom EQ preserves asymmetric stereo and survives a mono speaker downmix'
   stereo.forEach((tones,ch) => {
     for (const [hz,input] of tones) assert.ok(Math.abs(amplitude(bypass[ch],hz)-input)<1e-5);
   });
+});
+
+test('browser balance attenuates one channel, volume limits both and mono sums without boosting', async () => {
+  const stereo = [[[500,.04]],[[1000,.02]]];
+  const [[l,r]] = await renderSequence(48000,stereo,[[presets.Flat,true,{balance:75,volume:40,mono:false}]]);
+  assert.ok(Math.abs(amplitude(l,500)-.004)<.0001 && amplitude(l,1000)<.00001);
+  assert.ok(Math.abs(amplitude(r,1000)-.008)<.0001 && amplitude(r,500)<.00001);
+  const [both] = await renderSequence(48000,stereo,[[presets.Flat,false,{balance:0,volume:100,mono:true}]]);
+  for(const ch of both) {
+    assert.ok(Math.abs(amplitude(ch,500)-.02)<.0001 && Math.abs(amplitude(ch,1000)-.01)<.0001);
+  }
 });
 
 test('Invalid or incomplete custom gains leave all bands unmodified', async () => {

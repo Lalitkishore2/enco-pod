@@ -1,6 +1,6 @@
 const {test, before, after} = require('node:test');
 const assert = require('node:assert/strict');
-const {mkdtempSync, cpSync, readFileSync, statSync, existsSync, rmSync} = require('node:fs');
+const {mkdtempSync, cpSync, readFileSync, writeFileSync, mkdirSync, statSync, existsSync, rmSync} = require('node:fs');
 const {tmpdir} = require('node:os');
 const {resolve, join, dirname} = require('node:path');
 const {execFileSync} = require('node:child_process');
@@ -30,10 +30,10 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.13"/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.14"/);
   assert.ok(text('dist/index.html').includes('href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/COMPATIBILITY.md#android-hardware-controls"'));
   assert.equal(text('dist/SHA256SUMS.txt'),
-    '38684e9cd7d095de5eb25c0b384078b5b998f03149d86aa6f755b62566ae0766  Enco-Pod-0.1.6-beta-13.apk\n');
+    '52dd37b5a30726f1869468a10f74638aeb602c4b8352295163b690a42d5bd452  Enco-Pod-0.1.6-beta-14.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
@@ -62,9 +62,9 @@ test('both Android buttons download the same signed build directly and keep inst
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.13/Enco-Pod-0.1.6-beta-13.apk';
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.14/Enco-Pod-0.1.6-beta-14.apk';
   assert.ok(hero.includes('href="' + direct + '"'));
-  assert.match(hero,/Build 13 · 3\.16 MB/);
+  assert.match(hero,/Build 14 · 3\.17 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
   const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {
@@ -72,6 +72,60 @@ test('both Android buttons download the same signed build directly and keep inst
   }
   assert.deepEqual([...page.matchAll(/href="([^"]+\.apk)"/gi)].map(link=>link[1]),[direct,direct]);
   assert.doesNotMatch(page,/3\.07 MB|v0\.1\.6-beta\//);
+});
+
+test('a bundled deployment checks the APK and serves it locally with a release mirror', () => {
+  const [hash, apk] = text('dist/SHA256SUMS.txt').trim().split(/ +/);
+  const version = apk.match(/-(\d+)\.apk$/)[1];
+  const source = join('release','Android-build-'+version,apk);
+  const local = join(folder,source);
+  const bundle = () => execFileSync(process.execPath,[join(folder,'website/build.mjs'),'--bundle'],{stdio:'pipe'});
+  mkdirSync(dirname(local),{recursive:true});
+  writeFileSync(local,'invalid');
+  assert.throws(bundle,/APK does not match release/);
+  assert.ok(!existsSync(join(folder,'dist',apk)));
+  if (!existsSync(join(root,source))) return;
+  cpSync(join(root,source),local);
+  try {
+    bundle();
+    const page = text('dist/index.html');
+    assert.equal(page.split('href="'+apk+'" download="'+apk+'"').length-1,2);
+    assert.ok(page.includes('/releases/download/v0.1.6-beta.'+version+'/'+apk+'">GitHub mirror</a>'));
+    assert.equal(require('node:crypto').createHash('sha256').update(readFileSync(join(folder,'dist',apk))).digest('hex'),hash);
+  } finally {
+    execFileSync(process.execPath,[join(folder,'website/build.mjs')]);
+  }
+});
+
+test('offline player worker caches only the shell and prefers a live update',async () => {
+  const html = text('dist/player/index.html'), script = text('dist/player/sw.js');
+  assert.ok(html.includes("worker-src 'self'") && html.includes("register('./sw.js'"));
+  assert.ok(!script.includes('__PLAYER_VERSION__'));
+  const scope='https://example.org/enco-pod/player/', handlers={};
+  let assets=[], online=true;
+  const cache={addAll:paths=>{assets=[...paths];},match:path=>'cached '+path};
+  const removed=[];
+  runInNewContext(script,{
+    self:{registration:{scope},addEventListener:(event,cb)=>handlers[event]=cb},
+    caches:{open:async()=>cache,keys:async()=>['unrelated','encopod:'+scope+'v1'],delete:name=>removed.push(name)},
+    fetch:async()=>{if (!online) throw Error('offline'); return 'live';}
+  });
+  const lifecycle=event=>new Promise(resolve=>handlers[event]({waitUntil:resolve}));
+  await lifecycle('install'); await lifecycle('activate');
+  assert.deepEqual(removed,['encopod:'+scope+'v1']);
+  assert.deepEqual(assets,['index.html','app.webmanifest','icon-180.png','icon-192.png','icon-512.png']);
+  for (const file of assets) assert.ok(existsSync(join(folder,'dist/player',file)));
+  function open(url,method='GET') {
+    let response;
+    handlers.fetch({request:{url,method},respondWith:value=>response=value});
+    return response;
+  }
+  assert.equal(await open(scope),'live');
+  online=false;
+  assert.equal(await open(scope+'index.html#eq=TEST'),'cached index.html');
+  for (const path of ['track.wav','../Enco-Pod.apk','private.json']) assert.equal(open(scope+path),undefined);
+  assert.equal(open(scope,'POST'),undefined);
+  assert.equal(open('https://example.org/'),undefined);
 });
 
 test('each lab preset sends the exact player curve to the review screen', () => {

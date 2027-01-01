@@ -26,7 +26,7 @@ internal class SkullLink(
 
     private fun word() = input.readUnsignedByte() or (input.readUnsignedByte() shl 8)
 
-    private fun response(command: Int, module: Int? = null): ByteArray? {
+    private fun response(command: Int, module: Int? = null, indication: Boolean = false): ByteArray? {
         repeat(12) {
             if (input.readUnsignedByte() != 5) throw IOException("Invalid RACE header")
             val type = input.readUnsignedByte()
@@ -34,7 +34,8 @@ internal class SkullLink(
             if (count !in 2..1004) throw IOException("Invalid RACE length")
             val id = word()
             val data = input.takeBytes(count-2)
-            if (type != 0x5b || id != command) return@repeat
+            if (id != command || (type != 0x5b && !(indication && type == 0x5d))) return@repeat
+            if (indication && type == 0x5b && data.size == 1 && data.u(0) == 0) return@repeat
             if (module == null) return data
             if (data.size < 3 || data.le(0) != module) return@repeat
             if (data.u(2) != 0) return null
@@ -46,6 +47,41 @@ internal class SkullLink(
     private fun current(module: Int): Int? {
         send(0x0901,module,0)
         return response(0x0901,module)?.firstOrNull()?.toInt()
+    }
+
+    fun battery(cell: (String,Int?) -> Unit) {
+        send(0x0cd4)
+        val side = response(0x0cd4) ?: return
+        if (side.size != 2 || side.u(0) != 0 || side.u(1) !in 0..1) return
+        val primary = if (side.u(1) == 1) "Right" else "Left"
+        val partner = if (primary == "Left") "Right" else "Left"
+
+        fun readBud(role: Int, label: String) {
+            send(0x0cd6,role)
+            val reply = response(0x0cd6,indication=true) ?: return
+            if (reply.size == 3 && reply.u(0) == 0 && reply.u(1) == role) cell(label,reply.u(2))
+        }
+        readBud(0,primary)
+        val chip = readKey(0x1002)?.decodeToString()?.take(6)
+        if (chip == "AB1562") {
+            // Only relay the fixed battery read to a single, explicitly identified peer.
+            send(0x0d00)
+            val peers = response(0x0d00)
+            if (peers != null && peers.size % 2 == 0) {
+                val pos = (peers.indices step 2).singleOrNull { peers.u(it) == 5 }
+                if (pos != null) {
+                    val destination = peers.u(pos+1)
+                    send(0x0d01,5,destination,5,0x5a,3,0,0xd6,0x0c,0)
+                    val answer = response(0x0d01,indication=true)
+                    val header = bytes(5,destination,5,0x5d,5,0,0xd6,0x0c,0,0)
+                    if (answer?.size == 11 && answer.copyOf(10).contentEquals(header)) cell(partner,answer.u(10))
+                }
+            }
+        } else if (chip?.startsWith("AB155") == true || chip?.startsWith("AB158") == true ||
+            chip in listOf("AB1565","AB1568")) readBud(1,partner)
+        send(0x000b)
+        val box = response(0x000b,indication=true) ?: return
+        if (box.size == 2 && box.u(0) == 0 && box.u(1) in 1..100) cell("Case",box.u(1))
     }
 
     fun read(module: Int): SkullMode? {
@@ -63,14 +99,15 @@ internal class SkullLink(
         }
     }
 
+    private fun readKey(key: Int): ByteArray? {
+        send(0x0a00,key,key shr 8,0xe8,3)
+        val reply = response(0x0a00) ?: return null
+        if (reply.size < 2 || reply.le(0) != reply.size-2) return null
+        return reply.copyOfRange(2,reply.size)
+    }
+
     // Read only the chip, layout and existing preset table. Never program coefficients or slots.
     fun presets(active: Boolean, choose: (List<String>,Int) -> Int?) {
-        fun readKey(key: Int): ByteArray? {
-            send(0x0a00,key,key shr 8,0xe8,3)
-            val reply = response(0x0a00) ?: return null
-            if (reply.size < 2 || reply.le(0) != reply.size-2) return null
-            return reply.copyOfRange(2,reply.size)
-        }
         val chip = readKey(0x1002)?.decodeToString()?.take(6) ?: return
         val modern = when {
             chip.startsWith("AB158") -> true

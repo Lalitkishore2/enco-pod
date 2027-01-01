@@ -1,6 +1,22 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 13
+## Current Android build 14
+
+The [signed Android update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.14) is 3,171,700 bytes. SHA-256 is `52dd37b5a30726f1869468a10f74638aeb602c4b8352295163b690a42d5bd452`. Its package, v2 signing certificate and requested permissions match build 13. The minimum SDK is 28 and target SDK is 36.
+
+| Check | Result |
+| --- | --- |
+| Android unit tests and release lint | 148 tests passed. Lint reported zero errors and ten dependency version warnings. |
+| Android 15 and 16 emulators | The signed APK updated build 13 in place and launched on both. The debug suite completed on each with 54 passing tests and one opt-in test skipped. Each recorded 28 EQ readbacks. The opt-in first Bluetooth grant test then passed separately on Android 16 with a simulated Sesh ANC. |
+| Simulated Sesh ANC on Android 16 | The signed app read left 88%, right 60% and case 51% automatically and on refresh. This used synthetic Airoha responses. See [battery source limits](protocol/BATTERY-FIND.md). |
+| Simulated Bluetooth speaker | A second, generic A2DP speaker used HFP battery indicators. A report of 81% stayed off the Sesh screen. Selecting the speaker showed changes to 67% and 39% on Android 16 and 53%, 0% and 78% on Android 15. A level sent before the app starts may only appear after the next change. |
+| Find sound | Decoded SBC audio on the Android 16 headset and speaker receivers contained twelve rising pulses per full run. Stop cut a second run short. Disabling Bluetooth cut a third run short and removed stale controls and battery values. The speaker run also completed on Android 15. |
+| Player and site | 29 tests passed, including Web Audio processing, BLE reply handling, device mixes, queue actions, offline fallback, QR, policy and APK verification. A headless Edge test exercised 320, 390, 820 and 1320 pixel layouts, Find start, stop and completion, a simulated Bluetooth battery, mix persistence, local playback, device changes and timer extension. |
+| Download investigation | Three complete build 13 transfers from the test PC took 0.41–0.72 seconds. The release redirect used 0.10–0.40 seconds. The website now serves a verified copy directly and offers GitHub as a fallback. Phone, carrier and scanner delays were not reproduced. |
+
+These are simulated device checks with real Android Bluetooth and audio stacks. The new battery commands and playback still need confirmation on physical earbuds and speakers. The browser checks used a mocked GATT peripheral. Native iOS validation checked sources and project metadata only.
+
+## Android build 13
 
 The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.13) uses package `dev.encopod`, version code 13, minimum SDK 28 and target SDK 36. The 3,155,300-byte APK has SHA-256 `38684e9cd7d095de5eb25c0b384078b5b998f03149d86aa6f755b62566ae0766`. The v2 signer and requested permissions match build 12.
 

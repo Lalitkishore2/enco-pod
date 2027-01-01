@@ -71,6 +71,22 @@ class UniversalUiTest {
 
     private val standard=Status(audio=true,deviceName="TWS",stage="Audio connected",standardBattery=64)
 
+    @Test fun findSoundNeedsExplicitConfirmationAndStopsOfferingItOnDisconnect() {
+        val current = androidx.compose.runtime.mutableStateOf(standard.copy(deviceName="Portable Speaker"))
+        ui.setContent { EncoTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+            FindTab(current.value,"03:00:00:00:00:00",0) {}
+        } } }
+        ui.onNodeWithText("Play find sound").performClick()
+        ui.onNodeWithText("Play sound on Portable Speaker?").assertIsDisplayed()
+        ui.onNodeWithText("Cancel").performClick()
+        ui.onNodeWithText("Stop sound").assertDoesNotExist()
+        ui.onNodeWithText("Play find sound").performClick()
+        ui.runOnIdle { current.value = Status() }
+        ui.onNodeWithText("Play sound").assertDoesNotExist()
+        ui.onNodeWithText("Play find sound").assertDoesNotExist()
+        ui.onNodeWithText("Ring both earbuds").assertDoesNotExist()
+    }
+
     @Test fun unknownBrandHasWorkingControlsEvenBeforeItIsTheMediaRoute() {
         val app = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         val phone = object : android.content.ContextWrapper(app) {

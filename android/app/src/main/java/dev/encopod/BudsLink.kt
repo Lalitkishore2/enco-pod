@@ -60,13 +60,18 @@ data class Status(
     val ringing: Boolean = false,
     val stage: String = "Disconnected",
     val deviceName: String? = null,
-    val standardBattery: Int? = null
+    val standardBattery: Int? = null,
+    val batteryAddress: String? = null,
+    val hardwareBattery: Map<String,Int> = emptyMap()
 ) {
     val generic get() = deviceName != null
     val title get() = deviceName ?: MODEL
     // A repeated reading changes counters used by the protocol, but no visible control.
     internal fun displayKey() = copy(frames=frames.coerceAtMost(1),readings=emptyMap())
-    val summary get() = if (generic) standardBattery?.let { "Battery $it%" } ?: stage else listOf("L" to buds.left, "R" to buds.right, "Case" to buds.case)
+    val batterySummary get() = listOf("Left" to "L","Right" to "R","Case" to "Case").mapNotNull { (key,label) ->
+        hardwareBattery[key]?.let { "$label $it%" }
+    }.joinToString("   ").ifEmpty { (hardwareBattery["Device"] ?: standardBattery)?.let { "Battery $it%" } }
+    val summary get() = if (generic) batterySummary ?: stage else listOf("L" to buds.left, "R" to buds.right, "Case" to buds.case)
         .mapNotNull { (name, cell) -> cell?.let { name + " " + it.level + "%" + if (it.charging) " ↑" else "" } }
         .joinToString("   ").ifEmpty { stage }
 }
@@ -191,6 +196,7 @@ open class BudsService : Service() {
     private var chimeTimeout: Job? = null
     private var chime: ((Boolean) -> Unit)? = null
     private var requestedPopup = false
+    private val batteryReceiver = BatteryReceiver()
     private val state get() = BudsLink.status.value
     internal fun runMode(block: suspend () -> Unit): Job = scope.launch { block() }
 
@@ -198,6 +204,7 @@ open class BudsService : Service() {
     override fun onCreate() {
         super.onCreate()
         BudsLink.service = this
+        batteryReceiver.listen(this)
         scope.launch {
             BudsLink.status.distinctUntilChangedBy {
                 it.displayKey().copy(issue=null)
@@ -294,7 +301,7 @@ open class BudsService : Service() {
             BatteryCare.connected(this)
             prefs.edit { putLong("last", System.currentTimeMillis()) }
             BudsLink.status.value = if (enco) Status(true, true, stage = "Reading earbuds…")
-                else Status(audio=true, stage="Audio connected", deviceName=pair.title)
+                else Status(audio=true, stage="Audio connected", deviceName=pair.title, batteryAddress=address)
             ListeningSession.connected(this, pair)
             PlaybackSession.attach(this, address) {
                 try {
@@ -542,6 +549,7 @@ open class BudsService : Service() {
 
     override fun onDestroy() {
         val current = BudsLink.service === this
+        runCatching { unregisterReceiver(batteryReceiver) }
         if (current) BudsLink.service = null
         PlaybackSession.detached(this)
         if (current) {

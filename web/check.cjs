@@ -120,6 +120,8 @@ class AudioContext {
   state = 'running';
   resume() { return Promise.resolve(); }
   createGain() { return new Link(); }
+  createChannelSplitter() { return new Link(); }
+  createChannelMerger() { return new Link(); }
   createBiquadFilter() { return new Link(); }
   createMediaElementSource(audio) { return audio.source = new Link(); }
 }
@@ -140,7 +142,7 @@ test('a single series of peaking filters, with trim, bypass and a scheduled slee
       assert.equal(next.gain.value,presets.Dialogue[i]);
       next = next.next;
     }
-    assert.equal(next.next,ctx.destination);
+    assert.equal(next.next.next.next.next,ctx.destination);
     graph.apply(presets.Dialogue,false);
     assert.equal(input.gain.value,1);
     assert.ok(graph.filters.every(f => !f || !f.gain.value));
@@ -148,6 +150,33 @@ test('a single series of peaking filters, with trim, bypass and a scheduled slee
     assert.deepEqual(next.gain.calls,[[1,1],[1,300],[0,301]]);
     graph.schedule(0);
     assert.deepEqual(next.gain.calls,[[1,1]]);
+  }
+});
+
+test('browser checks peripheral levels and creates a bounded stereo find sound', () => {
+  const {batteryPercent,findBuffer} = vm.runInNewContext(core+'\n({batteryPercent,findBuffer})');
+  const bytes = (...ns) => new DataView(Uint8Array.from(ns).buffer);
+  for (const n of [0,1,75,100]) assert.equal(batteryPercent(bytes(n)), n);
+  for (const invalid of [bytes(),bytes(0,1),bytes(101),bytes(255)]) assert.throws(()=>batteryPercent(invalid));
+  const ctx = {sampleRate:44100,createBuffer(ch,n,rate) {
+    assert.equal(ch,2); assert.equal(n,6*rate);
+    const data=[new Float32Array(n),new Float32Array(n)];
+    return {getChannelData:i=>data[i],data};
+  }};
+  for (const side of ['left','right','both']) {
+    const {data} = findBuffer(ctx, side);
+    data.forEach((samples,i)=>{
+      assert.ok(samples.every(v=>Math.abs(v)<.23));
+      if (side===['right','left'][i]) return assert.ok(samples.every(v=>v===0));
+      let prev=0;
+      for(let j=0;j<6;j++) {
+        const block=samples.subarray(j*44100,(j+1)*44100);
+        const peak=Math.max(...block.subarray(0,6000));
+        assert.ok(peak>prev && block.subarray(14700,20700).some(v=>v>.04));
+        assert.ok(block.subarray(26000).every(v=>v===0));
+        prev=peak;
+      }
+    });
   }
 });
 
@@ -172,6 +201,92 @@ class Element {
   pause() { this.paused = true; }
   play() { this.paused = false; return Promise.resolve(); }
 }
+function companion(navigator={}) {
+  const el = Object.fromEntries(ids.map(id=>[id,new Element()]));
+  const events = {}, handlers = {};
+  let saved;
+  const document = {
+    getElementById:id=>el[id],createElement:()=>new Element(),createElementNS:()=>new Element(),
+    addEventListener:(event,cb)=>events[event]=cb
+  };
+  const env = vm.createContext({
+    ...qrGlobals,Option:Element,navigator:{...navigator,mediaSession:{setActionHandler:(key,fn)=>handlers[key]=fn}},
+    window:{AudioContext,addEventListener:(event,cb)=>events[event]=cb},document,
+    setTimeout,clearTimeout, setInterval,clearInterval,Date,
+    URL:{createObjectURL:file=>'blob:'+file.name,revokeObjectURL(){}},
+    localStorage:{getItem:()=>null,setItem:(key,value)=>saved=value}
+  });
+  for (const script of [codec,core,ui]) vm.runInContext(script,env);
+  return {el,events,handlers,read:()=>restore(saved)};
+}
+
+test('web battery is optional, read-only and drops stale reports on device change', async () => {
+  const offline = companion().el;
+  await offline.checkLevel.onclick();
+  assert.match(offline.level.textContent,/Bluetooth settings/);
+  let value=0, finish;
+  function peripheral(name) {
+    const device = new EventTarget();
+    device.name = name;
+    device.gatt = {
+      connected:true, disconnect(){ this.connected=false; },
+      getPrimaryServices:async service=>{
+        assert.equal(service,'battery_service');
+        return [{getCharacteristic:async id=>{
+          assert.equal(id,'battery_level');
+          return {readValue:()=> value===null ? new Promise(resolve=>finish=resolve) :
+            new DataView(Uint8Array.from([value]).buffer)};
+        }}];
+      }
+    };
+    return device;
+  }
+  const first=peripheral('Headphones'), second=peripheral('Speaker');
+  let chosen=first;
+  const {el,events}=companion({bluetooth:{requestDevice:async options=>{
+    assert.deepEqual([...options.optionalServices],['battery_service']);
+    return chosen;
+  }}});
+  await el.checkLevel.onclick();
+  assert.match(el.level.textContent,/Headphones.*0%.*Low/);
+  value=null;
+  const pending = el.refreshLevel.onclick();
+  await new Promise(resolve=>setImmediate(resolve));
+  chosen=second; value=67;
+  await el.checkLevel.onclick();
+  assert.equal(first.gatt.connected,false);
+  finish(new DataView(new Uint8Array([88]).buffer));
+  await pending;
+  assert.match(el.level.textContent,/Speaker.*67%/);
+  second.dispatchEvent(new Event('gattserverdisconnected'));
+  assert.equal(el.levelMeter.hidden,true);
+  assert.doesNotMatch(el.level.textContent,/%/);
+  events.pagehide({persisted:true});
+});
+
+test('saved mixes restore both EQ slots, balance, mono and volume without changing the queue',async () => {
+  const {el,read,handlers}=companion();
+  el.volume.value='37'; el.volume.oninput();
+  el.balance.value='-24'; el.balance.oninput();
+  el.mono.onclick(); el.B.onclick();
+  el.mixName.value='Kitchen';
+  el.saveMix.onclick();
+  el.center.onclick();el.reset.onclick();el.A.onclick();el.mono.onclick();
+  el.files.files=[{name:'One'},{name:'Two'}];el.files.onchange();
+  handlers.nexttrack();
+  assert.equal(el.title.textContent,'Two');
+  el.setupList.children[0].children[0].onclick();
+  const saved=read();
+  assert.equal(saved.active,'B'); assert.deepEqual(saved.B,presets.Dialogue);
+  assert.equal(saved.volume,37);assert.equal(saved.balance,-24);assert.equal(saved.mono,true);
+  assert.equal(el.title.textContent,'Two');
+  handlers.previoustrack();assert.equal(el.title.textContent,'One');
+  handlers.seekto({seekTime:1000});assert.equal(el.audio.currentTime,123);
+  handlers.stop();assert.equal(el.audio.currentTime,0);
+  const invalid=restore('{"balance":-999,"volume":900,"setups":[null,{"name":"x"}]}');
+  assert.equal(invalid.balance,0);assert.equal(invalid.volume,100);assert.equal(invalid.setups.length,0);
+});
+
 test('links preview a valid curve, reject malformed codes and never overwrite a saved slot on open', () => {
   for(const code of ['EP1-9987657878-5.Q2luZW1h','EP1-9987657878-6','bogus','x'.repeat(300)]) {
     const el = Object.fromEntries(ids.map(id=>[id,new Element()]));
