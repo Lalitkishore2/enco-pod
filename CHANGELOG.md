@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.1.6 beta · Android build 13
+
+The [free APK](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.13/Enco-Pod-0.1.6-beta-13.apk) adds model-specific checks to the Buds tab.
+
+- On Sesh ANC, check existing EQ presets alongside Game mode and noise control. The app reads the preset groups before offering a change and leaves custom curves intact.
+- Check selected Galaxy Buds, Sony, Bose, OnePlus, OPPO, Nothing, CMF and Huawei devices for battery and supported hardware settings. Bose tone controls use each returned band's range.
+- The app checks the current route and existing value before changing a setting. A change requires a matching reply for confirmation. Shared EQ and playback tools remain available for other devices.
+- [Compatibility](protocol/COMPATIBILITY.md#android-hardware-controls) describes each family. [Verification](VERIFICATION.md) distinguishes physical reads from simulated changes.
+
 ## 0.1.6 beta · Android build 12
 
 The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk) keeps your existing mix on the current device.

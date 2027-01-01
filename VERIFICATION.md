@@ -1,6 +1,23 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 12
+## Current Android build 13
+
+The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.13) uses package `dev.encopod`, version code 13, minimum SDK 28 and target SDK 36. The 3,155,300-byte APK has SHA-256 `38684e9cd7d095de5eb25c0b384078b5b998f03149d86aa6f755b62566ae0766`. The v2 signer and requested permissions match build 12.
+
+| Check | Result |
+| --- | --- |
+| Physical Sesh ANC | Windows read its advertised serial service, noise and Game mode modules, AB1562 chip, four EQ groups and active group. No setting commands were sent. |
+| Physical Enco Buds3 Pro+ | Windows received capabilities, product ID, two battery readings, noise mode, EQ, Game mode and dual connection. No setting commands were sent. |
+| Android unit tests | 144 passed. Covered stale and corrupt replies, model mismatches, invalid options, signed tone ranges, preset tables, mode changes and missing confirmations. Lint reported zero errors and ten dependency update warnings. |
+| Samsung captures | A separate local replay parsed both battery levels and model-specific controls from all eight GalaxyBudsClient extended status samples. No commands were sent during replay. |
+| Android interface | API 35 and 36 each passed all 53 standard instrumentation checks, including the hardware EQ picker and unknown-device fallback. The separate opt-in first-grant routing check passed on API 36 with a simulated Sesh ANC. The initial API 36 Back test failed while a launcher system dialog held focus. Closing that dialog and rerunning the full suite resolved it. Each API returned 28 successful EQ driver readbacks. This measures settings, not audibility. |
+| Signed upgrade | Both Android 15 and 16 emulators upgraded in place from version code 12 to 13 and launched. The API 35 install still offered to resume its custom EQ draft. |
+| Simulated Bluetooth | Signed APK and Bumble over Android netsim. API 36 selected Sesh ANC, read four preset choices, changed Music to Movie, ANC to Stay-Aware and Game mode on, then restored all three and refreshed. API 35 read L/R/case on simulated Huawei FreeBuds 5i and confirmed Awareness to ANC and back. A second headset with Android's masked address was excluded from the picker and received no serial requests. |
+| Web and iOS | All 23 website and web audio tests passed. All 15 offline Windows endpoint and routing checks passed. The iOS validator checked Swift syntax, project membership, assets, metadata and ten shared presets on Windows. No native iOS build or XCTest run was performed. |
+
+The physical checks used a PC and did not exercise Android Bluetooth permissions or OEM routing. No physical OnePlus 12R, POCO X6 Neo or iPhone was available. The boAt Rockerz 518 and Bose SoundLink Mini II were paired but offline. Simulator results do not establish audibility, hardware latency or physical firmware support. See the [evidence index](protocol/APPS.md) and [per-model limits](protocol/COMPATIBILITY.md#android-hardware-controls).
+
+## Android build 12
 
 The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.12) uses package `dev.encopod`, version code 12, minimum SDK 28 and target SDK 36. The 3,122,500-byte file has SHA-256 `42310379436547b13f154db6d4b74407b755bba78eafa3dd359167cf7004e123`. The v2 certificate matches build 11.
 

@@ -6,7 +6,7 @@ Enco Pod is an independent earbud companion for phones, tablets and Windows. Blu
 
 | Device | Open | What runs here |
 | --- | --- | --- |
-| Android 9 or newer | [Enco-Pod-0.1.6-beta-12.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
+| Android 9 or newer | [Enco-Pod-0.1.6-beta-13.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.13/Enco-Pod-0.1.6-beta-13.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
 | iPhone, iPad or Android browser | [Web player](https://lalitkishore2.github.io/enco-pod/player/) | Local file queue, playback, ten-band EQ, A/B, profiles and sleep timer |
 | iOS and iPadOS 15 or newer | [Native project and build instructions](ios/README.md) | Xcode source for local playback, routing, EQ and optional Bluetooth battery check. Needs Apple build and signing |
 | Windows x64 | [Windows guide](windows/README.md) | Existing 1.4 companion with device selection, tray controls, shortcuts, preset editor and EQ export |
@@ -46,7 +46,7 @@ Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabl
 
 ## Start on Android
 
-1. On your phone, download [Enco-Pod-0.1.6-beta-12.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk). Open it from Downloads and choose **Install** or **Update**. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
+1. On your phone, download [Enco-Pod-0.1.6-beta-13.apk](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.13/Enco-Pod-0.1.6-beta-13.apk). Open it from Downloads and choose **Install** or **Update**. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
 2. Pair your earbuds, headphones or speaker in Android Bluetooth settings and choose them for media playback. For OPPO Enco Buds3 Pro+, keep the stock name and close HeyMelody or the Windows controller if hardware controls are missing.
 3. Open [Enco Pod](preview/Welcome.png), allow **Nearby devices** if requested, then tap **Choose audio device** or **Switch audio device**. An existing selection is kept, and a single matching OPPO pair can be selected automatically. Compare the last digits for identical names. Devices with no audio class are listed so unknown brands can be chosen. Selecting a device in Enco Pod does not change Android’s output. Unrelated peripherals cannot start a media session.
 4. Check **Setup → Diagnostics** for the firmware, product and readings. A dash means the buds did not report that level. Open the case with a bud in it, then tap **Refresh readings**. For an unresponsive control channel, end the session, close the other controller and retry. A contradictory model ID stops hardware changes.
@@ -77,7 +77,11 @@ Select the device for media in Android, return to **Buds** and tap **Retry conne
 
 **Switch audio device** restores that pair’s A/B curves, draft, balance, EQ options, volume preferences, app assignments, automatic pause, break interval and preferred sleep duration. Your first selected device keeps the existing mix when you upgrade. Saved profiles in the library stay available across devices. **Setup → Connection → Forget in Enco Pod** clears the selected device’s profile and history. **Find** can keep an optional last known phone location and look for a matching signal.
 
-**Skullcandy beta** · [Simulated Sesh ANC screen](preview/SeshSimulation.png) · With Sesh ANC, Sesh ANC Active or Push ANC Active selected for music, tap **Read earbud settings**. Close the Skullcandy app first if it holds the connection. Noise and Game controls appear only for settings that return a supported value. Tap a mode and wait for confirmation. If you use the physical buttons, tap **Refresh earbud settings**. These controls have been tested with simulated responses. Firmware compatibility is unverified. On the original [Sesh ANC](https://www.skullcandy.com/blogs/product-help/sesh-anc), connect both buds and hold either for three seconds to cycle noise modes.
+**Earbud settings on Android** · Choose your headset in Buds, select it for music in Android and finish any call. Close other earbud apps if they hold the connection. Tap **Read earbud settings**. Each [supported model](protocol/COMPATIBILITY.md#android-hardware-controls) shows the controls that answered. Change one setting, wait for confirmation and tap **Refresh earbud settings** after using the hardware buttons. Phone EQ remains available if a model does not respond.
+
+**Skullcandy beta** · On Sesh ANC, try Noise control, Game mode and Music, Podcast or Movie under Earbud EQ. Sesh ANC Active and Push ANC Active can offer Bass boost in place of Movie. The preset selector needs a recognized preset table. It leaves saved curves intact. We verified reads on one Sesh ANC and tested changes in simulation. On the original [Sesh ANC](https://www.skullcandy.com/blogs/product-help/sesh-anc), connect both buds and hold either for three seconds to cycle noise modes.
+
+<img src="preview/SeshControls.png" width="320" alt="Android 16 simulation of Sesh ANC showing noise control, Game mode, Music as the current earbud EQ and separate phone EQ">
 
 **ANC, transparency, onboard EQ, game mode, multipoint controls, hardware chimes and gesture remapping** require supported hardware and a known control protocol. Generic mode sends no OPPO commands. Use the earbud’s physical controls or Android Bluetooth settings for any modes it offers. See the [compatibility research](protocol/COMPATIBILITY.md).
 

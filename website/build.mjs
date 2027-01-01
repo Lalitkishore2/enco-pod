@@ -10,8 +10,8 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = '42310379436547b13f154db6d4b74407b755bba78eafa3dd359167cf7004e123';
-const build = 12;
+const hash = '38684e9cd7d095de5eb25c0b384078b5b998f03149d86aa6f755b62566ae0766';
+const build = 13;
 const tag = 'v0.1.6-beta.' + build;
 const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
 const fields = {
@@ -21,7 +21,7 @@ const fields = {
   WINDOWS:repo + '/tree/main/windows',
   RELEASE:repo + '/releases/tag/' + tag,
   APK_FILE:apk,
-  APK_LABEL:'Build ' + build + ' · 3.12 MB',
+  APK_LABEL:'Build ' + build + ' · 3.16 MB',
   APK:bundle ? apk : repo + '/releases/download/' + tag + '/' + apk
 };
 for (const file of ['brand.svg','buds.webp','buds-small.webp','tuning.webp','transfer.webp','style.css','app.js','share.jpg']) {

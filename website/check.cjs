@@ -30,9 +30,10 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.12"/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.13"/);
+  assert.ok(text('dist/index.html').includes('href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/COMPATIBILITY.md#android-hardware-controls"'));
   assert.equal(text('dist/SHA256SUMS.txt'),
-    '42310379436547b13f154db6d4b74407b755bba78eafa3dd359167cf7004e123  Enco-Pod-0.1.6-beta-12.apk\n');
+    '38684e9cd7d095de5eb25c0b384078b5b998f03149d86aa6f755b62566ae0766  Enco-Pod-0.1.6-beta-13.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
@@ -61,9 +62,9 @@ test('both Android buttons download the same signed build directly and keep inst
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.12/Enco-Pod-0.1.6-beta-12.apk';
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.13/Enco-Pod-0.1.6-beta-13.apk';
   assert.ok(hero.includes('href="' + direct + '"'));
-  assert.match(hero,/Build 12 · 3\.12 MB/);
+  assert.match(hero,/Build 13 · 3\.16 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
   const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {
