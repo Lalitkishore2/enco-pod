@@ -8,7 +8,7 @@
 </p>
 <p align="center">
   <a href="https://lalitkishore2.github.io/enco-pod/#lab"><strong>Try the sound lab</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk"><strong>Download Android</strong></a> &nbsp;·&nbsp;
+  <a href="https://lalitkishore2.github.io/enco-pod/#install"><strong>Get the Android app</strong></a> &nbsp;·&nbsp;
   <a href="https://lalitkishore2.github.io/enco-pod/player/"><strong>Open web player</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta">0.1.6 beta</a>
 </p>
@@ -43,7 +43,9 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 
 ## Install Android 0.1.6 beta
 
-Download **Enco-Pod.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta). This independent beta uses Android build 8 so it can upgrade earlier personal builds signed with the same key. Keep Play Protect enabled. If Android blocks the app or flags it as harmful, stop and use the [web player](https://lalitkishore2.github.io/enco-pod/player/).
+For playback and EQ with no APK, [open the web player](https://lalitkishore2.github.io/enco-pod/player/) or [add it to your home screen](https://lalitkishore2.github.io/enco-pod/#webapp).
+
+For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. Build 8 upgrades earlier personal builds signed with the same key.
 
 [File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
 

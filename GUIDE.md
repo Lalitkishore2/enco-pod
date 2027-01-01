@@ -33,9 +33,16 @@ Install over Enco Pod 1.0, 1.1, 1.2, 1.3, 1.4, 1.5 or 1.6 to keep settings. Andr
 
 ### Installation and Play Protect
 
-The direct APK is signed independently. It keeps the same application ID and signing certificate. The 1.5 package registered a service for reading notifications from other apps. [Google lists this capability as a reason for blocking some downloaded apps](https://developers.google.com/android/play-protect/warning-dev-guidance). The direct 1.6 APK has no such service. It can still post its own connection, battery and break reminders. QR sharing does not require camera or gallery access permissions in the Android package.
+For local files, EQ and QR sharing, open the [web player](https://lalitkishore2.github.io/enco-pod/player/) without installing an APK. In Chrome on Android, open the three-dot menu and choose [Add to Home screen](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid). The browser cannot control your earbuds or process audio from other apps.
 
-Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabled. If Google requests a scan, let it scan and follow its verdict. If it blocks the new APK or calls it harmful, stop and use the web player while the exact warning is investigated. A signature or matching hash confirms identity or download integrity, not approval by Google.
+The signed Android beta is distributed outside Google Play. Two different prompts can appear.
+
+| Message | What to do |
+| --- | --- |
+| **File might be harmful** | Take the [Chrome download warning](https://support.google.com/chrome/answer/6261569) seriously. If unsure about the file or source, cancel and use the web player. |
+| **App scan recommended** | [Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance) is requesting a check of an unfamiliar app. Choose **Scan app** to send it to Google for analysis, or **Don’t install app** to decline installation. |
+
+Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabled. Stop if the app is blocked or flagged as harmful. The [signature and checksum](SECURITY.md) identify the tested download. They cannot establish Google's scan result. The direct beta has no notification listener and can post its own reminders.
 
 ## Start on Android
 

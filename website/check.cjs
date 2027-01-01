@@ -44,6 +44,20 @@ test('the published site and share card include the GitHub Pages project path', 
   assert.ok(text('dist/robots.txt').includes('Sitemap: '+home+'/sitemap.xml'));
 });
 
+test('Android visitors can play without installing and see both warnings before download', () => {
+  const page = text('dist/index.html');
+  const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
+  assert.match(hero, /class="pill primary" href="player\/index.html"/);
+  assert.match(hero, /href="#install"/);
+  assert.doesNotMatch(hero, /\.apk/i);
+  const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
+  const apk = guide.indexOf('https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/Enco-Pod.apk');
+  for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {
+    assert.ok(guide.includes(phrase) && guide.indexOf(phrase) < apk, phrase);
+  }
+  assert.equal((page.match(/href="[^"]+\.apk"/gi) || []).length, 1);
+});
+
 test('each lab preset sends the exact player curve to the review screen', () => {
   const engine = text('dist/sound.js');
   assert.ok(text('web/index.html').includes(engine));

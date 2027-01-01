@@ -9,7 +9,8 @@
   menu.addEventListener('click', () => openMenu(! $('nav').classList.contains('open')));
   document.addEventListener('click', e => {
     if (!menu.contains(e.target)) openMenu(false);
-    if (e.target.closest('a[href="#install"]')) $('install').open = true;
+    const guide = e.target.closest('a[href="#install"],a[href="#webapp"]');
+    if (guide) $(guide.hash.slice(1)).open = true;
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('nav').classList.contains('open')) {
@@ -17,7 +18,15 @@
       menu.focus();
     }
   });
-  if (location.hash === '#install') $('install').open = true;
+  function showGuide() {
+    if (location.hash === '#install' || location.hash === '#webapp') {
+      const guide = $(location.hash.slice(1));
+      guide.open = true;
+      guide.querySelector('summary').focus({preventScroll:true});
+    }
+  }
+  window.addEventListener('hashchange', showGuide);
+  showGuide();
 
   const buttons = [...document.querySelectorAll('.profiles button')];
   const description = {
