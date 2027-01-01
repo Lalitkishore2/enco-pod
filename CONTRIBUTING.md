@@ -19,7 +19,7 @@ Run the checks for the part you changed from the directory listed below.
 | Area | Environment | Check |
 | --- | --- | --- |
 | `web/` | Node.js 20+ | `node --test check.cjs` |
-| `android/` | JDK 17, Android SDK 35 | `./gradlew testDebugUnitTest lintDebug` or `.\gradlew.bat testDebugUnitTest lintDebug` in PowerShell |
+| `android/` | JDK 17, Android SDK 36 | `./gradlew testDebugUnitTest lintDebug` or `.\gradlew.bat testDebugUnitTest lintDebug` in PowerShell |
 | `ios/` | Xcode 16+ on macOS | Open `EncoPod.xcodeproj`, choose the EncoPod scheme and an iOS simulator, then run **Product → Test**. |
 | `windows/` | Python 3.12 x64 with [dependencies installed](windows/README.md) | `python -m unittest -v` in the activated environment |
 

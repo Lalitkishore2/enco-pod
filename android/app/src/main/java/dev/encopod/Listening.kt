@@ -153,8 +153,18 @@ private fun MicrophoneTools(address: String?) {
     }
     fun stop() { Intent(context, ListeningService::class.java).let { context.stopService(it) } }
     val muted = current == null && address == null
-    ListeningText(if (muted) "Select your earbuds for media to start a session."
-        else "Choose one mode at a time. Audio stays on your phone and buds. No recordings are saved.")
+    if (muted) ListeningText("Select your earbuds for media to start a session.")
+    ListeningText("When you start a mode, the phone microphone stays active in the background and while locked. Audio is processed locally. No recordings are saved. Switch the mode off here or tap Stop in its notification.")
+    message?.let {
+        ListeningText(it)
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            TextButton(onClick = {
+                runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null))) }
+                    .onFailure { Toast.makeText(context, "Open Enco Pod app permissions.", Toast.LENGTH_SHORT).show() }
+            }) { Text("Open app permissions") }
+        }
+    }
     ListeningSwitch("Live Listen", current == MicMode.LISTEN,
         enabled = !muted && (current == null || current == MicMode.LISTEN)
     ) { if (it) start(MicMode.LISTEN) else stop() }
@@ -190,16 +200,6 @@ private fun MicrophoneTools(address: String?) {
     if (current == MicMode.ADAPTIVE) {
         val label by ListeningSession.adaptiveLabel.collectAsState()
         ListeningText(label)
-    }
-    message?.let {
-        ListeningText(it)
-        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            TextButton(onClick = {
-                runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", context.packageName, null))) }
-                    .onFailure { Toast.makeText(context, "Open Enco Pod app permissions.", Toast.LENGTH_SHORT).show() }
-            }) { Text("Open app permissions") }
-        }
     }
 }
 

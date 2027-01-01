@@ -1,0 +1,20 @@
+Adjust your sound while listening to music in a compatible Android player. Choose a paired Bluetooth audio device and start with a preset such as Dialogue, Cinema or Deep bass. Switch back to Flat on the same track to hear the difference.
+
+Shape your sound
+
+• Adjust bass, voice and treble, or fine tune ten frequency bands.
+• Compare two curves and save your favorites.
+• Share a profile by code or QR. Review the curve before applying it.
+• Try Compatibility EQ when a player or device cannot use the main effect. Available bands and processing depend on your phone.
+
+Use your headphones
+
+Phone EQ can work with earbuds, headphones and speakers from different brands, including models without a companion app. Some Android players, phones and audio routes bypass effects. Enco Pod cannot guarantee an audible change in every player.
+
+Additional hardware controls are designed for the OPPO Enco Buds3 Pro+. The settings you see depend on what the connected earbuds report. Other models do not gain noise cancellation or device-specific controls through the app.
+
+Choose what to enable
+
+No account or ads. Optional tools include background sounds, app routines and a connection card. Microphone modes use local processing and can keep running while the screen is locked until stopped. Location access is optional for finding tools. Read the privacy policy in Setup.
+
+Enco Pod is an independent project and is unaffiliated with OPPO.

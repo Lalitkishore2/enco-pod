@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Destination)
+param([string]$Destination, [switch]$IncludeBundle)
 $ErrorActionPreference = "Stop"
 if (!$Destination) { $Destination = Join-Path (Split-Path -Parent $PSScriptRoot) "release" }
 $Destination = [IO.Path]::GetFullPath($Destination)
@@ -30,7 +30,10 @@ try {
     }
     $gradle = Join-Path $homeDir "gradle-8.11.1\bin\gradle.bat"
     if (!(Test-Path $gradle)) { $gradle = "$PSScriptRoot\gradlew.bat" }
-    & $gradle --console=plain assembleRelease
+    # Both outputs must use the same restricted-permission release manifest.
+    $tasks = @("assembleRelease")
+    if ($IncludeBundle) { $tasks += "bundleRelease" }
+    & $gradle --console=plain @tasks
     if ($LASTEXITCODE) { throw "Android build failed" }
     $apk = "$PSScriptRoot\app\build\outputs\apk\release\app-release.apk"
     & "$env:ANDROID_HOME\build-tools\35.0.0\apksigner.bat" verify --verbose --print-certs $apk
@@ -39,6 +42,12 @@ try {
     if ($LASTEXITCODE -ne 0 -or !$manifest) { throw "Cannot inspect release manifest" }
     if ($manifest -match 'BIND_NOTIFICATION_LISTENER_SERVICE|NotificationListenerService|BIND_ACCESSIBILITY_SERVICE|android.permission.(READ_SMS|RECEIVE_SMS)') {
         throw "Direct APK must not request access to other notifications, accessibility services or SMS."
+    }
+    if ($IncludeBundle) {
+        $bundle = "$PSScriptRoot\app\build\outputs\bundle\release\app-release.aab"
+        $verification = & jarsigner.exe -verify $bundle
+        if ($LASTEXITCODE -or !($verification -match 'jar verified\.')) { throw "App Bundle signature verification failed" }
+        Copy-Item -LiteralPath $bundle -Destination (Join-Path $Destination "Enco-Pod.aab")
     }
     Copy-Item -LiteralPath $apk -Destination (Join-Path $Destination "Enco-Pod.apk")
 } finally {

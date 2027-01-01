@@ -47,10 +47,13 @@ internal class PlayerEq(
             close()
             usingCompat = compat
         }
-        fun mapping(bands: Int?): String {
+        fun mapping(bands: Int?, uniform: Boolean): String {
             if (!compat) return ""
             val count = bands?.let { "$it bands" } ?: "limited bands"
-            return " Mapped to $count without balance. Fine changes may sound alike."
+            val note = if (uniform && request.gains.any { it != request.gains.first() })
+                "One or more effects mapped every band to the same level. Try a wider adjustment."
+            else "Fine changes may sound alike."
+            return " Mapped to $count without balance. $note"
         }
         for (id in direct.keys - sessions) direct.remove(id)?.close()
         val retry = force || now >= retryAt
@@ -69,7 +72,7 @@ internal class PlayerEq(
                     else -> "Player EQ · $count sessions accepted the curve."
                 }
                 val bands = if (compat) direct.values.mapNotNull { it.mappedBands }.distinct().singleOrNull() else null
-                return EqRoute(EqCheck.VERIFIED, count, label + mapping(bands))
+                return EqRoute(EqCheck.VERIFIED, count, label + mapping(bands, direct.values.any { it.uniformMapping }))
             }
         }
         val result = shared.check(request, now, retry)
@@ -78,6 +81,6 @@ internal class PlayerEq(
             sessions.isEmpty() -> "Shared EQ · Android accepted the curve. Some players bypass this effect."
             else -> "Shared EQ · Player effects unavailable. Some players bypass this effect."
         }
-        return EqRoute(result, 0, if (result == EqCheck.VERIFIED) message + mapping(shared.mappedBands) else message)
+        return EqRoute(result, 0, if (result == EqCheck.VERIFIED) message + mapping(shared.mappedBands, shared.uniformMapping) else message)
     }
 }

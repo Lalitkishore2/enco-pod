@@ -46,7 +46,8 @@ internal enum class SetupGroup(val title:String, val icon:Int, val hint:String) 
     SHORTCUTS("Quick access",3,"Quick Settings and battery widget"),
     APPS("App routines",9,"Game mode and automatic phone EQ"),
     BACKGROUND("Background access",7,"Reconnects and battery use"),
-    DETAILS("Diagnostics",13,"Firmware, connection and app details")
+    DETAILS("Diagnostics",13,"Firmware, connection and app details"),
+    PRIVACY("Privacy policy",15,"Permissions, local data and deletion")
 }
 
 /** Check the actual ROM. A device name alone does not imply that the vendor panel exists. */
@@ -83,7 +84,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
         Section("Earbuds")
         MenuGroup(listOf(SetupGroup.CONNECTION,SetupGroup.BATTERY,SetupGroup.SHORTCUTS),open)
         Section("Phone")
-        MenuGroup(listOf(SetupGroup.APPS,SetupGroup.BACKGROUND,SetupGroup.DETAILS),open)
+        MenuGroup(listOf(SetupGroup.APPS,SetupGroup.BACKGROUND,SetupGroup.DETAILS,SetupGroup.PRIVACY),open)
         Text("Enco Pod " + BuildConfig.VERSION_NAME, Modifier.fillMaxWidth().padding(6.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center,
             color=Muted, style=MaterialTheme.typography.bodySmall)
         return
@@ -95,7 +96,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
     val enabled = remember(revision) { context.getSystemService(NotificationManager::class.java).areNotificationsEnabled() }
     val canOverlay = remember(revision) { Settings.canDrawOverlays(context) }
     val hasUsage = remember(revision) { context.usageGranted() }
-    var auto by remember { mutableStateOf(prefs.getBoolean("auto",true)) }
+    var auto by remember { mutableStateOf(prefs.getBoolean("auto",false)) }
     var popup by remember { mutableStateOf(prefs.getBoolean("popup",false)) }
     var preview by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
@@ -113,13 +114,37 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
         if (ListeningSession.appProfile.value != null) ListeningSession.applyRoutine(context,null)
     }
     when (group) {
+        SetupGroup.PRIVACY -> {
+            val sections = remember {
+                context.resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
+                    .replace("\r\n","\n").trim().split("\n\n")
+            }
+            sections.forEach { paragraph ->
+                Panel {
+                    Label(paragraph.substringBefore('\n'))
+                    Note(paragraph.substringAfter('\n'))
+                }
+            }
+            if (BuildConfig.BUILD_TYPE == "store") Panel {
+                Label("Optional spoken app names")
+                Note("Notification access lets this optional build speak names of apps you select. Your Android text-to-speech engine processes the names. Revoke notification access in system settings to stop.")
+            }
+            Panel {
+                Action("Open app info") { context.settings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app) }
+                Action("Open support on GitHub") {
+                    if (!context.open(Intent(Intent.ACTION_VIEW,"https://github.com/Lalitkishore2/enco-pod/issues".toUri()))) {
+                        Toast.makeText(context,"No browser available. See the address above.",Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
         SetupGroup.CONNECTION -> {
             Panel {
                 Toggle("Connect automatically",auto) {
                     auto = it
                     prefs.edit { putBoolean("auto",it) }
                 }
-                Note("Start a battery notification when your selected pair connects for media audio. Open Enco Pod to reconnect manually.")
+                Note("When your selected pair connects for media, start a background session for battery readings and enabled audio tools. Stop it here or from the notification. With this off, open Enco Pod to reconnect.")
                 if (!enabled) {
                     Action("Allow battery notification") {
                         if (Build.VERSION.SDK_INT >= 33 && !context.granted(Manifest.permission.POST_NOTIFICATIONS))
@@ -201,7 +226,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
         SetupGroup.APPS -> {
             Panel {
                 Label("Foreground app access")
-                Note("These optional routines share one foreground app check every three seconds while your earbuds are connected. The app list stays on this phone.")
+                Note("The picker reads names of installed launcher apps. With usage access, active rules check the foreground app every three seconds while connected, even in the background. This switches EQ or Game mode locally. Remove rules or revoke access to stop.")
                 if (!hasUsage) Action("Allow usage access") { context.settings(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
                 else Note("Usage access allowed")
             }

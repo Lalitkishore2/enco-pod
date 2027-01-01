@@ -1,0 +1,1 @@
+Improved EQ on devices with limited bands. Duplicate Bluetooth device names are easier to tell apart. Automatic reconnect is optional. Find the privacy policy in Setup.

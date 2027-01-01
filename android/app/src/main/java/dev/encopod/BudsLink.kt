@@ -6,6 +6,7 @@ import android.app.*
 import android.bluetooth.*
 import android.content.*
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
 import android.os.*
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
@@ -30,8 +31,22 @@ internal fun isModel(name: String?): Boolean {
     return key == "oppoencobuds3pro+" || key == "encobuds3pro+"
 }
 
+private val pairAddress = Regex("[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}")
+internal fun usablePairAddress(address: String?) = address != null && address.matches(pairAddress) &&
+    address != "00:00:00:00:00:00" && address != "02:00:00:00:00:00" &&
+    !address.equals("FF:FF:FF:FF:FF:FF", ignoreCase = true)
+
 internal fun matchesPair(selected: String?, address: String, bonded: Boolean) =
-    address == selected && bonded
+    bonded && address == selected && usablePairAddress(selected)
+
+// A dual-mode pair can switch from Classic to LE or back without leaving the user.
+// Only a media route already matched to the same address can keep the session alive.
+@Suppress("InlinedApi")
+internal fun otherTransportRouted(disconnected: Int, routed: Int?) = when (disconnected) {
+    BluetoothDevice.TRANSPORT_BREDR -> routed == AudioDeviceInfo.TYPE_BLE_HEADSET
+    BluetoothDevice.TRANSPORT_LE -> routed == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+    else -> false
+}
 
 data class Status(
     val audio: Boolean = false,
@@ -119,27 +134,27 @@ class ConnectReceiver : BroadcastReceiver() {
         if (!context.hasBluetooth()) return
         val device = androidx.core.content.IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
         if (device == null || device.address != context.selected) return
-        when (intent.action) {
+        val action = intent.action
+        val transport = when (action) {
             BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED, "android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" -> when (intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1)) {
                 BluetoothProfile.STATE_CONNECTED -> {
                     BatteryCare.rejoined(context)
-                    if (context.prefs.getBoolean("auto", true)) BudsLink.connect(context, true)
+                    if (context.prefs.getBoolean("auto", false)) BudsLink.connect(context, true)
+                    return
                 }
-                BluetoothProfile.STATE_DISCONNECTED -> {
-                    PlaybackSession.disconnected(device.address)
-                    BatteryCare.lost(context)
-                    BudsLink.stop(context)
-                }
+                BluetoothProfile.STATE_DISCONNECTED -> if (action == BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+                    BluetoothDevice.TRANSPORT_BREDR else BluetoothDevice.TRANSPORT_LE
+                else -> return
             }
-            BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
-                if (Build.VERSION.SDK_INT < 33 || intent.getIntExtra(BluetoothDevice.EXTRA_TRANSPORT, 0) != BluetoothDevice.TRANSPORT_LE ||
-                    context.mediaManager.budsOutput(device.address)==null) {
-                    PlaybackSession.disconnected(device.address)
-                    BatteryCare.lost(context)
-                    BudsLink.stop(context)
-                }
-            }
+            BluetoothDevice.ACTION_ACL_DISCONNECTED -> if (Build.VERSION.SDK_INT >= 33)
+                intent.getIntExtra(BluetoothDevice.EXTRA_TRANSPORT, BluetoothDevice.TRANSPORT_AUTO)
+                else BluetoothDevice.TRANSPORT_AUTO
+            else -> return
         }
+        if (otherTransportRouted(transport, context.mediaManager.budsOutput(device.address)?.type)) return
+        PlaybackSession.disconnected(device.address)
+        BatteryCare.lost(context)
+        BudsLink.stop(context)
     }
 }
 

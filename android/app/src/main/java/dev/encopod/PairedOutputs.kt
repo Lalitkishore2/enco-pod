@@ -23,14 +23,24 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 internal data class PairedOutput(val address: String, val name: String?, val audio: Boolean) {
     val title get() = name?.trim()?.takeIf { it.isNotBlank() } ?: "Bluetooth device"
     val enco get() = isModel(name)
+
+    // Two pairs of the same model can share the last two address bytes.
+    fun suffix(pairs: List<PairedOutput>): String {
+        var length = 5
+        while (length < address.length && pairs.any {
+            it.address != address && it.title.equals(title, true) && it.address.endsWith(address.takeLast(length), true)
+        }) length += 3
+        return address.takeLast(length)
+    }
 }
 
 @SuppressLint("MissingPermission")
 internal fun Context.pairedOutputs(): List<PairedOutput> {
     if (!hasBluetooth()) return emptyList()
     val outputs = mediaManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        .filter { bluetoothMedia(it.type) }.map { it.address }
-    return adapter?.bondedDevices.orEmpty().map { device ->
+        .filter { bluetoothMedia(it.type) }.mapTo(sortedSetOf(String.CASE_INSENSITIVE_ORDER)) { it.address }
+    return adapter?.bondedDevices.orEmpty().mapNotNull { device ->
+        if (!usablePairAddress(device.address)) return@mapNotNull null
         PairedOutput(device.address,device.name,device.address in outputs ||
             device.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO)
     }.sortedWith(compareByDescending<PairedOutput> { it.address in outputs }.thenByDescending { it.enco || it.audio }.thenBy { it.title })
@@ -49,7 +59,7 @@ internal fun OutputPicker(pairs: List<PairedOutput>, address: String?, dismiss: 
                         Column(Modifier.weight(1f)) {
                             Text(pair.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
                             Text((if(pair.enco) "Enco controls" else if(pair.audio) "Bluetooth audio" else "Other paired device")+
-                                " · "+pair.address.takeLast(5),color=Muted,style=MaterialTheme.typography.bodySmall)
+                                " · "+pair.suffix(pairs),color=Muted,style=MaterialTheme.typography.bodySmall)
                         }
                         if (pair.address==address) Text("Selected",style=MaterialTheme.typography.labelMedium)
                     }
@@ -80,7 +90,11 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth audio"
             else -> "Choose media output"
         })
-        Note(if(output!=null) "Selected for media. Sound controls run on this phone." else "Choose this device for media in Android, then return here.")
+        Note(when {
+            output == null -> "Choose this device for media in Android. Disconnect competing audio outputs if needed."
+            android.os.Build.VERSION.SDK_INT < 33 -> "Bluetooth audio is connected. Confirm your media output in Android."
+            else -> "Selected for media. Sound controls run on this phone."
+        })
         if (output==null) Action("Bluetooth settings") { context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }
         else {
             MediaButtons(address)

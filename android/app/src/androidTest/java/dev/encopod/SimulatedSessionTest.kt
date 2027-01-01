@@ -1,10 +1,14 @@
 package dev.encopod
 
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import java.io.InputStream
@@ -19,6 +23,18 @@ import org.junit.Test
 @org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class SimulatedSessionTest {
     @get:Rule val ui = createComposeRule()
+
+    // A previous run may already have backed up the slot. Use a clean test-only
+    // library so the confirmation and duplicate handling stay reproducible.
+    private fun showEditor(content: @Composable () -> Unit) {
+        val app = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val context = object : ContextWrapper(app) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences("simulated-session.$name", mode)
+        }
+        context.prefs.edit().clear().apply()
+        ui.setContent { CompositionLocalProvider(LocalContext provides context, content = content) }
+    }
 
     // One complete short frame per write. Only a subsequent read returns the changed value.
     private class Firmware(val customEnabled:Boolean=false, val filled:Boolean=false) : OutputStream() {
@@ -198,7 +214,7 @@ class SimulatedSessionTest {
         }
         try {
             val editor=androidx.compose.runtime.mutableStateOf(true)
-            ui.setContent {
+            showEditor {
                 val state=BudsLink.status.collectAsState().value
                 EncoTheme {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -257,7 +273,7 @@ class SimulatedSessionTest {
             service.session(fake,fake.input,fake)
         }
         try {
-            ui.setContent {
+            showEditor {
                 val state=BudsLink.status.collectAsState().value
                 EncoTheme { Column(Modifier.verticalScroll(rememberScrollState())) { CurveEditor(state,null){} } }
             }

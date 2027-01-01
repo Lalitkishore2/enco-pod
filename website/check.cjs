@@ -10,7 +10,7 @@ const root = resolve(__dirname,'..');
 const text = p => readFileSync(join(folder,p),'utf8');
 before(() => {
   for (const path of ['website','web/index.html','android/app/src/main/res/font/manrope.ttf',
-      'android/app/src/main/res/raw/manrope_license.txt']) {
+      'android/app/src/main/res/raw/manrope_license.txt','android/app/src/main/res/raw/privacy.txt']) {
     cpSync(join(root,path), join(folder,path),{recursive:true});
   }
   const env = {...process.env};
@@ -20,7 +20,7 @@ before(() => {
 after(() => rmSync(folder, {recursive:true,force:true}));
 
 test('the site is static, locally complete and safe to deploy to a project subpath', () => {
-  for (const file of ['dist/index.html','dist/player/index.html']) {
+  for (const file of ['dist/index.html','dist/player/index.html','dist/privacy/index.html']) {
     const page = text(file);
     assert.ok(!page.includes('{{'));
     for (const [,ref] of page.matchAll(/\s(?:href|src|srcset)="([^"]+)"/g)) {
@@ -33,6 +33,17 @@ test('the site is static, locally complete and safe to deploy to a project subpa
   assert.match(text('dist/index.html'), /v0\.1\.6-beta\/Enco-Pod\.apk/);
   assert.match(text('dist/SHA256SUMS.txt'), /^[a-f0-9]{64}  Enco-Pod\.apk\n$/);
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
+});
+
+test('the public Android policy matches every section in the offline app', () => {
+  const html = text('dist/privacy/index.html');
+  assert.match(text('dist/index.html'), /href="privacy\/"/);
+  assert.match(text('dist/sitemap.xml'), /\/privacy\/<\/loc>/);
+  assert.match(html, /href="https:\/\/github.com\/Lalitkishore2\/enco-pod\/issues"/);
+  const content = html.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&');
+  for (const line of text('android/app/src/main/res/raw/privacy.txt').split(/\r?\n/).filter(Boolean)) {
+    assert.ok(content.includes(line), line);
+  }
 });
 
 test('the published site and share card include the GitHub Pages project path', () => {

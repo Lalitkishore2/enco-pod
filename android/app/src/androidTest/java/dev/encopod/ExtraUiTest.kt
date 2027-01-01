@@ -51,7 +51,9 @@ class ExtraUiTest {
         val group=androidx.compose.runtime.mutableStateOf<SetupGroup?>(null)
         screen { SetupTab(Status(), null, 0, {},group.value,{group.value=it},{}) }
         show("Connection").performClick()
-        show("Connect automatically").assertIsOn().performClick().assertIsOff()
+        show("Connect automatically").assertIsOff().performClick().assertIsOn()
+        assertTrue(context.prefs.getBoolean("auto", false))
+        show("Connect automatically").performClick().assertIsOff()
         assertFalse(context.prefs.getBoolean("auto", true))
         show("Preview connection card").performClick()
         ui.onNode(isDialog()).assertIsDisplayed()
@@ -76,6 +78,18 @@ class ExtraUiTest {
         show("Diagnostics").performClick()
         ui.onNodeWithText("No hardware readings yet", substring = true).assertExists()
         ui.onNodeWithText("End current session").assertDoesNotExist()
+    }
+
+    @Test fun privacyWorksOfflineWithoutConnectingOrGrantingAccess() {
+        val group=androidx.compose.runtime.mutableStateOf<SetupGroup?>(null)
+        screen { SetupTab(Status(), null, 0, {},group.value,{group.value=it},{}) }
+        show("Privacy policy").performClick()
+        show("Phone microphone")
+        show("Keeping and deleting data")
+        show("Privacy questions")
+        show("Open app info")
+        assertFalse(context.prefs.getBoolean("auto", false))
+        assertFalse(context.prefs.getBoolean("savePlace", false))
     }
 
     @Test fun assigningACurveCopiesItToTheAppRuleWithoutChangingTheRegularEq() {

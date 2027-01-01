@@ -39,7 +39,10 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         if (address != null && connected && context.locationAllowed() && prefs.getBoolean("savePlace",false)) {
             val manager = context.getSystemService(LocationManager::class.java)
             try {
-                val provider = listOf(LocationManager.NETWORK_PROVIDER,LocationManager.GPS_PROVIDER)
+                val providers = if (context.granted(Manifest.permission.ACCESS_FINE_LOCATION))
+                    listOf(LocationManager.NETWORK_PROVIDER,LocationManager.GPS_PROVIDER)
+                else listOf(LocationManager.NETWORK_PROVIDER)
+                val provider = providers
                     .firstOrNull { manager.isProviderEnabled(it) }
                 if (provider != null && context.locationAllowed()) {
                     LocationManagerCompat.getCurrentLocation(manager,provider,cancel,context.mainExecutor) { point ->
@@ -91,12 +94,13 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         dismissButton={TextButton({ask=false}) {Text("Cancel")}})
     Panel {
         Label("Last known place")
-        Note("Save one phone location while Enco Pod is open and the buds are connected. This is where your phone was, not a live earbud location.")
+        Note("Save one phone location while Enco Pod is open and the buds are connected. Approximate access is enough. If precise access is already allowed, the saved point can be more accurate.")
         Toggle("Save on this phone",save && context.locationAllowed()) {
-            if (it && !context.locationAllowed()) location.launch(locationPermissions) else setSave(it)
+            if (it && !context.locationAllowed()) location.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) else setSave(it)
         }
         point?.let { coords ->
             Note(date(prefs.getLong("pointTime",0)) + "\n" + coords)
+            Note("Opening a map sends these coordinates to your chosen maps app.")
             Action("Open in maps") {
                 if (!context.open(Intent(Intent.ACTION_VIEW,("geo:"+coords+"?q="+coords).toUri()))) {
                     android.widget.Toast.makeText(context,"No map app found.",android.widget.Toast.LENGTH_SHORT).show()
@@ -113,7 +117,7 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
     }
     Panel {
         Label("Nearby signal")
-        Note("Checks for a Bluetooth LE signal from this exact paired address for 25 seconds. Private addresses or a closed case can hide the buds.")
+        Note("Nearby search uses Bluetooth scanning and precise location access to estimate proximity from signal strength for 25 seconds. It does not save scan results. Private addresses or a closed case can hide the buds.")
         if (address != null) Radar(address) else Note("Select a paired device first.")
     }
 }

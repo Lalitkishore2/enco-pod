@@ -49,11 +49,13 @@ For native controls, review the [Android installation guide](https://lalitkishor
 
 [File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
 
+The [Android privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/) is also available offline in Setup starting with build 9. The [Play candidate](play/README.md) is in testing. The downloadable 0.1.6 beta APK remains build 8.
+
 ## Run locally
 
 - **Browser** — open [web/index.html](web/index.html) directly. The player is self-contained. Press **Choose audio** to select local files.
 - **Website** — with Node.js 20 or newer, run `node website/build.mjs` from the repository root. Deploy the contents of `dist/` as static files. The build reuses the player’s preset definitions, profile encoder and audio graph.
-- **Android** — install JDK 17 and Android SDK 35. In `android/`, run `./gradlew assembleDebug` or `.\gradlew.bat assembleDebug` on Windows. The debug build uses a separate app ID.
+- **Android** — install JDK 17 and Android SDK 36. In `android/`, run `./gradlew assembleDebug` or `.\gradlew.bat assembleDebug` on Windows. The debug build uses a separate app ID.
 
 Run `node --test web/check.cjs website/check.cjs` for browser logic and site checks. See [Contributing](CONTRIBUTING.md) for platform-specific tests.
 

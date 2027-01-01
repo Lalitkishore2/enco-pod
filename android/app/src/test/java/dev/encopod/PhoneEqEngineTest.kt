@@ -17,6 +17,36 @@ class PhoneEqEngineTest {
         assertEquals(List(5) { -200 }, compatLevels(List(10) { -2 }, centres, shortArrayOf(-700, 900)))
     }
 
+    @Test fun missingBassBandDoesNotPushEveryAvailableLevelToTheDriverFloor() {
+        // A three-band driver skips the 31 Hz peak and has only 3 dB of cut available.
+        val gains = listOf(6,0,1,0,0,-1,0,0,-2,0)
+        val centres = listOf(125_000, 1_000_000, 8_000_000)
+        val range = shortArrayOf(-300, 300)
+        assertEquals(listOf(0, -200, -300), compatLevels(gains, centres, range))
+        assertEquals(listOf(0, 0, 0), compatLevels(listOf(6) + List(9) { 0 }, centres, range))
+        // All-negative curves keep the intended absolute cuts.
+        assertEquals(listOf(-200, -200, -200), compatLevels(List(10) { -2 }, centres, range))
+    }
+
+    @Test fun compatibilityPresetsStayInRangeOnSparseAndDenseDrivers() {
+        val layouts = listOf(
+            listOf(100_000, 10_000_000),
+            listOf(80_000, 1_000_000, 12_000_000),
+            listOf(60_000, 230_000, 910_000, 3_600_000, 14_000_000),
+            PhoneCurve.frequencies.map { it * 1000 },
+            List(32) { 20_000 + 600_000 * it }
+        )
+        for (centres in layouts) for (floor in listOf(-100, -300, -750, -1500)) {
+            val range = shortArrayOf(floor.toShort(), 1500)
+            for ((name, gains) in ListeningPolicy.presets) {
+                val levels = requireNotNull(compatLevels(gains, centres, range))
+                assertEquals(centres.size, levels.size)
+                assertTrue("$name on ${centres.size} bands", levels.all { it in floor..0 })
+                if (name == "Flat") assertTrue(levels.all { it == 0 })
+            }
+        }
+    }
+
     @Test fun compatibilityRejectsMalformedDriverLayoutsAndUnsafeRequests() {
         val centres = listOf(60000, 230000, 910000, 3600000, 14000000)
         val range = shortArrayOf(-1500, 1500)
@@ -116,6 +146,33 @@ class PhoneEqEngineTest {
         routes.close()
     }
 
+    @Test fun mixedPlayersReportWhenAnAvailableDriverCannotReproduceTheCurve() {
+        val short = FakeEffect().apply { mappedBands = 3; uniformMapping = true }
+        val wide = FakeEffect().apply { mappedBands = 10 }
+        val shared = FakeEffect().apply { mappedBands = 5; uniformMapping = true }
+        val routes = PlayerEq({ id -> when (id) {
+            11 -> short
+            22 -> wide
+            0 -> shared
+            else -> error("Unexpected session")
+        } }) { error("Expected compatibility mode") }
+        val mixed = routes.check(request, 0, false, setOf(11, 22), compat = true)
+        assertEquals(2, mixed.players)
+        assertTrue(mixed.message.contains("same level"))
+        assertFalse(shared.enabled)
+        val capable = routes.check(request, 1, false, setOf(22), compat = true)
+        assertTrue(short.closed)
+        assertTrue(capable.message.contains("10 bands"))
+        assertFalse(capable.message.contains("same level"))
+        val fallback = routes.check(request, 2, false, emptySet(), compat = true)
+        assertTrue(wide.closed)
+        assertTrue(fallback.message.contains("same level"))
+        val flat = routes.check(EqProgram(List(10) { 0 }, 0f to 0f), 3, false, emptySet(), compat = true)
+        assertFalse(flat.message.contains("same level"))
+        routes.close()
+        assertTrue(shared.closed)
+    }
+
     @Test fun onlyPositiveAnnouncedSessionsCanBeClosedByTheirOwner() {
         val sessions = PlayerSessions()
         assertFalse(sessions.change("org.player", 0, true))
@@ -202,6 +259,8 @@ class PhoneEqEngineTest {
     }
 
     private class FakeEffect : PhoneEffect {
+        override var mappedBands: Int? = null
+        override var uniformMapping = false
         override var control = true
         override var channels = 2
         override var enabled = false

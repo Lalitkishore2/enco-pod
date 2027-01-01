@@ -27,18 +27,38 @@ internal val mediaSpeech by lazy { privateMedia(AudioAttributes.CONTENT_TYPE_SPE
 @Suppress("InlinedApi")
 internal fun bluetoothMedia(type: Int) = type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLE_HEADSET
 
+// API 33+ predicts the actual set of media routes, including mirrored outputs.
+// Older Android only lists attached hardware. A2DP being connected is not proof
+// of playback when a second external media sink is also available.
+@Suppress("InlinedApi")
+internal inline fun <T : Any> mediaRoute(
+    selected: String?, outputs: List<T>, legacy: Boolean, type: (T) -> Int, address: (T) -> String
+): T? {
+    if (!usablePairAddress(selected)) return null
+    val sink = if (!legacy) outputs.singleOrNull() else outputs.singleOrNull {
+        when (type(it)) {
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE,
+            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE, AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+            AudioDeviceInfo.TYPE_TELEPHONY -> false
+            else -> true
+        }
+    }
+    sink ?: return null
+    if (legacy && type(sink) != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return null
+    return sink.takeIf { bluetoothMedia(type(it)) && address(it).equals(selected, ignoreCase = true) }
+}
+
 internal fun AudioManager.budsOutput(address: String?): AudioDeviceInfo? {
     if (address.isNullOrBlank()) return null
     return runCatching {
-        // A dual-mode pair may expose both A2DP and LE. Resolve the active output first.
-        val target = if (Build.VERSION.SDK_INT >= 33) {
-            getAudioDevicesForAttributes(mediaSpeech).singleOrNull()
+        val outputs = if (Build.VERSION.SDK_INT >= 33) {
+            getAudioDevicesForAttributes(mediaSpeech)
         } else {
             @Suppress("DEPRECATION")
             if (!isBluetoothA2dpOn) return null
-            getDevices(AudioManager.GET_DEVICES_OUTPUTS).singleOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+            getDevices(AudioManager.GET_DEVICES_OUTPUTS).asList()
         }
-        target?.takeIf { bluetoothMedia(it.type) && it.address.equals(address,true) }
+        mediaRoute(address, outputs, Build.VERSION.SDK_INT < 33, { it.type }, { it.address })
     }.getOrNull()
 }
 

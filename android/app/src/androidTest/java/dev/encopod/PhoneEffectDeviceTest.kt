@@ -13,29 +13,33 @@ import java.util.concurrent.TimeUnit
 
 /** The private session never receives audio or starts playback. It cannot test shared-session policy. */
 class PhoneEffectDeviceTest {
-    private fun silentTrack() = AudioTrack.Builder()
-        .setAudioFormat(AudioFormat.Builder().setSampleRate(48000)
+    private fun silentTrack(sampleRate: Int = 48_000) = AudioTrack.Builder()
+        .setAudioFormat(AudioFormat.Builder().setSampleRate(sampleRate)
             .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
         .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(32768).build()
 
     @Test fun standardEqualizerReadsBackMappedBandsOnPrivateTrack() {
         assumeTrue(AudioEffect.queryEffects()?.any { it.type == AudioEffect.EFFECT_TYPE_EQUALIZER } == true)
-        val track = silentTrack()
-        val engine = PhoneEqEngine { CompatEffect(track.audioSessionId) }
-        try {
-            assertTrue(track.audioSessionId > 0)
-            for ((index, name) in listOf("Deep bass", "Flat", "Dialogue").withIndex()) {
-                val gains = ListeningPolicy.presets.getValue(name)
-                val result = engine.check(EqProgram(gains, PersonalPolicy.trim(0, gains.max())), index * 1000L)
-                Log.i("EncoEqCheck", "Standard EQ ${engine.mappedBands} bands, $name = $result")
-                assertEquals(EqCheck.VERIFIED, result)
-                assertTrue(requireNotNull(engine.mappedBands) in 2..32)
-                assertEquals(AudioTrack.PLAYSTATE_STOPPED, track.playState)
+        for (rate in listOf(44_100, 48_000)) {
+            val track = silentTrack(rate)
+            val engine = PhoneEqEngine { CompatEffect(track.audioSessionId) }
+            try {
+                assertEquals(rate, track.sampleRate)
+                assertTrue(track.audioSessionId > 0)
+                for ((index, preset) in ListeningPolicy.presets.entries.withIndex()) {
+                    val (name, gains) = preset
+                    val result = engine.check(EqProgram(gains, PersonalPolicy.trim(0, gains.max())), index * 1000L)
+                    Log.i("EncoEqCheck", "Standard EQ ${engine.mappedBands} bands, $rate Hz, $name = $result")
+                    assertEquals("$name at $rate Hz", EqCheck.VERIFIED, result)
+                    assertTrue(requireNotNull(engine.mappedBands) in 2..32)
+                    if (name == "Flat") assertTrue(engine.uniformMapping)
+                    assertEquals(AudioTrack.PLAYSTATE_STOPPED, track.playState)
+                }
+            } finally {
+                engine.close()
+                track.release()
             }
-        } finally {
-            engine.close()
-            track.release()
         }
     }
 

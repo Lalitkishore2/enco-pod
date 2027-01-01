@@ -19,6 +19,7 @@ internal interface SessionEffect {
     val control: Boolean
     val enabled: Boolean
     val mappedBands: Int? get() = null
+    val uniformMapping: Boolean get() = false
     fun problem(): EqCheck? = null
     fun enable(on: Boolean): Boolean
     fun apply(old: EqProgram?, request: EqProgram)
@@ -65,6 +66,7 @@ internal interface PhoneEffect : SessionEffect {
 internal class PhoneEqEngine(private val create: () -> SessionEffect) {
     private var effect: SessionEffect? = null
     val mappedBands get() = effect?.mappedBands
+    val uniformMapping get() = effect?.uniformMapping == true
     private var applied: EqProgram? = null
     private var failure: EqCheck? = null
     val failed get() = failure != null

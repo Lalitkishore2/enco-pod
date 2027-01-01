@@ -30,6 +30,35 @@ const page = read('website/index.html','utf8').replace(/\{\{([A-Z_]+)\}\}/g, (_,
   return fields[key];
 });
 write('dist/index.html',page);
+const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const issues = repo.slice('https://'.length) + '/issues';
+const policy = read('android/app/src/main/res/raw/privacy.txt','utf8')
+  .trim().split(/\r?\n\r?\n/).map(section => {
+    const [title, ...lines] = section.split(/\r?\n/);
+    const body = escape(lines.join(' ')).replace(issues, '<a href="https://' + issues + '">' + issues + '</a>');
+    return '<section><h2>' + escape(title) + '</h2><p>' + body + '</p></section>';
+  }).join('\n');
+mkdirSync('dist/privacy',{recursive:true});
+write('dist/privacy/index.html',`<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android privacy policy · Enco Pod</title>
+<link rel="canonical" href="${home}/privacy/">
+<link rel="icon" href="../brand.svg">
+<style>
+@font-face{font-family:Manrope;src:url(../manrope.ttf);font-display:swap}
+body{margin:auto;padding:2rem 6vw 5rem;max-width:42rem;background:#101012;color:#f7f7f8;font:1.06rem/1.7 Manrope,sans-serif}
+header{display:flex;gap:1rem;align-items:center;justify-content:space-between}
+a{color:inherit;text-underline-offset:.22em;overflow-wrap:anywhere}
+header a:first-child{font-weight:750;text-decoration:none}img{vertical-align:middle;margin-right:.55rem}
+h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.04em;line-height:1.12;margin:4rem 0 2rem}
+h2{font-size:1.24rem;margin:2rem 0 .4rem}p{color:#c8c8cf;margin:0}
+section{border-top:1px solid #303034;margin-top:2rem}
+</style></head><body>
+<header><a href="../"><img src="../brand.svg" width="28" height="28" alt="">Enco Pod</a><a href="../player/">Web player</a></header>
+<main><h1>Privacy policy</h1>
+${policy}
+</main></body></html>\n`);
 const player = read('web/index.html','utf8');
 const core = player.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 if (!core?.includes('function buildGraph(') || !core.includes('function encodeProfile(')) throw Error('No EQ engine found');
@@ -46,7 +75,7 @@ write('dist/player/index.html',player
 write('dist/SHA256SUMS.txt',hash+'  '+apk+'\n');
 write('dist/.nojekyll','');
 write('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+home+'/sitemap.xml\n');
-write('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+home+'/</loc></url><url><loc>'+home+'/player/</loc></url></urlset>\n');
+write('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+home+'/</loc></url><url><loc>'+home+'/player/</loc></url><url><loc>'+home+'/privacy/</loc></url></urlset>\n');
 if (bundle) {
   if (createHash('sha256').update(read('release/'+apk)).digest('hex') !== hash) throw Error('APK does not match release');
   copy('release/'+apk, 'dist/'+apk);

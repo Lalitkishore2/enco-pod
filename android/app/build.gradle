@@ -6,13 +6,13 @@ plugins {
 def hostUi = providers.gradleProperty("hostUi").isPresent()
 android {
     namespace 'dev.encopod'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'dev.encopod'
         // Android 9 adds both address-matched media routes and DynamicsProcessing.
         minSdk 28
-        targetSdk 35
-        versionCode 8
+        targetSdk 36
+        versionCode 9
         versionName '0.1.6-beta'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }

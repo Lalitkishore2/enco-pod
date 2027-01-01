@@ -128,6 +128,11 @@ fun Section(title: String) {
             12 -> { line(15f,5f,8f,12f);line(8f,12f,15f,19f) }
             13 -> { ring(12f,12f,9f);line(12f,11f,12f,16f);line(12f,7.5f,12f,7.6f) }
             14 -> { line(4f,12.5f,9.5f,18f);line(9.5f,18f,20f,6f) }
+            15 -> {
+                line(5f,10f,19f,10f);line(19f,10f,19f,20f);line(19f,20f,5f,20f);line(5f,20f,5f,10f)
+                drawArc(tint,180f,180f,false,Offset(8f*u,3f*u),Size(8f*u,10f*u),style=Stroke(w,cap=StrokeCap.Round))
+                line(8f,8f,8f,10f);line(16f,8f,16f,10f);line(12f,14f,12f,16f)
+            }
             4 -> {ring(12f,12f,8.5f);line(6f,18f,18f,6f)}
             5 -> {line(12f,3f,12f,21f);line(8f,7f,8f,17f);line(16f,7f,16f,17f);line(4f,10f,4f,14f);line(20f,10f,20f,14f)}
             6 -> {ring(12f,12f,3f); for (r in listOf(6.5f,10f)) for (angle in listOf(132f,-48f))

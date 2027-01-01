@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · build 9 candidate
+
+This [Play candidate](play/README.md) targets Android 16. The existing public APK remains build 8.
+
+- Compatibility EQ calculates headroom from the bands a driver can reproduce. The app warns when a non-flat curve maps to a single level.
+- Repeated device names get distinct suffixes. Ambiguous or masked media routes no longer qualify as a selected output for listening tools.
+- Automatic reconnect is opt-in for new installs. The privacy policy is available offline. Saving a last known location can use approximate access.
+
 ## 0.1.6 beta
 
 This is the first public beta. Android build 8 follows personal build 7, labeled 1.6.0. The lower public version name starts a new beta series. The package ID and signer are unchanged.
