@@ -103,7 +103,7 @@ private suspend fun Context.batteryLevel(address: String): Int? {
 }
 
 @Composable
-internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput?, ready: Boolean) {
+internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput?, ready: Boolean, listed:ListedModel?=null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember(address) { mutableStateOf(false) }
@@ -162,13 +162,15 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
         if (profile?.brand=="soundcore" && state.hardwareBattery.isNotEmpty()) {
             Note("Battery levels are estimates based on the charge steps your device reports.")
         }
+        val hasCase = pair?.speaker!=true && listed?.separateBuds!=false
         if (!busy && label == null) {
-            Note("Open the case near your phone. Some devices report battery only when the level changes.")
+            Note(if (hasCase) "Open the case near your phone. Some devices report battery only when the level changes."
+                 else "Keep the device awake and connected. Some models report battery only when the level changes.")
             TextButton({ context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Check in Android settings") }
         }
-        if (address!=null && (state.hardwareBattery["Left"]==null || state.hardwareBattery["Right"]==null)) {
+        if (hasCase && address!=null && (state.hardwareBattery["Left"]==null || state.hardwareBattery["Right"]==null)) {
             key(address) { Radar(address,state.audio,state.title,batteryOnly=true,knownCells=state.hardwareBattery) }
         }
     }
-    if (pair!=null) key(pair.address,pair.title) { HardwareControls(pair,ready,initial,busy && initial==null) }
+    if (pair!=null) key(pair.address,pair.title) { HardwareControls(pair,ready,initial,busy && initial==null,listed?.separateBuds!=false) }
 }

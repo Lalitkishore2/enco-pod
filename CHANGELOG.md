@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.1.6 beta · Android build 19
+
+- [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-19.apk) or open **Setup → App updates → Check now**. Choose **Update** to keep your settings.
+- **Setup → Browse models** works offline. Search 636 names and aliases across 47 brands, filter by device type or available controls, and open a paired device directly.
+- Eight more Sony headphones can check for factory EQ presets. Four more boAt models can check for dual connection, with noise control and spatial audio on three. Each control requires a compatible reply. [See the models and test limits](protocol/research/SETTINGS-19.md).
+- Headphones, neckbands and speakers skip earbud case instructions. Models without a supported device protocol keep phone-based controls, including EQ in compatible players and Find by sound on the active output.
+
 ## 0.1.6 beta · Android build 18
 
 - [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-18.apk) or use **Setup → App updates → Check now**. Choose **Update** to keep your settings.

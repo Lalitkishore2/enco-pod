@@ -8,10 +8,10 @@
 </p>
 <p align="center">
   <a href="https://lalitkishore2.github.io/enco-pod/#lab"><strong>Try the sound lab</strong></a> &nbsp;·&nbsp;
-  <a href="https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-18.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
+  <a href="https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-19.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
   <a href="https://lalitkishore2.github.io/enco-pod/#models"><strong>Browse models</strong></a> &nbsp;·&nbsp;
   <a href="https://lalitkishore2.github.io/enco-pod/player/"><strong>Open web player</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.18">0.1.6 beta</a>
+  <a href="https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.19">0.1.6 beta</a>
 </p>
 
 ## Hear the difference
@@ -35,7 +35,7 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 | What you have | What you can do | Start here |
 | --- | --- | --- |
 | Earbuds, headphones or speakers using browser audio | Find by sound, check compatible Bluetooth batteries, save a mix, compare ten-band EQ, adjust balance and mono, or set a sleep timer | [Web player](https://lalitkishore2.github.io/enco-pod/player/) |
-| Android 9+ with Bluetooth earbuds, headphones or speakers | Play a Find sound, check reported battery levels and save EQ, balance, volume and playback settings per device | [Signed APK, build 18](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-18.apk) |
+| Android 9+ with Bluetooth earbuds, headphones or speakers | Play a Find sound, check reported battery levels and save EQ, balance, volume and playback settings per device | [Signed APK, build 19](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-19.apk) |
 | Skullcandy Sesh ANC, Sesh ANC Active or Push ANC Active | Check noise, Game mode and existing earbud EQ presets. Physical reads on one Sesh ANC, simulated changes | [How the check works](protocol/COMPATIBILITY.md#skullcandy-beta) |
 | Selected realme, soundcore, HONOR, EarFun, Galaxy Buds, boAt, Sony, Bose, Huawei, Nothing, CMF, OnePlus and OPPO headsets | Check battery and model-specific controls. The Android beta only displays settings the device reports | [Compatibility table](protocol/COMPATIBILITY.md#android-hardware-controls) · [Research notes](protocol/APPS.md) |
 | OPPO Enco Buds3 Pro+ | Use noise controls, touch mapping, dual connection and Game mode when reported by the earbuds | [Model guide](protocol/README.md) |
@@ -46,20 +46,20 @@ The audio stays on your device. An EQ link carries a name and ten gains. You can
 
 ## Install Android 0.1.6 beta
 
-Build 18 adds [settings checks](protocol/research/SETTINGS-18.md) for selected realme, soundcore, HONOR and EarFun devices. [Look up your model](https://lalitkishore2.github.io/enco-pod/#models) for possible settings, battery support or phone tools. Each setting appears only when the buds report a value. The app reads it back after a change. You can [track a possible nearby signal](GUIDE.md#nearby-signal) separately from verified readings. The direct APK checks GitHub Pages for updates when opened, up to once a day after a successful check. Turn this off in **Setup → App updates**. [Privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/)
+Build 19 includes the [model directory](https://lalitkishore2.github.io/enco-pod/#models) offline under **Setup → Browse models**. Search 636 names across 47 brands. Choose a paired device to open its controls, or check what it might support before pairing. New Android checks include factory EQ on compatible Sony models and noise modes, spatial audio and dual connection on selected boAt models. Each setting appears only when the buds report a value. The app reads it back after a change. You can [track a possible nearby signal](GUIDE.md#nearby-signal) separately from verified readings. The direct APK checks GitHub Pages for updates when opened, up to once a day after a successful check. Turn this off in **Setup → App updates**. [Privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/)
 
 For playback and EQ with no APK, [open the web player](https://lalitkishore2.github.io/enco-pod/player/) or [add it to your home screen](https://lalitkishore2.github.io/enco-pod/#webapp).
 
-For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod-0.1.6-beta-18.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.18). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. If you have an earlier signed beta, choose **Update** to keep your settings.
+For native controls, review the [Android installation guide](https://lalitkishore2.github.io/enco-pod/#install) before downloading **Enco-Pod-0.1.6-beta-19.apk** from [GitHub Releases](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.19). Chrome can warn about the download. Play Protect may separately ask to scan an unfamiliar app. Keep protection enabled. If Google blocks it or reports harm, stop. If you have an earlier signed beta, choose **Update** to keep your settings.
 
-[File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.18/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
+[File checksum](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.19/SHA256SUMS.txt) · [Signing certificate and permissions](SECURITY.md) · [Setup and listening guide](GUIDE.md) · [Test results and limitations](VERIFICATION.md)
 
 The [Android privacy policy](https://lalitkishore2.github.io/enco-pod/privacy/) is also available offline in Setup starting with build 9. The APK is free and distributed outside Google Play.
 
 ## Run locally
 
 - **Browser** — open [web/index.html](web/index.html) directly. The player is self-contained. Press **Choose audio** to select local files.
-- **Website** — with Node.js 20 or newer, run `node website/build.mjs` from the repository root. By default the APK links go to GitHub Releases. To serve the APK directly, put the signed file in `release/Android-build-18/` and run `node website/build.mjs --bundle`. The build checks its SHA-256 and adds a GitHub mirror link. Deploy the contents of `dist/` as static files. The build reuses the player’s preset definitions, profile encoder and audio graph.
+- **Website** — with Node.js 20 or newer, run `node website/build.mjs` from the repository root. By default the APK links go to GitHub Releases. To serve the APK directly, put the signed file in `release/Android-build-19/` and run `node website/build.mjs --bundle`. The build checks its SHA-256 and adds a GitHub mirror link. Deploy the contents of `dist/` as static files. The build reuses the player’s preset definitions, profile encoder and audio graph.
 - **Android** — install JDK 17 and Android SDK 36. In `android/`, run `./gradlew assembleDebug` or `.\gradlew.bat assembleDebug` on Windows. The debug build uses a separate app ID.
 
 Run `node --test web/check.cjs website/check.cjs` for browser logic and site checks. See [Contributing](CONTRIBUTING.md) for platform-specific tests.

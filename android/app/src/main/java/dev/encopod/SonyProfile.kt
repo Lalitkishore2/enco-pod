@@ -8,6 +8,7 @@ private val mdr1 = UUID.fromString("96cc203e-5068-46ad-b32d-e316f5e069ba")
 private val mdr2 = UUID.fromString("956c7b26-d49a-4ba8-b03f-b17d393cb6e2")
 private val sonyModels = setOf(
     "wh-1000xm2","wh-1000xm3","wh-1000xm4","wh-1000xm5","wh-1000xm6","wh-ch720n",
+    "wh-ch520","wh-ch530","wh-ch730n","wh-h900n","wh-h910n","wh-xb700","wh-xb900n","wh-xb910n",
     "wf-1000xm3","wf-1000xm4","wf-1000xm5","wf-1000xm6","wf-sp800n","wf-c500",
     "wf-c510","wf-c700n","wf-c710n","wi-c100","wi-sp600n","ult wear","ult",
     "linkbuds","linkbuds s","linkbuds uc","linkbuds open","linkbuds fit","linkbuds clip"
@@ -44,13 +45,53 @@ internal fun sonyProfile(name: String): HardwareProfile? {
         if (batteryOnly) return@HardwareProfile
         val types = if (v2) mapOf(0x6d to 0x19,0x6c to 0x18,0x6b to 0x17,0x6a to 0x16,0x68 to 0x15)
             else mapOf(0x62 to 2,0x61 to 1)
-        val type = types.entries.firstOrNull { it.key in functions }?.value ?: return@HardwareProfile
-        repeat(2) {
+        val type = types.entries.firstOrNull { it.key in functions }?.value
+        if (type!=null && wants(NOISE)) {
             val status = link.query(0x66,type)
-            val update = sonyMode(status,type) ?: return@HardwareProfile
-            link.set(update)
+            sonyMode(status,type)?.let { update ->
+                link.set(update)
+                sonyMode(link.query(0x66,type),type)
+            }
+        }
+        if (wants(SONY_EQ)) {
+            val eqTypes=if (v2) listOf(0,2) else listOf(1,3)
+            val eqType=eqTypes.firstOrNull { 0x50+it in functions } ?: return@HardwareProfile
+            sonyEqualizer(link,eqType)
         }
     }
+}
+
+private const val SONY_EQ = "Sony EQ"
+private val sonyPresets=mapOf(0 to "Off",1 to "Rock",2 to "Pop",3 to "Jazz",4 to "Dance",5 to "EDM",
+    6 to "R&B / Hip-hop",7 to "Acoustic",16 to "Bright",17 to "Excited",18 to "Mellow",19 to "Relaxed",
+    20 to "Vocal",21 to "Treble boost",22 to "Bass boost",23 to "Speech")
+
+// Only select factory IDs from this session's capability reply. Never send band values or user slots.
+private fun BudWire.sonyEqualizer(link:Mdr,type:Int) {
+    val caps=link.query(0x50,type)
+    if (caps.size<5 || caps.u(2)>32 || caps.u(4) !in 2..64) return
+    val ids=linkedSetOf<Int>()
+    var at=5
+    repeat(caps.u(4)) {
+        if (at+2>caps.size || !ids.add(caps.u(at))) return
+        at+=2+caps.u(at+1)
+    }
+    if (at!=caps.size) return
+    val choices=ids.filter { it in sonyPresets }
+    if (choices.size<2) return
+    fun read():Int? {
+        val state=link.query(0x56,type)
+        if (state.size<4 || state.size!=4+state.u(3) || state.u(3) !in listOf(0,caps.u(2)) ||
+            (4 until state.size).any { state.u(it)>=caps.u(3) }) return null
+        val preset=state.u(2)
+        if (preset in 0xa0..0xa5 && preset in ids)
+            detail="A custom Sony curve is active. Select a factory preset in Sound Connect to use Sony EQ here."
+        return offer(SONY_EQ,choices.map(sonyPresets::getValue),choices.indexOf(preset))
+    }
+    val target=read() ?: return
+    link.set(bytes(0x58,type,choices[target],0))
+    pause?.invoke(200)
+    read()
 }
 
 // Preserve every unrelated byte, including voice focus, ambient level and adaptation settings.

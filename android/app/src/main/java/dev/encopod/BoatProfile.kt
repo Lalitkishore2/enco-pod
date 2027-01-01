@@ -8,6 +8,10 @@ internal fun boatProfile(name:String):HardwareProfile? {
     val model=name.removePrefix("boat ")
     val neckband=model.startsWith("rockerz ") || model=="nirvana 525anc"
     when (model) {
+        "rockerz plus 450 anc","nirvana eutopia 2 anc","airdopes prime 702 anc","airdopes proclip" ->
+            return HardwareProfile("boAt",UUID.fromString("b6632277-0642-458b-a7a0-23fb1dc92c93"),serialPort) {
+                readBluetrum(model.startsWith("airdopes "),model!="airdopes proclip")
+            }
         "airdopes flex 454 anc","nirvana 525anc","nirvana lucid","nirvana space",
         "rockerz 255 pro+","rockerz 330 pro","rockerz 333","rockerz 333 pro" ->
             return HardwareProfile("boAt",UUID.fromString("00000000-0000-0000-0099-aabbccddeeff"),supportsSettings=false) {

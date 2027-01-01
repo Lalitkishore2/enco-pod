@@ -80,7 +80,7 @@ internal suspend fun Context.readHardware(
 } }
 
 @Composable
-internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: HardwareResult?, loading: Boolean) {
+internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: HardwareResult?, loading: Boolean, separateBuds:Boolean=true) {
     val profile = remember(pair) { pair.hardware } ?: return
     if (!profile.supportsSettings) return
     Panel {
@@ -148,11 +148,14 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
             }
             else if (message == null && state.battery.isNotEmpty())
                 Note("Battery reported. This connection didn’t confirm any controls. Use Phone EQ below.")
-            else if (message == null) Note(if (initial!=null)
-                "No settings reported. Close other earbud apps, keep both buds out of the case and try again."
-                else "Check which controls this device reports. Reading leaves your settings unchanged.")
+            else if (message == null) Note(when {
+                initial==null -> "Check which controls this device reports. Reading leaves your settings unchanged."
+                separateBuds -> "No settings reported. Close other earbud apps, keep both buds out of the case and try again."
+                else -> "Close other headphone apps, keep the device awake and try again."
+            })
             message?.let { Note(it) }
-            Action(if (state.empty) "Read earbud settings" else "Refresh earbud settings") { refresh() }
+            val noun=if (separateBuds) "earbud" else "device"
+            Action(if (state.empty) "Read $noun settings" else "Refresh $noun settings") { refresh() }
         } else {
             Note("Checking ${pair.title}…")
             LinearProgressIndicator(Modifier.fillMaxWidth())

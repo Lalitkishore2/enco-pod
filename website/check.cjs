@@ -9,7 +9,7 @@ const folder = mkdtempSync(join(tmpdir(), 'encopod-site-'));
 const root = resolve(__dirname,'..');
 const text = p => readFileSync(join(folder,p),'utf8');
 before(() => {
-  for (const path of ['website','web/index.html','android/app/src/main/res/font/manrope.ttf',
+  for (const path of ['website','web/index.html','android/app/src/main/assets/models.tsv','android/app/src/main/res/font/manrope.ttf',
       'android/app/src/main/res/raw/manrope_license.txt','android/app/src/main/res/raw/privacy.txt']) {
     cpSync(join(root,path), join(folder,path),{recursive:true});
   }
@@ -30,14 +30,15 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.18"/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.19"/);
+  assert.match(text('dist/index.html'), /Setup → Browse models/);
   assert.match(text('dist/index.html'), /Setup → App updates/);
   assert.match(text('dist/index.html'), /Buds → Scan for battery/);
   assert.match(text('dist/index.html'), /Unknown app blocked[^<]*<\/strong>.*Auto Blocker.*player\/index\.html/);
   assert.match(text('dist/privacy/index.html'), /GitHub receives normal web request information/);
   assert.ok(text('dist/index.html').includes('href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/COMPATIBILITY.md#android-hardware-controls"'));
   assert.equal(text('dist/SHA256SUMS.txt'),
-    '5a6f366bb0706ab59b056138f769f2485d6aaec0f05bf5bc7080e0b2f431398a  Enco-Pod-0.1.6-beta-18.apk\n');
+    '360b6effed0bfe76079250c883666feece40cc73efcac9863a252c97c970820a  Enco-Pod-0.1.6-beta-19.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
@@ -99,7 +100,12 @@ test('the full directory is available without scripts and filterable by type and
   assert.match(search('WH 1000XM5','Headphones','Device settings'),/Sony WH-1000XM5/);
   assert.equal(search('AirPods Max','Headphones','Device settings'),'');
   assert.match(search('Mini II','Speakers'),/Bose/);
-  assert.ok(search('boAt','Headphones','Phone controls').split('\n').length >= 50);
+  assert.ok(search('boAt','Headphones').split('\n').length >= 50);
+  assert.match(search('Rockerz Plus 450 ANC','Headphones','Device settings'),/Noise control, spatial audio and dual connection/);
+  assert.match(search('Nirvana Eutopia 2 ANC','Headphones','Device settings'),/spatial audio/);
+  const ch520 = search('WH-CH520','Headphones','Device settings');
+  assert.match(ch520,/Factory EQ presets/);
+  assert.doesNotMatch(ch520,/Noise control/);
   assert.equal(search('Neverseen 123','Headphones','Battery only'),'');
   assert.match(status.textContent,/No matching models/);
   clear.click();
@@ -133,9 +139,9 @@ test('both Android buttons download the same signed build directly and keep inst
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.18/Enco-Pod-0.1.6-beta-18.apk';
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.19/Enco-Pod-0.1.6-beta-19.apk';
   assert.ok(hero.includes('href="' + direct + '"'));
-  assert.match(hero,/Build 18 · 3\.25 MB/);
+  assert.match(hero,/Build 19 · 3\.29 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
   const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {

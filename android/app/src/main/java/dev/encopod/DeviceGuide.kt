@@ -16,13 +16,21 @@ internal fun deviceGuide(name:String):DeviceGuide? {
     val noise=model.removePrefix("noise ")
     val bose=model.removePrefix("bose ")
     return when {
+        Regex("""\bairpods max\b""").containsMatchIn(model) -> DeviceGuide("AirPods Max",
+            "Use the headphones for volume and listening modes. Apple-specific settings need an Apple device.",
+            help="https://support.apple.com/airpods")
         Regex("""\bairpods\b""").containsMatchIn(model) -> DeviceGuide("AirPods",
-            (if ("airpods pro" in model || "airpods 4 with anc" in model)
+            (if ("airpods pro" in model || "airpods 4 with anc" in model || "airpods 4 (anc)" in model)
                 "Hold either stem until the chime to cycle listening modes. " else "") +
                 "Open the case with both buds inside, then tap Scan for battery. Move the case to match its signal. Levels may be approximate. Apple-only settings need an Apple device.",
             help="https://support.apple.com/en-euro/guide/airpods/dev499c9718b/web")
         model in setOf("beats fit pro","beats studio buds +","beats studio buds+") ->
             DeviceGuide("Beats","Choose whether holding each earbud changes noise control, calls your assistant or adjusts volume.","com.apple.bnd")
+        model in setOf("beats solo 4","beats studio pro","beats solo3 wireless","beats solo pro","beats studio3 wireless",
+            "beats solo buds","beats powerbeats fit","beats powerbeats pro 2") ->
+            DeviceGuide("Beats","Check the Beats app for supported controls and device information.","com.apple.bnd")
+        noise in setOf("airwave max 6","master buds max") ->
+            DeviceGuide("Noise Audio","Check the listening modes and EQ for these headphones in Noise Audio.","com.noise.audio")
         model=="noise buds 1" || noise in setOf("master buds","master buds 2","master buds open","alt buds open") ->
             DeviceGuide("Noise Audio",when (noise) {
                 "alt buds open" -> "Use Noise Audio for custom EQ, Find and touch controls."
@@ -36,6 +44,13 @@ internal fun deviceGuide(name:String):DeviceGuide? {
             else -> "Check your model’s button shortcuts, charging guide and supported features."
         },
             help="https://support.gonoise.com/support/solutions")
+        boat=="rockerz 518" -> DeviceGuide("boAt Rockerz 518",
+            "Use the headphone buttons for playback and volume. Save your EQ and volume ceiling here.",
+            help="https://support.boat-lifestyle.com/articles/rockerz-wireless/rockerz-518/621d0b562b115f64864d7eec")
+        (boat.startsWith("rockerz ") || boat.startsWith("nirvanaa ") || boat in
+            setOf("nirvana 751 anc","nirvana eutopia","rockid rush","sailor play","immortal 1300")) && boatProfile(model)==null ->
+            DeviceGuide("boAt","Use the headphone buttons for device controls. Check the model guide for shortcuts.",
+                help="https://support.boat-lifestyle.com/")
         model.startsWith("boat ") || model.startsWith("airdopes ") || boatProfile(model)!=null ->
             DeviceGuide("boAt Hearables",when (boat) {
                 "airdopes 800" -> "Hold left for 3 seconds to switch Dolby and Signature. Hold right for 3 seconds to switch BEAST and Signature."
@@ -91,11 +106,14 @@ internal fun deviceGuide(name:String):DeviceGuide? {
 }
 
 @Composable
-internal fun MoreDeviceSettings(pair:PairedOutput) {
+internal fun MoreDeviceSettings(pair:PairedOutput,listed:ListedModel?=null) {
     if (pair.speaker || !pair.audio) return
-    val guide=remember(pair.title) { deviceGuide(pair.title) }
+    val guide=remember(pair.title,listed) { deviceGuide(listed?.name ?: pair.title) }
     if (guide==null) {
-        if (pair.hardware?.supportsSettings!=true)
+        if (listed!=null && pair.controlLevel()=="Phone controls")
+            Note(listed.detail.takeIf { it.isNotEmpty() && listed.support=="Phone controls" }
+                ?: "Use Phone EQ and playback below. Use the device’s own controls for hardware settings.")
+        else if (pair.hardware?.supportsSettings!=true)
             Note("No built-in controls are known for this model. Phone EQ and playback settings are saved separately for this device.")
         return
     }
@@ -105,7 +123,7 @@ internal fun MoreDeviceSettings(pair:PairedOutput) {
     }
     Panel {
         Label("More for ${pair.title}")
-        if (pair.hardware?.supportsSettings!=true) Note("For earbud settings, use the controls below. Phone EQ is saved on this phone.")
+        if (pair.hardware?.supportsSettings!=true) Note("Phone EQ and playback are saved separately for this device.")
         Note(guide.detail)
         val label=when {
             guide.app==null -> "${guide.title} support"

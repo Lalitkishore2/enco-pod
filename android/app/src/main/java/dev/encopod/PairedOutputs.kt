@@ -164,7 +164,8 @@ internal fun OutputPicker(pairs: List<PairedOutput>, address: String?, dismiss: 
                             Text(pair.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
                             Text((when {
                                 pair.enco -> "Enco controls"
-                                pair.hardware != null -> "Check ${pair.hardware?.brand} settings"
+                                pair.hardware?.supportsSettings == true -> "Check ${pair.hardware?.brand} settings"
+                                pair.hardware != null -> "Check ${pair.hardware?.brand} battery"
                                 pair.speaker -> "Speaker or stereo"
                                 pair.audio -> "EQ and playback"
                                 else -> "Other paired device"
@@ -201,7 +202,7 @@ internal fun selectedOutput(address: String?, privateAudio: Boolean): AudioDevic
 
 @Composable
 internal fun StandardControls(state: Status, address: String?, edit: () -> Unit, sound: () -> Unit,
-    pair: PairedOutput? = null, retry: () -> Unit = {}) {
+    pair: PairedOutput? = null, retry: () -> Unit = {}, listed:ListedModel?=null) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var mode by remember(address) { mutableIntStateOf(AudioManager.MODE_INVALID) }
@@ -232,10 +233,10 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         else -> "Selected for media"
     }
     Note(caption)
-    if (state.generic && state.audio) StandardBattery(state,address,pair,ready)
+    if (state.generic && state.audio) StandardBattery(state,address,pair,ready,listed)
     val selectedPair=pair?.takeIf { state.generic && it.address==address }
     val direct=selectedPair?.hardware?.supportsSettings==true
-    if (selectedPair!=null && !direct) MoreDeviceSettings(selectedPair)
+    if (selectedPair!=null && !direct) MoreDeviceSettings(selectedPair,listed)
     Panel {
         PhoneEqualizer(quick = true)
         HorizontalDivider(color = RuleColor)
@@ -254,7 +255,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         if (!state.audio) Action("Check connection", onClick=retry)
         TextButton({ context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Bluetooth settings") }
     }
-    if (selectedPair!=null && direct) MoreDeviceSettings(selectedPair)
+    if (selectedPair!=null && direct) MoreDeviceSettings(selectedPair,listed)
 }
 
 @Composable private fun MediaButtons(address: String?) {

@@ -57,7 +57,11 @@ class RadioTest {
 
     @Test fun companionLinksOnlyAppearForRelevantDevices() {
         assertEquals("com.heytap.headset",deviceGuide("OnePlus Nord Buds 4")?.app)
-        assertEquals("com.boAt.hearables",deviceGuide("boAt Rockerz 518")?.app)
+        assertEquals("com.boAt.hearables",deviceGuide("boAt Nirvana Ion")?.app)
+        assertNull(deviceGuide("boAt Rockerz 518")?.app)
+        assertTrue(deviceGuide("Rockerz 518")!!.help!!.contains("rockerz-518"))
+        assertFalse(deviceGuide("Apple AirPods Max 2")!!.detail.contains("case"))
+        assertEquals("com.noise.audio",deviceGuide("Noise Master Buds Max")?.app)
         assertEquals("com.samsung.android.app.watchmanager",deviceGuide("Galaxy Buds3 (A1C3)")?.app)
         assertEquals("com.noise.audio",deviceGuide("Noise Buds 1")?.app)
         assertEquals("com.noise.audio",deviceGuide("Master Buds Open")?.app)

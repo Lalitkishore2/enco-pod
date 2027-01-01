@@ -1,6 +1,35 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 18
+## Current Android build 19
+
+The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.19) is 3,291,319 bytes. Its SHA-256 is `360b6effed0bfe76079250c883666feece40cc73efcac9863a252c97c970820a`. APK Signature Scheme v2 verified with the build 18 certificate. Application ID `dev.encopod`, version 0.1.6-beta, code 19, minimum SDK 28 and target SDK 36. The permissions match build 18.
+
+### Model coverage
+
+- The [directory](android/app/src/main/assets/models.tsv) in the signed APK matches the website source byte for byte. It lists 636 names and aliases from 47 brands, including 311 earbuds, 300 headphones, 24 neckbands and one speaker.
+- The unit suite checked each name against Android's model matching and hardware profile selection. There are 311 candidates for settings, 14 additional names with battery support and 311 with phone controls only. The counts include aliases. All three groups can use phone tools. A matching profile alone cannot verify a physical device.
+- 212 Android unit tests and 30 website and player tests passed. All 22 UI tests passed on both Android 15 and Android 16 emulators. These include searching and filtering, distinguishing paired devices, opening the requested address, isolating saved profiles and handling unpaired models. Debug lint reported 0 errors and 10 dependency version warnings.
+
+### Signed app on emulators
+
+- Android 15 retained the boAt Rockerz Plus 450 ANC selection across the upgrade from 18 to the first build 19 candidate. Two paired devices, WH-CH520 and Sony WH-CH520, shared the same address ending. The initial candidate showed indistinguishable buttons. The final signed APK displayed the two Bluetooth names and opened the chosen device. The UI regression test checks both addresses.
+- Android 16 upgraded directly from the published build 18 to the final APK. The soundcore Space A40 selection persisted and **Setup → Browse models** listed 636 names. Searching for A40 and choosing **Open controls** opened that paired device. On both Android versions the installed final APK matched the download checksum.
+- The disconnected navigation test expects an empty selection. On Android 15 the first full run after Bluetooth testing had one failure because the debug app still had the simulated Sony selected. Choosing **Forget in Enco Pod** for that device restored the test condition. The full suite then passed.
+
+### Simulated Bluetooth settings
+
+On the Android 15 emulator, the debug app paired over Bluetooth with separate simulated audio receivers. We used the Buds screen and checked the command log and state read back by the app.
+
+| Simulated model | Status read | Changes confirmed and restored |
+| --- | --- | --- |
+| boAt Rockerz Plus 450 ANC | 76%, firmware 1.2.3 | ANC, spatial audio and dual connection, six writes in total |
+| Sony WH-CH520 | 72%, EQ off, no noise controls | Bass boost and back to Off, two writes |
+
+An initial Sony simulator echoed a duplicate sequence after a write. The app left the change unconfirmed until a fresh read. The test now covers that failure. With independent message counters both preset changes were confirmed.
+
+[Details of the supported settings](protocol/research/SETTINGS-19.md). These tests check app behavior with simulated replies. They cannot establish real firmware support or audible changes.
+
+## Android build 18
 
 The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.18) is 3,254,088 bytes. Its SHA-256 is `5a6f366bb0706ab59b056138f769f2485d6aaec0f05bf5bc7080e0b2f431398a`. APK Signature Scheme v2 verified with the build 17 certificate. Application ID `dev.encopod`, version 0.1.6-beta, code 18, minimum SDK 28 and target SDK 36. The APK permission list matches build 17.
 
@@ -23,7 +52,7 @@ These are synthetic values. None of those four physical models or firmware versi
 - On the clean Android 16 emulator the signed APK also displayed the simulated Sesh ANC battery, noise modes, Game mode and Music EQ. After switching devices, virtual Nord Buds 4 and Nord Buds 3r both omitted their product ID. The Nord Buds 4 screen showed both levels and seven settings including ANC and BassWave. The 3r screen showed a single right battery at 100%, three EQ choices, Game mode, dual connection and 3D audio. No ANC control appeared on the 3r.
 - The virtual Sesh ANC received all 12 test bursts. The shared and per-player EQ paths each produced about +12 dB and −12 dB differences from opposite bass and treble curves. The two compatibility paths produced about +17.5 and −15 dB. These are decoded Bluetooth stream measurements in the emulator. Physical playback, fit and third-party player behavior were not measured.
 - 205 Android unit tests passed without skips. Release lint reported zero errors and ten dependency version warnings. A separate local replay checked 22 sanitized [soundcore examples](https://github.com/spizganed/QuickBuds/blob/55cf5122086af59b6edc53b8bb29be1e088d6a5e/core/src/soundcore/demo.rs) for recognized models, nonempty battery readings and available controls.
-- The [model directory](website/models.tsv) retains all 341 original names and their support categories. All 636 entries across 47 brands matched the compiled Android profile lookup, including the separate OPPO Enco Buds3 Pro+ integration. These include aliases and 323 entries with phone controls only. Physical verification is limited to the devices described here.
+- The [build 18 model directory](https://github.com/Lalitkishore2/enco-pod/blob/11aedefe235e78b9271f9b38d4631210ce41b19f/website/models.tsv) retains all 341 original names and their support categories. All 636 entries across 47 brands matched the compiled Android profile lookup, including the separate OPPO Enco Buds3 Pro+ integration. These include aliases and 323 entries with phone controls only. Physical verification is limited to the devices described here.
 - In Edge, the directory fit viewport widths from 320 to 1280 pixels. Search, combined filters, clearing, keyboard navigation and brand expansion worked. With JavaScript disabled, the boAt group still opened with all 79 names.
 - All 30 website, local player and audio tests passed. The offline Android bundle matched the APK signer and passed permission and alignment checks across ten delivery configurations from API 28 through 36. No Play Store upload.
 - The iOS source, project metadata, privacy list, assets and curve checks passed. No iOS Bluetooth implementation was added. No Xcode build or iPhone runtime test was performed.

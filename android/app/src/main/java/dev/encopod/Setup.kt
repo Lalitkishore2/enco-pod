@@ -81,12 +81,13 @@ internal fun Context.autostartSettings(): Intent? {
 }
 
 @Composable
-internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null) {
+internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null, browseModels:(()->Unit)?=null) {
     if (group==null) {
         AppearancePicker()
         updates?.Settings(LocalContext.current)
         Section("Earbuds")
         MenuGroup(listOf(SetupGroup.CONNECTION,SetupGroup.BATTERY,SetupGroup.SHORTCUTS),open)
+        if (browseModels!=null) Action("Browse models",onClick=browseModels)
         Section("Phone")
         MenuGroup(listOf(SetupGroup.APPS,SetupGroup.BACKGROUND,SetupGroup.DETAILS,SetupGroup.PRIVACY),open)
         Text("Enco Pod " + BuildConfig.VERSION_NAME + " · Build " + BuildConfig.VERSION_CODE, Modifier.fillMaxWidth().padding(6.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center,

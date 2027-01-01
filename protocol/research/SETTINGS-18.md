@@ -1,6 +1,6 @@
 # Android device settings in build 18
 
-Use the [model lookup](https://lalitkishore2.github.io/enco-pod/#models) to check a Bluetooth name. The [lookup data](../../website/models.tsv) includes aliases and devices with phone tools only. Each row lists controls to look for, subject to firmware replies. The Android app has its own exact model checks. A website search cannot authorize a Bluetooth operation.
+Use the [model lookup](https://lalitkishore2.github.io/enco-pod/#models) to check a Bluetooth name. The [lookup data](../../android/app/src/main/assets/models.tsv) includes aliases and devices with phone tools only. Each row lists controls to look for, subject to firmware replies. The Android app has its own exact model checks. A website search cannot authorize a Bluetooth operation.
 
 The implementation uses public Bluetooth field descriptions and interoperability reports. Physical observations in those sources belong to their authors. The [test record](../../VERIFICATION.md) separates Enco Pod simulations from hardware tests. No account keys, vendor apps or firmware images are distributed.
 

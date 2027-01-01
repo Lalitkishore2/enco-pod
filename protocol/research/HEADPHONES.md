@@ -2,7 +2,7 @@
 
 The [directory](https://lalitkishore2.github.io/enco-pod/#models) covers Bluetooth audio devices from India and [other markets](#international-headphones), including older releases. Manufacturer catalogs and manuals establish product names and form factors. They do not guarantee retail availability or support for hardware controls. Colour variants, bundles, wired-only models and headsets that require a proprietary receiver are excluded.
 
-The [directory data](../../website/models.tsv) groups Bluetooth names by brand, type, Android support and optional model notes. Counts include aliases. [Android profiles](../../android/app/src/main/java/dev/encopod/BudWire.kt) and [protocol checks](../COMPATIBILITY.md#android-hardware-controls) determine which settings can appear. **Phone controls** covers shared tools like EQ in compatible players and Find by sound on the selected output. **Battery only** adds a dedicated battery check. **Device settings** describes controls that still need a valid response from the connected model.
+The [directory data](../../android/app/src/main/assets/models.tsv) groups Bluetooth names by brand, type, Android support and optional model notes. Counts include aliases. [Android profiles](../../android/app/src/main/java/dev/encopod/BudWire.kt) and [protocol checks](../COMPATIBILITY.md#android-hardware-controls) determine which settings can appear. **Phone controls** covers shared tools like EQ in compatible players and Find by sound on the selected output. **Battery only** adds a dedicated battery check. **Device settings** describes controls that still need a valid response from the connected model.
 
 ## Indian headphones
 

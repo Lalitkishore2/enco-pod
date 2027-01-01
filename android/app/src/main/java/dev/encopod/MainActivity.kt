@@ -96,6 +96,8 @@ internal fun Dashboard() {
     var denied by rememberSaveable { mutableStateOf(false) }
     var pairs by remember { mutableStateOf(emptyList<PairedOutput>()) }
     var choosing by remember { mutableStateOf(false) }
+    val catalog=rememberCatalog()
+    var browse by rememberSaveable { mutableStateOf<String?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var enabled by remember { mutableStateOf(false) }
     var setup by rememberSaveable { mutableStateOf<SetupGroup?>(null) }
@@ -186,17 +188,33 @@ internal fun Dashboard() {
     LaunchedEffect(state.audio) { if (!state.audio && page != DevicePage.STUDIO) page = null }
     RememberPlace(address, state.audio, revision)
     val pair = pairs.firstOrNull { it.address==address }
+    val listed=remember(catalog,pair) {
+        pair?.takeIf { it.audio }?.let { device ->
+            catalog?.match(device.title)?.takeIf { !device.speaker || it.kind=="Speakers" }
+        }
+    }
     val title = when {
         state.audio -> state.title
         pair?.enco==true -> MODEL
         else -> pair?.title ?: "My earbuds"
     }
-    if (choosing && allowed) OutputPicker(pairs,address,{choosing=false}) {
+    fun openPair(target:String) {
         choosing=false
-        select(it)
+        browse=null
+        if (!context.hasBluetooth() || pairs.none { it.address==target }) {
+            check(reconnect=false)
+            return
+        }
+        select(target)
         scope.launch { scroll[0].scrollTo(0) }
         navigate(0)
     }
+    if (browse!=null && catalog!=null) {
+        BackHandler { browse=null }
+        ModelDirectory(catalog,pairs,browse.orEmpty(),{browse=null},::openPair)
+        return
+    }
+    if (choosing && allowed) OutputPicker(pairs,address,{choosing=false},::openPair)
     Surface(color=Ice) {
         // Read the title, back affordance and scroll owner from the same navigation snapshot.
         val detailTitle = page?.title ?: setup?.title
@@ -305,15 +323,19 @@ internal fun Dashboard() {
                             }
                             if (hasProfile) key(address) {
                                 StandardControls(state,address,{openEditor(null)}, { soundTab=0; navigate(1) },
-                                    pair=pair, retry={resumeConnections();check()})
+                                    pair=pair, retry={resumeConnections();check()},listed=listed)
                             } else if (!state.audio) Panel {
                                 StudioShortcut { openEditor(null) }
                                 TextButton({ navigate(1) },Modifier.fillMaxWidth()) { Text("Sound settings") }
                             }
+                            if (catalog!=null) TextButton({ browse=listed?.name.orEmpty() },Modifier.fillMaxWidth()) {
+                                Text(if (listed==null) "Browse models" else "View model details")
+                            }
                         }
                         1 -> SoundTools(address, state, ::openEditor, soundTab) { page = DevicePage.EQ }
                         2 -> FindTab(state,address,revision) { revision++ }
-                        3 -> SetupTab(state,address,revision,{revision++},setup,{setup=it},{ select(null);setup=null },pair,updates)
+                        3 -> SetupTab(state,address,revision,{revision++},setup,{setup=it},{ select(null);setup=null },pair,updates,
+                            browseModels=if (catalog!=null) ({browse=""}) else null)
                         }
                     }
                 }

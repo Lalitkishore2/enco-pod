@@ -10,8 +10,8 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = '5a6f366bb0706ab59b056138f769f2485d6aaec0f05bf5bc7080e0b2f431398a';
-const build = 18;
+const hash = '360b6effed0bfe76079250c883666feece40cc73efcac9863a252c97c970820a';
+const build = 19;
 const tag = 'v0.1.6-beta.' + build;
 const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
 const mirror = repo + '/releases/download/' + tag + '/' + apk;
@@ -23,7 +23,7 @@ const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 // Keep the directory browsable without JavaScript, even from a saved copy.
 const brands = new Map();
 const names = new Set();
-for (const row of read('website/models.tsv','utf8').trimEnd().split(/\r?\n/).slice(1)) {
+for (const row of read('android/app/src/main/assets/models.tsv','utf8').trimEnd().split(/\r?\n/).slice(1)) {
   const [brand, kind, models, detail, support, extra] = row.split('\t');
   if (!brand || !models || (!detail && support !== 'Phone controls') || extra !== undefined ||
       !['Earbuds','Headphones','Neckbands','Speakers'].includes(kind) ||
@@ -53,7 +53,7 @@ const fields = {
   WINDOWS:repo + '/tree/main/windows',
   RELEASE:repo + '/releases/tag/' + tag,
   APK_FILE:apk,
-  APK_LABEL:'Build ' + build + ' · 3.25 MB',
+  APK_LABEL:'Build ' + build + ' · 3.29 MB',
   APK:bundle ? apk : mirror,
   BACKUP:bundle ? '<a href="'+mirror+'">GitHub mirror</a>' : ''
 };

@@ -15,9 +15,12 @@ boAt	Earbuds	Nirvana Crystl|Nirvana Iris	Noise control, In-ear detection, Dual c
 boAt	Earbuds	Nirvana Ion	In-ear detection	Device settings
 boAt	Earbuds	Nirvana Ion ANC|Nirvana Ion ANC Pro	Noise control, In-ear detection, Dual connection	Device settings
 boAt	Earbuds	Airdopes 800|Airdopes 141 Elite ANC	See the Buds tab for hold shortcuts or check boAt Hearables.	Phone controls
-boAt	Earbuds	Airdopes 91|Airdopes 141|Airdopes 161|Airdopes 181 Pro|Airdopes 219|Airdopes 311 Pro|Airdopes Alpha|Airdopes Prime 702 ANC|Airdopes ProClip	Use Phone EQ in compatible players and the earbuds for touch controls.	Phone controls
-boAt	Headphones	Rockerz 518	Use the physical buttons for device controls.	Phone controls
-boAt	Headphones	Rockerz 370|Rockerz 370 Pro|Rockerz 371|Rockerz 390 V2|Rockerz 400|Rockerz 400 Pro|Rockerz 410|Rockerz 411|Rockerz 412|Rockerz 413|Rockerz Prime 415|Rockerz 421|Rockerz 421 Gen 2|Rockerz 425|Rockerz 430|Rockerz 430 Gen 2|Rockerz Plus 435|Rockerz Plus 440|Rockerz Plus 441|Rockerz Plus 442|Rockerz 450|Rockerz 450 Pro|Rockerz 450R|Rockerz Plus 450 ANC|Rockerz 460|Rockerz 480|Rockerz 510|Rockerz 512 ANC|Rockerz 550|Rockerz Plus 550|Rockerz Plus 550 ANC|Rockerz 551 ANC|Rockerz 551 ANC Pro|Rockerz 558|Rockerz 560|Rockerz 600|Rockerz 610|Rockerz 650|Rockerz 650 Pro|Rockerz 660|Rockerz Trendz|Rockerz Vibe|Nirvanaa 717 ANC|Nirvana 751 ANC|Nirvanaa 1007ANC|Nirvana Eutopia|Nirvana Eutopia 2 ANC|Rockid Rush|Sailor Play|Immortal 1300		Phone controls
+boAt	Earbuds	Airdopes 91|Airdopes 141|Airdopes 161|Airdopes 181 Pro|Airdopes 219|Airdopes 311 Pro|Airdopes Alpha	Use Phone EQ in compatible players and the earbuds for touch controls.	Phone controls
+boAt	Earbuds	Airdopes Prime 702 ANC	Noise control, spatial audio and dual connection	Device settings
+boAt	Earbuds	Airdopes ProClip	Dual connection	Device settings
+boAt	Headphones	Rockerz 518	Use the headphone buttons for volume and playback.	Phone controls
+boAt	Headphones	Rockerz 370|Rockerz 370 Pro|Rockerz 371|Rockerz 390 V2|Rockerz 400|Rockerz 400 Pro|Rockerz 410|Rockerz 411|Rockerz 412|Rockerz 413|Rockerz Prime 415|Rockerz 421|Rockerz 421 Gen 2|Rockerz 425|Rockerz 430|Rockerz 430 Gen 2|Rockerz Plus 435|Rockerz Plus 440|Rockerz Plus 441|Rockerz Plus 442|Rockerz 450|Rockerz 450 Pro|Rockerz 450R|Rockerz 460|Rockerz 480|Rockerz 510|Rockerz 512 ANC|Rockerz 550|Rockerz Plus 550|Rockerz Plus 550 ANC|Rockerz 551 ANC|Rockerz 551 ANC Pro|Rockerz 558|Rockerz 560|Rockerz 600|Rockerz 610|Rockerz 650|Rockerz 650 Pro|Rockerz 660|Rockerz Trendz|Rockerz Vibe|Nirvanaa 717 ANC|Nirvana 751 ANC|Nirvanaa 1007ANC|Nirvana Eutopia|Rockid Rush|Sailor Play|Immortal 1300		Phone controls
+boAt	Headphones	Rockerz Plus 450 ANC|Nirvana Eutopia 2 ANC	Noise control, spatial audio and dual connection	Device settings
 boAt	Neckbands	Nirvana 525ANC|Rockerz 255 Pro+|Rockerz 330 Pro|Rockerz 333|Rockerz 333 Pro	Uses a model-specific battery check. See boAt Hearables for any additional settings.	Battery only
 boAt	Neckbands	Rockerz 150 Pro|Rockerz Trinity Gen 2|Rockerz Trinity Grande	Dual connection	Device settings
 boAt	Neckbands	Rockerz 255 ANC	Noise control, Dual connection, Spatial audio	Device settings
@@ -124,10 +127,14 @@ Shure	Headphones	AONIC 40|AONIC 50|AONIC 50 Gen 2		Phone controls
 Skullcandy	Earbuds	Sesh ANC|Sesh ANC Active|Push ANC Active	Noise control, Game mode, stored EQ presets	Device settings
 Skullcandy	Headphones	Aviator 900 ANC|Crusher 720|Crusher 1080 ANC|Crusher ANC 2|Crusher Evo|Hesh 540 ANC|Hesh ANC|Hesh Evo|Icon ANC|Riff Wireless 2		Phone controls
 Sonos	Headphones	Ace	Use the headphone buttons for listening modes.	Phone controls
-Sony	Earbuds	WF-1000XM3|WF-1000XM4|WF-1000XM5|WF-1000XM6|WF-SP800N|WF-C500|WF-C510|WF-C700N|WF-C710N|LinkBuds|LinkBuds S|LinkBuds Uc|LinkBuds Open|LinkBuds Fit|LinkBuds Clip	Noise control when the headset reports a compatible mode	Device settings
-Sony	Headphones	WH-1000XM2|WH-1000XM3|WH-1000XM4|WH-1000XM5|WH-1000XM6|WH-CH720N|ULT Wear	Noise control when the headset reports a compatible mode	Device settings
-Sony	Headphones	WH-CH500|WH-CH510|WH-CH520|WH-CH530|WH-CH710N|WH-CH730N|WH-XB700|WH-XB900N|WH-XB910N|WH-CH400|WH-H900N|WH-H910N		Phone controls
-Sony	Neckbands	WI-C100|WI-SP600N	Noise control when the headset reports a compatible mode	Device settings
+Sony	Earbuds	WF-1000XM3|WF-1000XM4|WF-1000XM5|WF-1000XM6|WF-SP800N|WF-C700N|WF-C710N|LinkBuds S|LinkBuds Fit|LinkBuds Clip	Noise control and factory EQ presets when reported	Device settings
+Sony	Earbuds	WF-C500|WF-C510|LinkBuds|LinkBuds Uc|LinkBuds Open	Factory EQ presets when reported	Device settings
+Sony	Headphones	WH-1000XM2|WH-1000XM3|WH-1000XM4|WH-1000XM5|WH-1000XM6|WH-CH720N|ULT Wear	Noise control and factory EQ presets when reported	Device settings
+Sony	Headphones	WH-CH500|WH-CH510|WH-CH710N|WH-CH400		Phone controls
+Sony	Headphones	WH-CH520|WH-CH530|WH-XB700	Factory EQ presets when reported	Device settings
+Sony	Headphones	WH-CH730N|WH-XB900N|WH-XB910N|WH-H900N|WH-H910N	Noise control and factory EQ presets when reported	Device settings
+Sony	Neckbands	WI-C100	Factory EQ presets when reported	Device settings
+Sony	Neckbands	WI-SP600N	Noise control and factory EQ presets when reported	Device settings
 soundcore	Earbuds	C50i	Dual connection	Device settings
 soundcore	Earbuds	C30i|AeroClip	Dual connection, Touch tones	Device settings
 soundcore	Earbuds	V20i	Dual connection, Game mode	Device settings
