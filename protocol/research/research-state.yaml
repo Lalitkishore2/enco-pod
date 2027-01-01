@@ -1,0 +1,17 @@
+release: "1.4.0"
+protocol: "protocol.md"
+baseline: "1.3.0"
+results:
+  paired_device_selection: "verified in app logic and device fixtures"
+  stricter_active_preset_confirmation: "verified with inconsistent protocol replies"
+  player_session_effect: "verified by readback on Android 15 emulator"
+  compatibility_equalizer: "five driver bands verified on Android 15 emulator"
+  generated_cinema_max_error_db: 0.006
+  physical_poco_audio: "unknown"
+  physical_earbud_output: "unknown"
+  new_earbud_writes: 0
+references:
+  - "../COMPATIBILITY.md"
+  - "findings.md"
+  - "research-log.md"
+  - "../../VERIFICATION.md"

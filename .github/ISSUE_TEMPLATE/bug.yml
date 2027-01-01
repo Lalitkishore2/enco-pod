@@ -1,0 +1,33 @@
+name: Bug report
+description: Describe a problem and how to reproduce it.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Omit Bluetooth addresses, serial numbers, personal device names, locations, recordings, QR codes and raw logs.
+        For an installation block, quote the warning and stop there. Keep device protection enabled.
+  - type: input
+    id: environment
+    attributes:
+      label: Enco Pod version, platform and OS
+      description: Include the browser or music player and earbud model when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Sound.
+        2. Select a saved profile.
+        3. Switch to the other EQ slot.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results
+      description: Describe what should happen, what happened instead and whether it happens every time. Include any short error message after removing personal details.
+    validations:
+      required: true

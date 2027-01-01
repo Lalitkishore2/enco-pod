@@ -1,0 +1,16 @@
+# Release notes
+
+## 0.1.6 beta
+
+This is the first public beta. Android build 8 follows personal build 7, labeled 1.6.0. The lower public version name starts a new beta series. The package ID and signer are unchanged.
+
+- Compare five presets on a local track in the website sound lab. A shared link opens the profile preview in the web player.
+- Use ten-band EQ, A/B comparison, saved profiles and QR transfer on Android and the web. The native iOS implementation is included as source.
+- Pair Bluetooth audio devices without a vendor app. Onboard controls are restricted to the supported OPPO Enco Buds3 Pro+ profile.
+- The direct Android build can post its own reminders. It has no Internet permission or cross-app notification listener.
+
+### Before installing
+
+Download the signed Android APK and checksum from this release. Keep Play Protect on and stop if it warns that the app is harmful or blocks installation. Use the browser player as an alternative for local files.
+
+The web player adjusts its own playback. Some Android apps bypass phone EQ. A successful hardware readback does not prove that the earbuds process the curve. Native iOS requires a Mac, Xcode and signing. Windows is distributed as source. See the repository’s verification notes for the checks performed.

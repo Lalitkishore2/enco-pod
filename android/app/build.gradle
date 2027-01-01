@@ -1,0 +1,100 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+def hostUi = providers.gradleProperty("hostUi").isPresent()
+android {
+    namespace 'dev.encopod'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'dev.encopod'
+        // Android 9 adds both address-matched media routes and DynamicsProcessing.
+        minSdk 28
+        targetSdk 35
+        versionCode 8
+        versionName '0.1.6-beta'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true; buildConfig true }
+    buildTypes.debug.applicationIdSuffix = '.debug'
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+        store {
+            initWith release
+            matchingFallbacks = ['release']
+        }
+        lab {
+            initWith debug
+            matchingFallbacks = ['debug']
+            applicationIdSuffix = '.lab'
+        }
+    }
+    if (hostUi) {
+        sourceSets.testDebug.java.srcDir 'src/androidTest/java'
+        sourceSets.testDebug.java.srcDir 'src/hostTest/java'
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = "1800m"
+            if (hostUi) {
+                // Keep OS back dispatch, the installed-app picker, real-time service I/O
+                // and AudioFlinger checks on the full connectedDebugAndroidTest path.
+                exclude '**/PhoneEffectDeviceTest*', '**/SimulatedSessionTest*'
+                filter {
+                    excludeTestsMatching 'dev.encopod.ExtraUiTest.setupPersistsAutoConnectAndCancelsTheGamePicker'
+                    excludeTestsMatching 'dev.encopod.ExtraUiTest.assigningACurveCopiesItToTheAppRuleWithoutChangingTheRegularEq'
+                }
+                systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+                systemProperty 'robolectric.graphicsMode', 'NATIVE'
+                systemProperty 'robolectric.enabledSdks', '28,35'
+            }
+        }
+    }
+    if (System.getenv('ENCO_KEYSTORE')) {
+        signingConfigs {
+            local {
+                storeFile file(System.getenv('ENCO_KEYSTORE'))
+                storePassword System.getenv('ENCO_KEY')
+                keyAlias "enco"
+                keyPassword System.getenv('ENCO_KEY')
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.local
+        buildTypes.getByName('store').signingConfig = signingConfigs.local
+    }
+}
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.04.01')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.core:core-ktx:1.16.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1'
+    implementation 'com.google.zxing:core:3.5.4'
+    testImplementation 'junit:junit:4.13.2'
+    if (hostUi) {
+        testImplementation 'org.robolectric:robolectric:4.14.1'
+        testImplementation platform('androidx.compose:compose-bom:2025.04.01')
+        testImplementation 'androidx.compose.ui:ui-test-junit4'
+        testImplementation 'androidx.test.ext:junit:1.2.1'
+        testImplementation 'androidx.test:runner:1.6.2'
+    }
+    androidTestImplementation platform('androidx.compose:compose-bom:2025.04.01')
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}

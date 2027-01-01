@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 320" width="640" height="320">
+<defs>
+ <linearGradient id="stem" x1="0" x2="1" y1="0" y2="0">
+  <stop stop-color="#244263"/><stop offset=".09" stop-color="#799db5"/><stop offset=".15" stop-color="#d4ebf1"/><stop offset=".21" stop-color="#b5cfde"/><stop offset=".44" stop-color="#82a3bc"/><stop offset=".74" stop-color="#52708f"/><stop offset=".94" stop-color="#1e3854"/><stop offset="1" stop-color="#456688"/>
+ </linearGradient>
+ <radialGradient id="body" cx=".28" cy=".22" r=".83">
+  <stop stop-color="#e9faff"/><stop offset=".24" stop-color="#afcde2"/><stop offset=".56" stop-color="#82a9c7"/><stop offset=".84" stop-color="#456487"/><stop offset="1" stop-color="#233d5e"/>
+ </radialGradient>
+ <radialGradient id="rubber" cx=".59" cy=".2" r=".82">
+  <stop stop-color="#909faf"/><stop offset=".6" stop-color="#4c647a"/><stop offset="1" stop-color="#14263d"/>
+ </radialGradient>
+ <linearGradient id="shine" x2=".6" y2=".8">
+  <stop stop-color="#fff"/><stop offset=".5" stop-color="#bcdcea" stop-opacity=".44"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <radialGradient id="shade"><stop stop-color="#304e61" stop-opacity=".28"/><stop offset="1" stop-color="#436793" stop-opacity="0"/></radialGradient>
+ <g id="left">
+  <ellipse cx="160" cy="291" rx="94" ry="13" fill="url(#shade)"/>
+  <g transform="rotate(22 200 149)">
+   <path d="M224 74Q263 50 282 68C301 83 316 116 296 140Q277 162 239 146Z" fill="url(#rubber)"/>
+   <path d="M267 63Q284 83 276 113T251 148" stroke="#bed6e3" stroke-opacity=".26" stroke-width="1.8" fill="none"/>
+   <path d="M114 116C105 45 181 20 240 55C266 71 268 136 239 152C211 169 188 154 181 186L123 181Z" fill="url(#body)"/>
+   <path d="M211 44C249 59 255 123 222 158" fill="none" stroke="#20375b" stroke-width="1.7" opacity=".65"/>
+   <path d="M210 45C247 59 253 123 220 156" fill="none" stroke="#daf7ff" stroke-width="1.4" opacity=".5"/>
+   <path d="M183 49Q221 34 236 69Q193 54 165 75Z" fill="url(#shine)"/>
+   <path d="M187 163Q161 151 151 124L149 260Q178 289 181 255Z" fill="#183053"/>
+   <path d="M116 88C115 48 167 40 183 77Q190 91 187 127L179 259C176 284 128 284 125 259Z" fill="url(#stem)"/>
+   <path d="M116 96C103 31 193 34 188 102L184 150C183 186 125 190 121 148Z" fill="url(#body)"/>
+   <path d="M120 111C107 29 197 39 184 112Q179 81 149 84T120 111Z" fill="url(#shine)"/>
+   <path d="M129 97Q129 66 153 67Q128 74 133 116L138 252L134 247Z" fill="#fff" opacity=".55"/>
+   <path d="M125 254Q149 269 179 254L179 261Q154 278 126 261Z" fill="url(#stem)" stroke="#38536a" stroke-width="1"/>
+   <rect x="159" y="74" width="17" height="7" rx="3.5" transform="rotate(23 159 74)" fill="#182c46" stroke="#d8edf8" stroke-width="1.4"/>
+   <ellipse cx="229" cy="105" rx="4" ry="9" fill="#243e57"/>
+   <ellipse cx="151" cy="245" rx="3.8" ry="3.5" fill="#203952"/>
+   <path d="M183 146Q175 170 158 172" fill="none" stroke="#cdeafd" stroke-opacity=".5" stroke-width="2"/>
+  </g>
+ </g>
+</defs>
+<use xlink:href="#left"/><use xlink:href="#left" transform="translate(640 0) scale(-1 1)"/>
+</svg>

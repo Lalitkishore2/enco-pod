@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Tune Bluetooth earbuds, compare ten-band EQ profiles and share your settings by QR. Try the local web player or get Enco Pod for Android.">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Enco Pod 0.1.6 beta — Your buds. Your sound.">
+<meta property="og:description" content="Compare ten-band EQ on your own music, then share a profile by QR. For Bluetooth earbuds, including pairs without an app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{HOME}}/">
+<meta property="og:image" content="{{HOME}}/share.jpg">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{HOME}}/">
+<link rel="icon" href="brand.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="manrope.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<title>Enco Pod — Your buds. Your sound.</title>
+<script src="sound.js" defer></script><script src="app.js" defer></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4.7c0-1.5 1.4-2.2 2.6-1.5l12 7.4c1.2.7 1.2 2.1 0 2.8l-12 7.4c-1.2.7-2.6 0-2.6-1.5Z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+ <symbol id="android" viewBox="0 0 24 24"><path d="M6 8 4 4m14 4 2-4"/><path fill="currentColor" stroke="none" d="M.5 18.8a11.5 11.5 0 1 1 23 0Zm7.9-5a1.22 1.22 0 1 0-2.44 0 1.22 1.22 0 0 0 2.44 0Zm9.7 0a1.22 1.22 0 1 0-2.44 0 1.22 1.22 0 0 0 2.44 0Z" fill-rule="evenodd"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.2 1-5.2 5.1 1.2 7.1-6.3-3.4-6.3 3.4 1.2-7.1-5.2-5.1 7.2-1z"/></symbol>
+ <symbol id="track" viewBox="0 0 24 24"><path d="M9 17.5V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></symbol>
+ <symbol id="link" viewBox="0 0 24 24"><path d="m8 10-3 3a4.3 4.3 0 0 0 6 6l3-3m-4-8 3-3a4.3 4.3 0 0 1 6 6l-3 3m-8 2 8-8"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+ <a class="brand" href="#top"><img alt="" src="brand.svg" width="35" height="33">Enco Pod</a>
+ <nav id="nav" aria-label="Main"><a href="#lab">Sound lab</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a></nav>
+ <a class="pill repo" href="{{SOURCE}}"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
+ <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+</header>
+<main id="main">
+ <section class="hero wrap" aria-labelledby="hero">
+  <div class="lead">
+   <div class="release"><span>0.1.6 beta</span> Bluetooth earbud companion</div>
+   <h1 id="hero">Your buds.<br><span>Your sound.</span></h1>
+   <p>Tune your earbuds with a 10-band equalizer, compare presets, and share your sound by QR. Even if your buds came without an app.</p>
+   <div class="actions">
+    <a class="pill primary" href="{{APK}}" download="Enco-Pod.apk"><svg aria-hidden="true"><use href="#android"/></svg>Download APK</a>
+    <a class="pill" href="player/index.html"><svg aria-hidden="true"><use href="#play"/></svg>Open web player</a>
+   </div>
+   <div class="meta">Android 9+ <b>·</b> 3.07 MB <b>·</b> <a href="#install">Install guide</a></div>
+  </div>
+  <picture class="product">
+   <source media="(max-width:640px)" srcset="buds-small.webp">
+   <img src="buds.webp" width="1100" height="1100" alt="A pair of silver wireless earbuds with black silicone tips" fetchpriority="high">
+  </picture>
+ </section>
+ <section class="lab wrap" id="lab" aria-labelledby="labtitle">
+  <div class="features">
+   <div><h2 id="labtitle">Sound lab</h2><p>Compare presets on a track from your device.</p></div>
+   <div class="controls">
+    <button id="toggle" class="pill transport" aria-label="Play track" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+    <input hidden type="file" id="file" accept="audio/*">
+    <button class="pill" id="choose"><svg aria-hidden="true"><use href="#track"/></svg><span>Choose track</span></button>
+    <audio id="audio" preload="metadata"></audio>
+   </div>
+  </div>
+  <p role="status" id="audioStatus"></p>
+  <div class="panel">
+   <div class="profiles" aria-label="Sound profiles" role="group">
+    <button aria-pressed="true">Cinema</button><button aria-pressed="false">Deep bass</button><button aria-pressed="false">Dialogue</button><button aria-pressed="false">Warm</button><button aria-pressed="false">Flat</button>
+   </div>
+   <div class="plot" role="img" aria-label="Ten equalizer bands">
+    <div class="level"><span>+6 dB</span><span>0</span><span>−6 dB</span></div>
+    <div class="chart">
+     <svg viewBox="0 0 900 150" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff692e" stop-opacity=".27"/><stop offset="1" stop-color="#ff692e" stop-opacity="0"/></linearGradient></defs>
+      <path id="area" fill="url(#fade)"/><path id="line" stroke="var(--accent)" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+     </svg>
+    </div>
+   </div>
+   <div class="curveActions">
+    <span id="description" aria-live="polite">Lift the lows and bring out the top end.</span>
+    <div><button id="share"><svg aria-hidden="true"><use href="#link"/></svg>Copy preset link</button><a id="fine" href="player/index.html">Fine-tune in player</a></div>
+   </div>
+   <input id="copyField" readonly hidden aria-label="Copy this preset link">
+   <p id="shareStatus" role="status"></p>
+  </div>
+  <noscript>Turn on JavaScript to try the sound lab or download the Android app.</noscript>
+ </section>
+ <section class="devices wrap" id="compatibility" aria-labelledby="devices">
+  <div class="screens"><img src="tuning.webp" width="405" height="900" alt="Enco Pod ten-band EQ in the Android app" loading="lazy"><img src="transfer.webp" width="405" height="900" alt="Import preview for the Cinema profile" loading="lazy"></div>
+  <div><h2 id="devices">What works with<br>your earbuds?</h2>
+   <p>Any pair that plays audio from your browser can use the web equalizer. Hardware controls depend on the model.</p>
+   <dl>
+    <dt>Android 9 and up</dt><dd>Phone EQ in compatible players, profiles and listening reminders. Battery readings appear when available.</dd>
+    <dt>OPPO Enco Buds3 Pro+</dt><dd>Get noise control, touch settings and Game mode on Android and Windows when the earbuds report support.</dd>
+    <dt>iPhone and iPad</dt><dd>Use the <a href="player/index.html">web player</a> in Safari. The <a href="{{IOS}}">iOS 15+ project</a> requires Xcode and still needs device testing.</dd>
+    <dt>Windows</dt><dd><a href="{{WINDOWS}}">Build the tray app</a> for shortcuts, supported device controls and EQ export. For local playback, use the web player.</dd>
+   </dl>
+  </div>
+ </section>
+ <section id="faq" class="wrap questions" aria-labelledby="qtitle">
+ <h2 id="qtitle">FAQ</h2>
+ <div>
+  <details id="install"><summary>How do I install the Android app?</summary>
+    <p>Download the <a href="{{APK}}" download="Enco-Pod.apk">signed 0.1.6 beta APK</a> and open it on Android 9 or later. Pair your earbuds in Bluetooth settings, then select them in Enco Pod. It’s an independent release outside Google Play.</p>
+    <p>Keep Play Protect on. If it blocks the app or flags it as harmful, stop and use the <a href="player/index.html">web player</a>. A matching <a href="SHA256SUMS.txt">SHA-256 checksum</a> verifies file integrity only. See the <a href="{{SOURCE}}/releases/tag/v0.1.6-beta">GitHub release</a> for the same package and notes.</p>
+  </details>
+  <details><summary>Will EQ change sound in every app?</summary><p>The browser processes the local files you open here. Android can also apply EQ in compatible players. Some players bypass Android audio effects. Compare Flat and Deep bass on the same passage, or try Compatibility EQ in the Android app.</p></details>
+  <details><summary>Can I add ANC to earbuds without it?</summary><p>Noise cancellation needs hardware and a supported control protocol. Other brands can still use playback EQ. Enco Pod sends OPPO controls only to the supported model.</p></details>
+  <details><summary>How do I share an EQ profile?</summary><p>Copy a preset link from the sound lab. For custom settings, open the web player and select Share QR. On Android choose Sound, Tuning, then Share or import EQ. Review the curve before applying it. The code can include the profile name.</p></details>
+  <details><summary>Where do my audio files go?</summary><p>Your files play locally. This site has no analytics or account requirement. The player saves settings in this browser. Shared presets contain the name and gains only. Normal web hosting requests still reach the host.</p></details>
+ </div>
+ </section>
+</main>
+<footer class="wrap">
+ <div><a class="brand" href="#top"><img src="brand.svg" width="29" height="28" alt="">Enco Pod</a><p>An independent project, unaffiliated with OPPO.</p></div>
+ <div><a href="{{SOURCE}}">GitHub</a><a href="{{REPORT}}">Report a device</a><a href="player/index.html">Web player</a></div>
+</footer>
+</body></html>

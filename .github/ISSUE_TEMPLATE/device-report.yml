@@ -1,0 +1,36 @@
+name: Device report
+description: Share what works with your earbuds, including models without a companion app.
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search for your model first. A brief report based on normal use is enough. Leave stored presets intact.
+        This issue is public. Omit Bluetooth addresses, serial numbers, personal device names, locations, QR codes, recordings and raw logs.
+  - type: input
+    id: model
+    attributes:
+      label: Earbud brand and model
+      description: Use the printed model if available. Include the firmware version only if known.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Enco Pod version, platform and OS
+      placeholder: Android app 1.6.0, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What worked and what was missing?
+      description: Include only what you tried. Mention which battery readings or controls appeared and whether playback reached the earbuds.
+      placeholder: Audio played through the buds. The app showed one battery level. I did not test touch controls.
+    validations:
+      required: true
+  - type: textarea
+    id: sound
+    attributes:
+      label: EQ comparison, if tested
+      description: Include the player, EQ location (phone, earbuds or web player), presets and any status message. Separately describe what you heard on the same passage.

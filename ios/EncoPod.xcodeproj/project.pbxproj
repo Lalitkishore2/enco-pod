@@ -1,0 +1,279 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		E1C000000000000000000064 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = EncoPodApp.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000C8 = {
+			isa = PBXBuildFile;
+			fileRef = E1C000000000000000000064;
+		};
+		E1C000000000000000000065 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = AudioController.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000C9 = {
+			isa = PBXBuildFile;
+			fileRef = E1C000000000000000000065;
+		};
+		E1C000000000000000000066 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = BatteryReader.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000CA = {
+			isa = PBXBuildFile;
+			fileRef = E1C000000000000000000066;
+		};
+		E1C000000000000000000067 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = SoundLibrary.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000CB = {
+			isa = PBXBuildFile;
+			fileRef = E1C000000000000000000067;
+		};
+		E1C000000000000000000068 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = TuningView.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000CC = {
+			isa = PBXBuildFile;
+			fileRef = E1C000000000000000000068;
+		};
+		E1C00000000000000000006D = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = ProfileTransfer.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000D1 = {
+			isa = PBXBuildFile;
+			fileRef = E1C00000000000000000006D;
+		};
+		E1C000000000000000000069 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>";
+		};
+		E1C0000000000000000000CD = {
+			isa = PBXBuildFile;
+			fileRef = E1C000000000000000000069;
+		};
+		E1C00000000000000000006A = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>";
+		};
+		E1C0000000000000000000CE = {
+			isa = PBXBuildFile;
+			fileRef = E1C00000000000000000006A;
+		};
+		E1C00000000000000000006B = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";
+		};
+		E1C00000000000000000006C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = EncoPodTests.swift; sourceTree = "<group>";
+		};
+		E1C0000000000000000000D0 = {
+			isa = PBXBuildFile;
+			fileRef = E1C00000000000000000006C;
+		};
+		E1C00000000000000000000F = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application; includeInIndex = 0; path = EncoPod.app; sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E1C000000000000000000010 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EncoPodTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E1C000000000000000000004 = {
+			isa = PBXGroup;
+			children = (E1C000000000000000000005, E1C000000000000000000006, E1C000000000000000000007); sourceTree = "<group>";
+		};
+		E1C000000000000000000005 = {
+			isa = PBXGroup;
+			children = (E1C000000000000000000064, E1C000000000000000000065, E1C000000000000000000066, E1C000000000000000000067, E1C000000000000000000068, E1C00000000000000000006D, E1C000000000000000000069, E1C00000000000000000006A, E1C00000000000000000006B); path = EncoPod; sourceTree = "<group>";
+		};
+		E1C000000000000000000006 = {
+			isa = PBXGroup;
+			children = (E1C00000000000000000006C); path = EncoPodTests; sourceTree = "<group>";
+		};
+		E1C000000000000000000007 = {
+			isa = PBXGroup;
+			children = (E1C00000000000000000000F, E1C000000000000000000010); name = Products; sourceTree = "<group>";
+		};
+		E1C000000000000000000015 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647; files = (E1C0000000000000000000C8, E1C0000000000000000000C9, E1C0000000000000000000CA, E1C0000000000000000000CB, E1C0000000000000000000CC, E1C0000000000000000000D1); runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1C000000000000000000016 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1C000000000000000000017 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647; files = (E1C0000000000000000000CD, E1C0000000000000000000CE); runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1C000000000000000000018 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647; files = (E1C0000000000000000000D0); runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1C000000000000000000019 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1C00000000000000000001A = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1C000000000000000000008 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E1C000000000000000000001; proxyType = 1; remoteGlobalIDString = E1C000000000000000000002; remoteInfo = EncoPod;
+		};
+		E1C000000000000000000009 = {
+			isa = PBXTargetDependency;
+			target = E1C000000000000000000002; targetProxy = E1C000000000000000000008;
+		};
+		E1C000000000000000000028 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			DEBUG_INFORMATION_FORMAT = dwarf;
+			ENABLE_TESTABILITY = YES;
+			GCC_OPTIMIZATION_LEVEL = 0;
+			ONLY_ACTIVE_ARCH = YES;
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+
+			};
+			name = Debug;
+		};
+		E1C000000000000000000029 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+			SDKROOT = iphoneos;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			SWIFT_COMPILATION_MODE = wholemodule;
+			SWIFT_OPTIMIZATION_LEVEL = "-O";
+			VALIDATE_PRODUCT = YES;
+
+			};
+			name = Release;
+		};
+		E1C00000000000000000001E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E1C000000000000000000028, E1C000000000000000000029); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;
+		};
+		E1C00000000000000000002A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 8;
+			GENERATE_INFOPLIST_FILE = NO;
+			INFOPLIST_FILE = EncoPod/Info.plist;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+			MARKETING_VERSION = 0.1.6;
+			PRODUCT_BUNDLE_IDENTIFIER = dev.encopod.mobile;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+
+			};
+			name = Debug;
+		};
+		E1C00000000000000000002B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			CODE_SIGN_STYLE = Automatic;
+			CURRENT_PROJECT_VERSION = 8;
+			GENERATE_INFOPLIST_FILE = NO;
+			INFOPLIST_FILE = EncoPod/Info.plist;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+			MARKETING_VERSION = 0.1.6;
+			PRODUCT_BUNDLE_IDENTIFIER = dev.encopod.mobile;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+
+			};
+			name = Release;
+		};
+		E1C00000000000000000001F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E1C00000000000000000002A, E1C00000000000000000002B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;
+		};
+		E1C00000000000000000002C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			CODE_SIGN_STYLE = Automatic;
+			GENERATE_INFOPLIST_FILE = YES;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+			PRODUCT_BUNDLE_IDENTIFIER = dev.encopod.mobile.tests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EncoPod.app/EncoPod";
+
+			};
+			name = Debug;
+		};
+		E1C00000000000000000002D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			CODE_SIGN_STYLE = Automatic;
+			GENERATE_INFOPLIST_FILE = YES;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+			PRODUCT_BUNDLE_IDENTIFIER = dev.encopod.mobile.tests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EncoPod.app/EncoPod";
+
+			};
+			name = Release;
+		};
+		E1C000000000000000000020 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E1C00000000000000000002C, E1C00000000000000000002D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;
+		};
+		E1C000000000000000000002 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1C00000000000000000001F;
+			buildPhases = (E1C000000000000000000015, E1C000000000000000000016, E1C000000000000000000017);
+			buildRules = (); dependencies = ();
+			name = EncoPod; productName = EncoPod;
+			productReference = E1C00000000000000000000F;
+			productType = "com.apple.product-type.application";
+		};
+		E1C000000000000000000003 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1C000000000000000000020;
+			buildPhases = (E1C000000000000000000018, E1C000000000000000000019, E1C00000000000000000001A);
+			buildRules = (); dependencies = (E1C000000000000000000009);
+			name = EncoPodTests; productName = EncoPodTests;
+			productReference = E1C000000000000000000010;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E1C000000000000000000001 = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = YES; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = { E1C000000000000000000002 = { CreatedOnToolsVersion = 16.0; }; E1C000000000000000000003 = { CreatedOnToolsVersion = 16.0; TestTargetID = E1C000000000000000000002; }; }; };
+			buildConfigurationList = E1C00000000000000000001E;
+			compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0;
+			knownRegions = (en, Base); mainGroup = E1C000000000000000000004; productRefGroup = E1C000000000000000000007;
+			projectDirPath = ""; projectRoot = ""; targets = (E1C000000000000000000002, E1C000000000000000000003);
+		};
+	};
+	rootObject = E1C000000000000000000001;
+}
