@@ -159,6 +159,9 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
                 Text(if (busy) "Checking…" else if (label == null) "Check battery" else "Refresh battery")
             }
         }
+        if (profile?.brand=="soundcore" && state.hardwareBattery.isNotEmpty()) {
+            Note("Battery levels are estimates based on the charge steps your device reports.")
+        }
         if (!busy && label == null) {
             Note("Open the case near your phone. Some devices report battery only when the level changes.")
             TextButton({ context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Check in Android settings") }

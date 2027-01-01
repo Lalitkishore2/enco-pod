@@ -44,6 +44,7 @@ internal fun nothingProfile(name: String): HardwareProfile? {
         val product = request(0xc01c) ?: return@HardwareProfile
         if (product.size != 2 || product.le(0) !in ids) return@HardwareProfile
         val id = product.le(0)
+        if (!batteryOnly) detail="Product ID · "+id.toString(16).uppercase()
 
         fun entries(data: ByteArray?): List<Pair<Int,Int>> {
             if (data == null || data.isEmpty() || data.size != 1+data.u(0)*2) return emptyList()

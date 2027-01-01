@@ -19,7 +19,8 @@ internal data class BudReply(
     val battery: Map<String,Int> = emptyMap(),
     val confirmed: Boolean = false,
     val issue: String? = null,
-    val writeAttempted: Boolean = false
+    val writeAttempted: Boolean = false,
+    val detail: String? = null
 ) {
     val empty get() = controls.isEmpty() && battery.isEmpty()
 
@@ -29,7 +30,8 @@ internal data class BudReply(
             next.controls.singleOrNull { it.title == old.title }
                 ?: old.takeUnless { it.title == change.before.title }
         },
-        battery = next.battery.ifEmpty { battery }
+        battery = next.battery.ifEmpty { battery },
+        detail = next.detail ?: detail
     )
 }
 
@@ -40,7 +42,12 @@ internal class HardwareProfile(
     val exchange: BudWire.(UUID) -> Unit
 ) {
     val services = ids.toList()
-    fun select(advertised: List<UUID>) = services.firstOrNull { it in advertised }
+    fun select(advertised: List<UUID>): UUID? {
+        // Never fall back to generic serial when a different soundcore model advertises its own port.
+        if (brand=="soundcore" && advertised.any { it.toString().startsWith("0cf12d31-fac3-4553-bd80-d6832e7") })
+            return services.firstOrNull { it!=serialPort && it in advertised }
+        return services.firstOrNull { it in advertised }
+    }
 
     fun run(wire: BudWire, service: UUID): BudReply {
         if (service !in services) return BudReply()
@@ -82,6 +89,7 @@ internal fun hardwareProfile(name: String): HardwareProfile? {
         "sesh anc active", "push anc active" -> skullProfile(true)
         else -> galaxyProfile(model) ?: nothingProfile(model) ?: huaweiProfile(model)
             ?: sonyProfile(model) ?: boseProfile(model) ?: heyProfile(model) ?: boatProfile(model)
+            ?: soundcoreProfile(model) ?: honorProfile(model) ?: earFunProfile(model)
     }
 }
 
@@ -99,16 +107,18 @@ internal class BudWire(
     private val observed = linkedMapOf<String,BudControl>()
     private var requested = false
     var issue: String? = null
+    var detail: String? = null
     val reading get() = change == null
     val readBattery get() = reading && !settingsOnly
     fun wants(title: String) = !batteryOnly && (reading || change?.before?.title == title)
     val reply get() = BudReply(observed.values.toList(),cells.toMap(),
         requested && change != null && observed[change.before.title] == change.before.copy(selected = change.index),
-        issue, writeAttempted=requested)
+        issue, writeAttempted=requested, detail=detail)
 
     fun rejectIdentity() {
         cells.clear()
         observed.clear()
+        detail = null
         requested = false
         issue = "The model reply didn’t match this profile. No controls are available for this connection."
         throw IOException("Unexpected model")

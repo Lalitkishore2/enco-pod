@@ -30,15 +30,49 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.17"/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.18"/);
   assert.match(text('dist/index.html'), /Setup → App updates/);
   assert.match(text('dist/index.html'), /Buds → Scan for battery/);
   assert.match(text('dist/index.html'), /Unknown app blocked[^<]*<\/strong>.*Auto Blocker.*player\/index\.html/);
   assert.match(text('dist/privacy/index.html'), /GitHub receives normal web request information/);
   assert.ok(text('dist/index.html').includes('href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/COMPATIBILITY.md#android-hardware-controls"'));
   assert.equal(text('dist/SHA256SUMS.txt'),
-    '005d66121c337c51018f05f83126b8b25c8003358db5aa5772e75f1a775fde7a  Enco-Pod-0.1.6-beta-17.apk\n');
+    '5a6f366bb0706ab59b056138f769f2485d6aaec0f05bf5bc7080e0b2f431398a  Enco-Pod-0.1.6-beta-18.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
+});
+
+test('model search distinguishes direct controls, battery checks and phone tools', () => {
+  const page = text('dist/index.html');
+  const data = page.match(/id="model-data">([^<]*)<\/script>/)[1];
+  const all = JSON.parse(data).flatMap(row => row[2]);
+  assert.equal(all.length,new Set(all.map(name => name.toLowerCase())).size);
+  const element = () => ({
+    children: [], textContent: '',
+    append(...nodes) { this.children.push(...nodes); },
+    replaceChildren() { this.children.length=0; this.textContent=''; },
+    addEventListener(_,fn) { this.render=fn; }
+  });
+  const input = {...element(),value:''};
+  const results = element();
+  const nodes = {'model-data':{textContent:data},'model-check':{hidden:true},'model-query':input,'model-results':results};
+  runInNewContext(text('dist/models.js'),{document:{createElement:element,getElementById:id=>nodes[id]}});
+  const search = query => {
+    input.value=query;
+    input.render();
+    return results.children.flatMap(item=>item.children.map(n=>n.textContent)).join(' ') + results.textContent;
+  };
+  assert.equal(nodes['model-check'].hidden,false);
+  assert.match(search('nord buds 3r'),/EQ presets/);
+  assert.doesNotMatch(search('Nord Buds 3r'),/Noise control/);
+  assert.match(search('Galaxy Buds+'),/Ambient sound/);
+  assert.match(search('space a40'),/Device settings.*Noise control/);
+  assert.match(search('T310'),/EQ presets/);
+  assert.match(search('earbuds 3 pro'),/Hold modes/);
+  assert.match(search('Earfun air 2 nc'),/Spatial audio/);
+  assert.match(search('FreeBuds SE 3'),/Battery only/);
+  assert.match(search('Rockerz 518'),/Phone controls/);
+  assert.match(search('Neverseen 123'),/No listed match/);
+  assert.equal(search(''),'');
 });
 
 test('the public Android policy matches every section in the app', () => {
@@ -66,9 +100,9 @@ test('both Android buttons download the same signed build directly and keep inst
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.17/Enco-Pod-0.1.6-beta-17.apk';
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.18/Enco-Pod-0.1.6-beta-18.apk';
   assert.ok(hero.includes('href="' + direct + '"'));
-  assert.match(hero,/Build 17 · 3\.22 MB/);
+  assert.match(hero,/Build 18 · 3\.25 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
   const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {

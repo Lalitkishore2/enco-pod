@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · Android build 18
+
+- [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-18.apk) or use **Setup → App updates → Check now**. Choose **Update** to keep your settings.
+- Added [Android device profiles](protocol/research/SETTINGS-18.md) for selected realme, soundcore, HONOR and EarFun models. Depending on the reply, **Buds** can show battery levels, listening modes, EQ presets, Game mode, dual connection, wear detection and other device settings. Each change requires a matching current setting and a fresh read to confirm it.
+- Added a [model search](https://lalitkishore2.github.io/enco-pod/#compatibility) with 341 names including aliases, battery-only models and devices using phone tools. It runs locally in your browser. Use it to see which controls are worth checking.
+- Added model-specific gestures, support pages and Android companion links. realme devices now point to realme Link. A missing battery reply no longer consumes the entire settings timeout on HONOR and Huawei.
+- [Verification details](VERIFICATION.md) distinguish simulated and on-device checks. No new Android permissions. No Play Store submission.
+
 ## 0.1.6 beta · Android build 17
 
 - [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-17.apk) or choose **Setup → App updates → Check now**. Install over your earlier signed beta to keep your preferences.

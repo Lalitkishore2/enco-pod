@@ -1,6 +1,33 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 17
+## Current Android build 18
+
+The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.18) is 3,254,088 bytes. Its SHA-256 is `5a6f366bb0706ab59b056138f769f2485d6aaec0f05bf5bc7080e0b2f431398a`. APK Signature Scheme v2 verified with the build 17 certificate. Application ID `dev.encopod`, version 0.1.6-beta, code 18, minimum SDK 28 and target SDK 36. The APK permission list matches build 17.
+
+### Signed app with simulated Bluetooth devices
+
+On Android 15, the release APK upgraded from 17 to 18 with the AirPods Pro test selection and an existing EQ draft visible. The emulator paired with virtual audio receivers running separate Bluetooth command handlers. Each row below used the actual Buds screen. The simulated devices recorded a fresh read, one write and an independent status request for each setting change.
+
+| Simulated receiver | Battery reported | Settings checked |
+| --- | --- | --- |
+| realme Buds T310 | L 89%, R 66% | Model 063C12. Changed Clear Vocals to Bass Boost and verified preset 1. The screen also displayed noise, Game mode, dual connection, wind reduction and 3D audio. |
+| HONOR Earbuds 3 Pro | L 100%, R 84%, case 74% | Changed ANC Ultra to Off. The app also showed in-ear detection and the press-and-hold cycle. |
+| EarFun Air Pro 4 | L 85%, R 80%, case 70% | Changed ANC to Ambient. The separate status response returned mode 2 and Ambient was selected on screen. |
+| Anker soundcore Space A40 | L 100%, R 60%, case 15% | Model A3936 and firmware 06.43. Changed Off to ANC and enabled Game mode. Both changes were confirmed. |
+
+These are synthetic values. None of those four physical models or firmware versions was tested here. The initial Space A40 session on Android 15 opened media but timed out on the settings connection. The app withheld settings. A newly paired simulator using the Anker name worked. Earlier Android 16 simulations timed out during media connection before settings could be read. Treat hardware and firmware support as provisional.
+
+### Other checks
+
+- Android 16 upgraded from the original signed build 17, retaining the Enco Buds3 Pro+ test selection. The general instrumentation suite passed 57 checks. Two opt-in checks passed separately on a clean Android 16 emulator with a simulated Sesh ANC, for 59 passes in total. Tests included switching model screens, hiding stale controls, identifying the correct companion app and grant-time route detection.
+- On the clean Android 16 emulator the signed APK also displayed the simulated Sesh ANC battery, noise modes, Game mode and Music EQ. After switching devices, virtual Nord Buds 4 and Nord Buds 3r both omitted their product ID. The Nord Buds 4 screen showed both levels and seven settings including ANC and BassWave. The 3r screen showed a single right battery at 100%, three EQ choices, Game mode, dual connection and 3D audio. No ANC control appeared on the 3r.
+- The virtual Sesh ANC received all 12 test bursts. The shared and per-player EQ paths each produced about +12 dB and −12 dB differences from opposite bass and treble curves. The two compatibility paths produced about +17.5 and −15 dB. These are decoded Bluetooth stream measurements in the emulator. Physical playback, fit and third-party player behavior were not measured.
+- 205 Android unit tests passed without skips. Release lint reported zero errors and ten dependency version warnings. A separate local replay checked 22 sanitized [soundcore examples](https://github.com/spizganed/QuickBuds/blob/55cf5122086af59b6edc53b8bb29be1e088d6a5e/core/src/soundcore/demo.rs) for recognized models, nonempty battery readings and available controls.
+- All 341 names in the [website lookup](website/models.tsv) matched the compiled Android support category, including aliases and devices limited to phone tools. That count is not a count of tested physical products.
+- All 30 website, local player and audio tests passed. The offline Android bundle matched the APK signer and passed permission and alignment checks across ten delivery configurations from API 28 through 36. No Play Store upload.
+- The iOS source, project metadata, privacy list, assets and curve checks passed. No iOS Bluetooth implementation was added. No Xcode build or iPhone runtime test was performed.
+
+## Android build 17
 
 The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.17) is 3,221,320 bytes. SHA-256 is `005d66121c337c51018f05f83126b8b25c8003358db5aa5772e75f1a775fde7a`. APK Signature Scheme v2 verified against the existing release certificate. The application ID is `dev.encopod`, version 0.1.6-beta, code 17, min SDK 28 and target SDK 36. The list of Android permissions matches build 16.
 

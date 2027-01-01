@@ -136,6 +136,7 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
             }
         }
         if (job == null && !loading) {
+            state.detail?.let { Note(it) }
             for (control in state.controls) key(control.title) {
                 HardwareSetting(control) { next ->
                     if (next != control.selected) refresh(BudChange(control,next))

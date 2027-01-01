@@ -15,7 +15,7 @@ class HeySettingsTest {
     private val writes get() = sent.filter { it.u(5)==4 }
 
     private fun run(name:String, caps:String, change:BudChange?=null, id:String?=null,
-                    battery:String?="030164026403ff", onlyBattery:Boolean=false,
+                    battery:String?="030164026403ff", onlyBattery:Boolean=false, replyOffset:Int=0,
                     answer:(Int,ByteArray)->String?):BudReply {
         sent.clear()
         val profile=hardwareProfile(name)!!
@@ -43,9 +43,61 @@ class HeySettingsTest {
                 0x106 -> battery?.let { "00"+it }
                 else -> answer(cmd,frame.copyOfRange(9,frame.size))
             }
-            if (body!=null) reply(cmd or 0x8000,frame.u(6),body)
+            if (body!=null) reply(cmd or 0x8000,frame.u(6)+replyOffset,body)
         }
         return profile.run(wire,profile.services.first())
+    }
+
+    @Test fun realmeT310HasItsOwnModeCodesAndPresetOrder() {
+        val name="realme Buds T310"
+        val caps="bf1f5a2045044000"
+        var noise="01"
+        fun peer(cmd:Int,body:ByteArray):String? = when(cmd) {
+            0x10c -> "000101"+noise
+            0x10f -> "0002"
+            0x10d -> "00050500060111011a011b01"
+            0x404 -> { assertArrayEquals(bytes(1,1,8),body); noise="08"; "00" }
+            else -> null
+        }
+        val info=run(name,caps,id="00123c06",answer=::peer)
+        assertEquals("Model ID · 063C12",info.detail)
+        assertEquals("Clear Vocals",info.controls.single { it.title==ONBOARD_EQ }.current)
+        assertTrue(info.controls.any { it.title=="Wind noise reduction" })
+        val before=info.controls.single { it.title==NOISE }
+        assertEquals("Off",before.current)
+        val after=run(name,caps,BudChange(before,1),"00123c06",answer=::peer)
+        assertTrue(after.confirmed)
+        assertEquals("ANC",after.controls.single().current)
+        assertEquals(1,writes.size)
+    }
+
+    @Test fun realmeSilentIdRequiresBothSignatureAndBattery() {
+        val name="realme Buds T300"
+        val ok=run(name,"eb7550830510") { cmd,_ -> if(cmd==0x10f) "0001" else null }
+        assertEquals("Bass Boost",ok.controls.single().current)
+        for ((caps,level) in listOf("eb7550830511" to "010150","eb7550830510" to null)) {
+            assertTrue(run(name,caps,battery=level) { _,_ -> error("No control queries") }.empty)
+        }
+        assertNull(hardwareProfile("realme Buds T300 Plus"))
+    }
+
+    @Test fun realmeIndependentSequenceIsLimitedToKnownModels() {
+        val result=run("realme Buds T110","8f0c",id="00122806",replyOffset=24) {cmd,_ ->
+            assertEquals(0x10d,cmd)
+            "000205000601"
+        }
+        assertEquals(GAME,result.controls.single().title)
+        assertTrue(run("realme Buds T310","bf1f5a2045044000",id="00123c06",replyOffset=24) { _,_ ->
+            error("Stale reply")
+        }.empty)
+    }
+
+    @Test fun realmeSharedIdsNeedTheRightSignature() {
+        assertNotNull(hardwareProfile("realme Buds Air 6 Pro"))
+        assertTrue(run("realme Buds Air 5 Pro","9b2c5080",id="00120c06") { _,_ -> error("Wrong profile") }.empty)
+        assertEquals("Nature Balance",run("realme Buds Air 5 Pro","bf2f5a64",id="00120c06") {cmd,_ ->
+            if(cmd==0x10f) "0000" else null
+        }.controls.single().current)
     }
 
     @Test fun nord3rOneAwakeBudCanStillReadSettingsAndNeverOffersAnc() {

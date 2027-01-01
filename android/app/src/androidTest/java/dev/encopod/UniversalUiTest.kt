@@ -151,6 +151,27 @@ class UniversalUiTest {
         ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
     }
 
+    @Test fun deviceReportsAndCompanionAppsStayWithTheirModels() {
+        val model=androidx.compose.runtime.mutableStateOf("soundcore Space A40")
+        ui.setContent { EncoTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+            val pair=PairedOutput("03:00:00:00:00:00",model.value,true)
+            val info=if (model.value=="soundcore Space A40") BudReply(
+                listOf(BudControl(GAME,offOn,1)),detail="Model A3936 · Firmware 06.43") else BudReply()
+            androidx.compose.runtime.key(pair.title) { HardwareControls(pair,true,HardwareResult(info),false) }
+            MoreDeviceSettings(pair)
+        } } }
+        ui.onNodeWithText("Model A3936 · Firmware 06.43").assertExists()
+        ui.onNodeWithText("Game mode").assertExists()
+        ui.runOnIdle { model.value="realme Buds T310" }
+        ui.onNodeWithText("Model A3936 · Firmware 06.43").assertDoesNotExist()
+        ui.onNodeWithText("Game mode").assertDoesNotExist()
+        ui.onNodeWithText("Open HeyMelody").assertDoesNotExist()
+        ui.onNodeWithText("realme settings · Beta").assertExists()
+        ui.runOnIdle { model.value="boAt Airdopes 141 Elite ANC" }
+        ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
+        ui.onNodeWithText("Signature or Balanced",substring=true).assertExists()
+    }
+
     @Test fun seshDoesNotOfferHardwareWritesWhenMusicIsUnavailable() {
         val pair = PairedOutput("03:00:00:00:00:00","Sesh ANC",true)
         ui.setContent { EncoTheme { HardwareControls(pair,false,null,false) } }

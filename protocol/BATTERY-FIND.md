@@ -1,6 +1,10 @@
 # Bluetooth battery and Find on Android
 
-Build 17 covers Android 9 through 16. See [test results](../VERIFICATION.md) for the distinction between physical devices and simulated replies.
+Build 18 covers Android 9 through 16. See [test results](../VERIFICATION.md) for the distinction between physical devices and simulated replies.
+
+## New device checks in build 18
+
+See the [field descriptions and reports](research/SETTINGS-18.md) for realme, soundcore, HONOR and EarFun. Android checks supported settings individually. The four profiles use different battery scales, packet checks and readback rules. Treat firmware and product IDs as session information. A full hardware reading may still omit one earbud or the case.
 
 ## Settings in build 17
 

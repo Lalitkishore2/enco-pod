@@ -33,15 +33,21 @@ internal fun huaweiProfile(name: String): HardwareProfile? {
     }
 }
 
-private fun BudWire.huaweiSend(service: Int, command: Int, tags: ByteArray) {
+internal fun BudWire.huaweiSend(service: Int, command: Int, tags: ByteArray) {
     val frame = bytes(0x5a,0,tags.size+3,0,service,command) + tags
     val crc = frame.xmodem()
     send(frame + bytes(crc shr 8,crc))
 }
 
-private fun BudWire.huaweiGet(service: Int, command: Int, query: ByteArray): Map<Int,ByteArray> {
+internal fun BudWire.huaweiGet(service: Int, command: Int, query: ByteArray): Map<Int,ByteArray> {
     huaweiSend(service,command,query)
+    // Some firmware omits individual replies. Keep time for the other settings on this socket.
+    val deadline = System.nanoTime() + 1_250_000_000L
     repeat(12) {
+        while (pause!=null && input.available()==0) {
+            if (System.nanoTime() >= deadline) return emptyMap()
+            pause.invoke(15)
+        }
         val start = input.readUnsignedByte()
         val size = input.readUnsignedShort()
         if (start != 0x5a || size !in 3..1024) throw IOException("Huawei header")

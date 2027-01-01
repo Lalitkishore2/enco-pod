@@ -20,7 +20,7 @@ private val heyModels by lazy {
     val bold = listOf("Balanced","Bass","Clear vocals","Bold")
     val dynamic = listOf("Classic","Dynamic bass","Clear vocals","Clear")
     val strong = listOf("Balanced","Bold","Bass")
-    listOf(
+    val enco = listOf(
         HeyModel(0x061c14,"OnePlus Nord Buds CE",bass+"Gentle"),
         HeyModel(0x062414,"OnePlus Nord Buds 2",listOf("Balanced","Bass","Bold","Clear vocals"),ancFirst),
         HeyModel(0x062c14,"OnePlus Nord Buds 2r",strong),
@@ -60,12 +60,59 @@ private val heyModels by lazy {
         HeyModel(0x066810,"OPPO Enco X3i",nature,offFirst,listening),
         HeyModel(0x067410,"OPPO Enco X3",listOf("Ultimate sound","HD clarity","Pure vocals","Thundering bass"),offFirst,listening),
         HeyModel(0x06b810,"OPPO Enco Clip",listOf("Default","Vibrant","Pure vocals"),switches=listening)
-    ).associateBy { it.name.lowercase() }
+    )
+    // realme uses the same envelope but a different mode table and EQ slot order.
+    // Each row limits what we ask for even if the firmware replies to unknown switch IDs.
+    val realmeEq = listOf("Nature Balance","Bass Boost","Clear Vocals","Clear Bass")
+    fun buds(id:Int, variant:String, anc:Boolean, vararg features:Int, eq:Boolean=true) =
+        HeyModel(id, "realme " + if (variant.startsWith("TechLife")) variant else "Buds $variant",
+            if (eq) realmeEq else emptyList(), if (anc) listOf(1,8,2) else emptyList(),
+            listOf(6) + features.toList())
+    val realme = listOf(
+        buds(0x061412,"T100",false,eq=false),
+        buds(0x062812,"T110",false,eq=false),
+        buds(0x064412,"T01",false,eq=false),
+        buds(0x061812,"Air 3 Neo",false,eq=false),
+        buds(0x061012,"Air 3S",false),
+        buds(0x062012,"Air 5",true,4,26),
+        buds(0x061c12,"Air 5 Pro",true,4,17,26,27),
+        buds(0x063412,"Air6",true,4,26),
+        buds(0x063012,"Air6 Pro",true,4,17,26,27),
+        buds(0x064812,"Air7",true,4,17,26,27),
+        buds(0x064c12,"Air7 Pro",true,4,17,26,27),
+        buds(0x066812,"Air8",true,4,17,26,27),
+        buds(0x066c12,"Air8 Pro",true,4,17,26,27),
+        buds(0x064012,"N1",true,17,26,27),
+        buds(0x063812,"N1 Pro",true,4,26),
+        buds(0x065c12,"Clip",false,17,27),
+        buds(0x065052,"T200 Lite",false,17),
+        buds(0x065052,"T02",false,17),
+        buds(0x065452,"T200",true,17,27),
+        buds(0x065852,"T200x",true,17),
+        buds(0x062412,"T300",true,27),
+        buds(0x063c12,"T310",true,17,26,27),
+        buds(0x066452,"T300 Pro",true,4,17,26,27),
+        buds(0x066452,"T500 Pro",true,4,17,26,27),
+        buds(0x067052,"T500",true,17,27),
+        buds(0x067452,"T500 Pro Harry Potter Edition",true,4,17,26,27),
+        buds(0x066012,"TechLife Buds",false,17,27),
+        buds(0x067852,"TechLife Buds T500 Pro",true,4,17,26,27),
+        buds(0x050812,"Wireless 3",true,17,27),
+        buds(0x050c12,"Wireless 3 Neo",false,17),
+        buds(0x051412,"Wireless 5 ANC",true,17,26,27),
+        buds(0x051812,"Wireless 6 Neo",false,17,27),
+        buds(0x051c52,"Wireless 6",false,17,27),
+        buds(0x052052,"Wireless 6 ANC",true,17,26,27),
+        buds(0x051c52,"TechLife Wireless Z3",false,17,27),
+        buds(0x052052,"TechLife Wireless Z3ANC",true,17,26,27)
+    )
+    (enco + realme).associateBy { it.name.lowercase() }
 }
 
 // Some models omit 8103 entirely. These signatures are tied to exact model names,
 // not family prefixes. The status and battery still have to come from this connection.
 private val silentModels = mapOf(
+    0x062412 to "eb7550830510",     // realme Buds T300
     0x065854 to "ff74d0a305140006", // Nord Buds 3r
     0x067014 to "ff77d0ab4514028e", // Nord Buds 4
     0x062c14 to "eb7450830510",     // Nord Buds 2r
@@ -77,10 +124,17 @@ private val silentModels = mapOf(
 private val primary = UUID.fromString(Protocol.UUID)
 private val alternate = UUID.fromString("00001107-d102-11e1-9b23-00025b00a5a5")
 private val alternateFirst = setOf(0x061014,0x062414,0x062c14,0x068010)
-private val heySwitches = mapOf(6 to GAME,40 to GAME,4 to WEAR,17 to DUAL,27 to "3D audio",29 to "BassWave")
+private val heySwitches = mapOf(6 to GAME,40 to GAME,4 to WEAR,17 to DUAL,26 to "Wind noise reduction",
+    27 to "3D audio",29 to "BassWave")
+private val ownCounter = setOf(0x061412,0x062812,0x064412,0x050c12)
+private val airSpacing = Regex("""^realme buds air ?([3-8])( pro|s| neo)?$""")
 
 internal fun heyProfile(name: String): HardwareProfile? {
-    val model = heyModels[name] ?: heyModels["oppo $name"] ?: return null
+    val spaced = airSpacing.matchEntire(name)?.let {
+        val generation=it.groupValues[1]
+        "realme buds air" + (if (generation.toInt()<6) " " else "") + generation + it.groupValues[2]
+    }
+    val model = heyModels[spaced ?: name] ?: heyModels["oppo $name"] ?: return null
     val services = if (model.id in alternateFirst) arrayOf(alternate,primary) else arrayOf(primary)
     return HardwareProfile(model.name.substringBefore(' '),*services) {
         HeySession(this,model).exchange()
@@ -93,12 +147,24 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
     private var idSequence = -1
     private var nextSend = 0L
     private var refused = false
-    private var missingId = false
+    private var signature = ""
+    private val independentCounter = model.id in ownCounter
 
     private fun matchesId(data:List<Int>):Boolean {
         if (data.size < 3) return false
         val id=data[0]+256*data[1]+65536*data[2]
-        return id==model.id || (model.id==0x064810 && id==0x060c12)
+        if (id==model.id) return true
+        // Some model numbers are shared across product lines. Require the reported
+        // capability bytes as well as the exact name before accepting a shared ID.
+        return when(model.id) {
+            0x064810 -> id==0x060c12 && signature=="9b2c5080"
+            0x061412 -> id==0x060020 && signature=="8f0c"
+            0x061012 -> id==0x200006 && signature=="af1c900204000000"
+            0x062012 -> id==0x062414 && signature=="bf0f5a00"
+            0x061c12 -> id==0x060c12 && signature=="bf2f5a64"
+            0x050812 -> id==0x200005 && signature=="8f1d1a204504"
+            else -> false
+        }
     }
 
     // A push or a late answer to a different request cannot satisfy the current read.
@@ -125,9 +191,9 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
             wire.input.readFully(octet)
             remaining--
             stream.consume(octet,1) { cmd, index, body ->
-                if (cmd==0x8103 && (index!=idSequence || body.firstOrNull()!=0 ||
+                if (cmd==0x8103 && ((!independentCounter && index!=idSequence) || body.firstOrNull()!=0 ||
                     !matchesId(body.drop(1)))) wire.rejectIdentity()
-                if (index==seq && cmd==(command or 0x8000)) response=body
+                if ((index==seq || independentCounter) && cmd==(command or 0x8000)) response=body
             }
             response?.let {
                 refused=it.firstOrNull()!=0
@@ -151,8 +217,10 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
             return
         }
         fun has(bit:Int)=(capabilities.getOrNull(bit/8) ?: 0) and (1 shl (bit%8)) != 0
+        signature=capabilities.joinToString("") { it.toString(16).padStart(2,'0') }
         val known=silentModels[model.id]==capabilities
-        missingId=request(0x0103,waitMs=if (known) 500 else 950)==null
+        val product=request(0x0103,waitMs=if (known) 500 else 950)
+        val missingId=product==null
         if (missingId && (!known || refused)) {
             wire.issue="This firmware didn’t confirm the model. Use Bluetooth settings for device controls."
             return
@@ -163,6 +231,8 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
             return
         }
         if (wire.batteryOnly) return
+        wire.detail=if (product==null) "Matched the device’s feature and battery reports."
+            else "Model ID · "+product.take(3).asReversed().joinToString("") { it.toString(16).padStart(2,'0').uppercase() }
         if (has(8) && model.noise.isNotEmpty() && wire.wants(NOISE)) noise()
         if (has(10) && model.eq.isNotEmpty() && wire.wants(ONBOARD_EQ)) equalizer()
         if (has(7)) switches(has(49))
@@ -175,7 +245,10 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
         if (count !in 1..3 || data.size!=1+count*2) return
         val parts=data.drop(1).chunked(2)
         if (parts.any { it.first() !in 1..3 } || parts.distinctBy { it.first() }.size!=count) return
-        for ((part,raw) in parts) wire.cell(listOf("Left","Right","Case")[part-1],(raw and 127).takeIf { it>0 })
+        for ((part,raw) in parts) {
+            val name=if ("Wireless" in model.name && count==1) "Device" else listOf("Left","Right","Case")[part-1]
+            wire.cell(name,(raw and 127).takeIf { it>0 })
+        }
     }
 
     // Some firmware acknowledges before applying the change. Retry only the read.
@@ -196,6 +269,7 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
             // A level or a child mode can be reported instead of its parent's SET bit.
             val index=when {
                 mask in model.noise -> model.noise.indexOf(mask)
+                model.noise[1]==8 && mask in setOf(4,16,32) -> 1
                 model.noise[0]==1 && mask==8 -> 0
                 model.noise[1]==2 && mask in setOf(16,32,64,128) -> 1
                 model.noise[2]==4 && mask==256 -> 2
@@ -204,7 +278,9 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
             return wire.offer(NOISE,listOf("Off","ANC","Transparency"),index)
         }
         val next=read() ?: return
-        if (request(0x0404,1,1,model.noise[next])!=null) verify { read() }
+        // T200x can send a push before the acknowledgement and increment the sequence.
+        // A missing acknowledgement can only trigger a new read, never another write.
+        if (request(0x0404,1,1,model.noise[next])!=null || (model.id==0x065852 && !refused)) verify { read() }
     }
 
     private fun equalizer() {

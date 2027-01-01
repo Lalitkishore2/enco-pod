@@ -10,8 +10,8 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = '005d66121c337c51018f05f83126b8b25c8003358db5aa5772e75f1a775fde7a';
-const build = 17;
+const hash = '5a6f366bb0706ab59b056138f769f2485d6aaec0f05bf5bc7080e0b2f431398a';
+const build = 18;
 const tag = 'v0.1.6-beta.' + build;
 const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
 const mirror = repo + '/releases/download/' + tag + '/' + apk;
@@ -20,19 +20,25 @@ if (bundle && createHash('sha256').update(read(source)).digest('hex') !== hash) 
   throw Error('APK does not match release');
 }
 const fields = {
+  MODEL_LIST:JSON.stringify(read('website/models.tsv','utf8').trim().split(/\r?\n/).map(row => {
+    const [support, detail, names] = row.split('\t');
+    if (!support || !detail || !names) throw Error('Invalid device entry');
+    return [support,detail,names.split('|')];
+  })).replaceAll('<','\\u003c'),
   HOME:home, SOURCE:repo,
   REPORT:repo + '/issues/new?template=device-report.yml',
   IOS:repo + '/tree/main/ios',
   WINDOWS:repo + '/tree/main/windows',
   RELEASE:repo + '/releases/tag/' + tag,
   APK_FILE:apk,
-  APK_LABEL:'Build ' + build + ' · 3.22 MB',
+  APK_LABEL:'Build ' + build + ' · 3.25 MB',
   APK:bundle ? apk : mirror,
   BACKUP:bundle ? '<a href="'+mirror+'">GitHub mirror</a>' : ''
 };
 for (const file of ['brand.svg','buds.webp','buds-small.webp','tuning.webp','transfer.webp','style.css','app.js','share.jpg']) {
   copy('website/'+file,'dist/'+file);
 }
+copy('website/models.js','dist/models.js');
 copy('android/app/src/main/res/font/manrope.ttf','dist/manrope.ttf');
 copy('android/app/src/main/res/raw/manrope_license.txt','dist/manrope-license.txt');
 cpSync('website/player','dist/player',{recursive:true});

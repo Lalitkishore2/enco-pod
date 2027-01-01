@@ -1,6 +1,6 @@
 # Android app content review
 
-These draft answers cover the offline build 17 **play** bundle. Check them against the final upload and Console questionnaire. The public [Android policy](https://lalitkishore2.github.io/enco-pod/privacy/) and the offline Setup screen use [one source](../android/app/src/main/res/raw/privacy.txt). The direct APK's opt-out update checker is excluded from the Play bundle. The public support email is pending.
+These draft answers cover the offline build 18 **play** bundle. Check them against the final upload and Console questionnaire. The public [Android policy](https://lalitkishore2.github.io/enco-pod/privacy/) and the offline Setup screen use [one source](../android/app/src/main/res/raw/privacy.txt). The direct APK's opt-out update checker is excluded from the Play bundle. The public support email is pending.
 
 ## Access and data
 
