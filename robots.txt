@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lalitkishore2.github.io/enco-pod/sitemap.xml
