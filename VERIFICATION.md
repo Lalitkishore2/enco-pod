@@ -1,6 +1,36 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 10
+## Current Android build 11
+
+The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.11) uses package `dev.encopod`, version code 11, minimum SDK 28 and target SDK 36. The 3,105,952-byte file has SHA-256 `325185132b4c37d789a170cf95583626d6359fc218678a49390d7d03ba2ef852`. The v2 signing certificate matches build 10.
+
+| Test | Result |
+| --- | --- |
+| Android unit tests and lint | 127 unit tests passed. Release lint reported zero errors and ten dependency updates. |
+| Android emulator | Android 15 and 16 each passed 48 routine checks, with 28 EQ readbacks per OS. The additional Bluetooth permission test passed separately on Android 16. |
+| Picker and switch | With the old headset offline, opening the picker started a foreground service in build 10. Build 11 kept the session count at zero until selection. Selecting the active headset showed the correct media controls. |
+| First Nearby devices grant | The original app could keep the active headset address masked until the system media route changed. The new test reproduced the failure, then passed after a route refresh. The normal permission dialog and first headset tap also worked. |
+| Multiple devices | The signed build retained the headset selection on Android 16 and the Cinema draft on Android 15 during in-place upgrades from build 10. Eight alternating headset and speaker selections kept the same process. Only the active media output had controls. The active speaker could not enable Live Listen. A missing battery reading showed a fallback message. |
+| Recovery | An intentionally induced exception in the debug app paused automatic reconnection. The local note appeared in Diagnostics. Clearing it and retrying restored the headset controls. This does not cover native crashes or Android terminating a process without a Java exception. |
+| Web | All 23 site and web player tests passed. The online privacy page matches the app. |
+
+The signed app stayed open throughout the simulated switching tests. The exact crash reported on a physical phone remains unconfirmed. The switching and permission problems were reproduced independently. No phone crash log was available.
+
+## Repeating the Bluetooth picker check
+
+Use a dedicated Android 16 emulator with Bluetooth enabled. The checks used [Bumble Android netsim transport](https://google.github.io/bumble/transports/android_emulator.html) with SBC sinks and no speaker output on the host. Pair two simulated Classic A2DP headsets and one speaker in Android settings. Set the first headset as the active media output. For this test the headset labels were Sesh ANC and Other buds, and the speaker was Room speaker.
+
+1. Grant Nearby devices. Choose the active headset in the app. Check for the media keys and the **Audio connected** status.
+2. Select the second headset in the app and take it offline. Wait for **Disconnected** before opening **Switch audio device**. The app should keep the previous connection stopped while the list is open.
+3. Choose Sesh ANC. Check that its name appears with the playback controls. Choose the speaker while the headset remains the active system output. The app should ask for the matching media output and hide the playback keys.
+4. Switch back and forth and check the process stays alive. Change the Android media route to the speaker and verify that only the selected output gets controls.
+5. For error recovery, use a disposable debug install. Induce a controlled process exception with a device selected, reopen, review **Setup → Diagnostics**, clear the error and use **Retry connection**. Automatic retries should remain paused until an explicit action.
+
+These virtual devices exercise Android pairing, the Bluetooth profile service and the audio route. They do not run any branded headset firmware or OxygenOS.
+
+The additional permission regression uses the dedicated emulator above. Begin with Nearby devices denied to the debug app and the simulated Sesh ANC selected in Android. Run AndroidJUnitRunner with `-e class dev.encopod.BluetoothGrantDeviceTest -e virtualBluetooth true`. The test grants Nearby devices to the debug app. The ordinary suite skips this check unless the virtual Bluetooth fixture is explicitly enabled.
+
+## Earlier Android build 10
 
 The [signed Android update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.10) has package ID `dev.encopod`, version code 10, minimum SDK 28 and target SDK 36. The APK is 3,089,408 bytes with SHA-256 `e54f45b8bcc59d86c9de80d8d23815a6228c41b24055f12613e881b23998216f`. Its v2 signature uses the [same certificate](SECURITY.md) as build 9.
 

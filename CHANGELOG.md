@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.1.6 beta · Android build 11
+
+The [signed Android update](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.11/Enco-Pod-0.1.6-beta-11.apk) installs over build 10.
+
+- Opening the picker now leaves an offline headset disconnected. The app ignores older connection requests and callbacks when you switch devices.
+- Enco Pod refreshes the media route if Android still hides its address immediately after granting Nearby devices. It continues to require a matching address before enabling playback controls.
+- If Android cannot provide a device name, audio output or home screen widget, the affected feature can stay unavailable while the app continues running.
+- An unexpected app error with a device selected pauses automatic reconnect. **Setup → Diagnostics** lets you review, copy or clear one local error note. Tap **Retry connection** on the Buds tab when ready.
+
+See [Bluetooth verification](VERIFICATION.md) for the Android 16 tests and limitations.
+
 ## 0.1.6 beta · Android build 10
 
 The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.10/Enco-Pod-0.1.6-beta-10.apk) installs over build 9.
