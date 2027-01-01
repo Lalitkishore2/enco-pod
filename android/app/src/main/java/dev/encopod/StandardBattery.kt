@@ -110,7 +110,7 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
     var refresh by remember(address) { mutableIntStateOf(0) }
     val profile = remember(pair,ready) { if (ready) pair?.hardware else null }
     var initial by remember(pair,ready) { mutableStateOf<HardwareResult?>(null) }
-    LifecycleResumeEffect(address,profile,refresh) {
+    LifecycleResumeEffect(address to ready,profile,refresh) {
         val check = scope.launch {
             if (address == null) return@launch
             initial=null
@@ -118,7 +118,7 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
             while (isActive && address == context.selected && address == ListeningSession.address) {
                 busy = true
                 try {
-                    val full=first && profile!=null && profile.brand!="Skullcandy"
+                    val full=first && profile?.supportsSettings==true
                     val result = if (profile != null && pair != null) {
                         try { context.readHardware(pair,profile,null,batteryOnly=!full) }
                         catch (e: CancellationException) { throw e }
@@ -126,6 +126,12 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
                     } else null
                     if (full) initial=result
                     var cells=result?.reply?.battery.orEmpty()
+                    // Skullcandy uses a separate exchange for battery. Show controls immediately.
+                    if (first && profile?.brand=="Skullcandy" && pair!=null && result?.reason==null) {
+                        cells=try { context.readHardware(pair,profile,null,batteryOnly=true).reply.battery }
+                            catch (e:CancellationException) { throw e }
+                            catch (_:Exception) { emptyMap() }
+                    }
                     if (ready && cells.isEmpty()) cells=context.fastPair(address).cells
                     val level = if (cells.isEmpty()) try { context.batteryLevel(address) }
                         catch (e: CancellationException) { throw e }
@@ -137,11 +143,6 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
                             val current = if (!ready) it else it.withCells(address,cells)
                             if (level == null) current else current.withSystemLevel(address,level)
                         }
-                    }
-                    if (first && profile?.brand=="Skullcandy" && pair!=null && result?.reason==null) {
-                        initial=try { context.readHardware(pair,profile,null) }
-                            catch (e:CancellationException) { throw e }
-                            catch (_:Exception) { HardwareResult() }
                     }
                     first=false
                 } finally { busy = false }
@@ -163,7 +164,7 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
             TextButton({ context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Check in Android settings") }
         }
         if (address!=null && (state.hardwareBattery["Left"]==null || state.hardwareBattery["Right"]==null)) {
-            key(address) { Radar(address,state.audio,state.title,batteryOnly=true) }
+            key(address) { Radar(address,state.audio,state.title,batteryOnly=true,knownCells=state.hardwareBattery) }
         }
     }
     if (pair!=null) key(pair.address,pair.title) { HardwareControls(pair,ready,initial,busy && initial==null) }

@@ -199,7 +199,8 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
     usablePairAddress(selected) && selected.equals(reported,true) && rssi in -127..-1
 
 @SuppressLint("MissingPermission")
-@Composable internal fun Radar(address: String, connected: Boolean, title:String, batteryOnly:Boolean=false) {
+@Composable internal fun Radar(address: String, connected: Boolean, title:String, batteryOnly:Boolean=false,
+                               knownCells:Map<String,Int> = emptyMap()) {
     val context = LocalContext.current
     val scope=rememberCoroutineScope()
     val reports=remember(address,title) { NearbyReports(title) }
@@ -434,7 +435,8 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
             }
         }
     }
-    pairedCells?.let { Label("Last paired report · "+it.label) }
+    pairedCells?.takeUnless { batteryOnly && it.cells.all { (part,level) -> knownCells[part]==level } }
+        ?.let { Label("Last paired report · "+it.label) }
     if (info.isNotEmpty()) Note(info)
     if (locationOff) Action("Location settings") { context.settings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }
     Action(if(scan) "Stop search" else if (batteryOnly) "Scan for battery" else "Search nearby") {

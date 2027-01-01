@@ -49,7 +49,7 @@ internal fun nothingProfile(name: String): HardwareProfile? {
             if (data == null || data.isEmpty() || data.size != 1+data.u(0)*2) return emptyList()
             return List(data.u(0)) { data.u(1+2*it) to data.u(2+2*it) }
         }
-        if (reading) for ((key,level) in entries(request(0xc007))) {
+        if (readBattery) for ((key,level) in entries(request(0xc007))) {
             val label = when (key) { 2 -> "Left"; 3 -> "Right"; 4 -> "Case"; 6 -> "Device"; else -> continue }
             cell(label,level and 127)
         }

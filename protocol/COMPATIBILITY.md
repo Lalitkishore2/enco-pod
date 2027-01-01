@@ -8,7 +8,7 @@ The selected Bluetooth address owns its phone EQ, A/B history, custom curve draf
 
 ### Android hardware controls
 
-In **Buds**, choose the paired headset Android uses for media. End any call. Build 16 checks for settings automatically on supported models. If necessary, close the manufacturer's app so it releases its Bluetooth connection and use **Read earbud settings** or **Refresh earbud settings**. A service lookup, several battery sources and a settings read can take a few seconds each.
+In **Buds**, choose the paired headset Android uses for media. End any call. Build 17 checks for settings automatically on supported models. Battery-only profiles skip the settings panel. If necessary, close the manufacturer's app so it releases its Bluetooth connection and use **Read earbud settings** or **Refresh earbud settings**. A service lookup, several battery sources and a settings read can take a few seconds each.
 
 | Family and example names | What the beta can read or change | Extra checks |
 | --- | --- | --- |
@@ -17,7 +17,9 @@ In **Buds**, choose the paired headset Android uses for media. End any call. Bui
 | boAt Nirvana Crystl, Ion, Ion ANC, Ion ANC Pro, Iris, Rockerz 150 Pro, 255 ANC, Trinity Gen 2 and Trinity Grande | Battery plus a model-specific subset of ANC, ambient, in-ear detection, dual connection and spatial audio | WuQi service, valid battery response, checksum, supported status and matching readback |
 | boAt Airdopes Flex 454 ANC, Nirvana 525ANC, Lucid, Space, Rockerz 255 Pro+, 330 Pro, 333 and 333 Pro | Primary bud or headset level and, when available on true wireless pairs, case battery | Airoha protocol and matching component replies. Rockerz 518 keeps phone controls |
 | AirPods and Noise | Phone tools. Approximate AirPods battery on a manual scan and links to Noise Audio on supported Master Buds | No proprietary settings writes. A private address can belong to another person |
-| OnePlus Buds 3 / 4, Nord Buds and selected OPPO Enco models | Battery, noise, factory EQ, Game mode, wear detection and dual connection according to model | Product ID, capability bits, per-model settings, matching command and sequence |
+| OnePlus Nord Buds 3r | Battery, Balanced / Bass / Serenade EQ, Game mode, dual connection and 3D audio | No ANC or wear controls. A single awake earbud can report its level |
+| OnePlus Nord Buds 4 | Battery, Balanced / Serenade / Bass Mode EQ, noise control, Game mode, dual connection, wear detection, 3D audio and BassWave | Independent status checks. Phone and player support affect the 3D effect |
+| Other OnePlus Buds 3 / 4, Nord Buds and selected OPPO Enco models | Battery, noise, factory EQ, Game mode, wear detection and dual connection according to model | [Model checks and fallback](BATTERY-FIND.md#settings-in-build-17), capability bits, valid live state, matching command and sequence |
 | Nothing Ear and CMF Buds families with checksummed replies | Battery, noise strength and transparency, Game mode and wear detection | Product ID, frame sequence, response code and checksum |
 | Huawei FreeBuds, FreeLace Pro 2, FreeClip and FreeArc selections | Battery, plus noise control on models that report the two-byte mode | Packet integrity and tag lengths. Legacy one-byte noise commands are excluded |
 | Sony WF / WH, LinkBuds and selected WI models | Device or component battery, noise control | Negotiated protocol version, advertised functions and recognized status layout |

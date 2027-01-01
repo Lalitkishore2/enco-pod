@@ -23,7 +23,7 @@ internal fun sonyProfile(name: String): HardwareProfile? {
         val step = if (v2) 2 else 1
         if (features.size < 3 || features.size != 3+step*features.u(2)) return@HardwareProfile
         val functions = (3 until features.size step step).map { features.u(it) }
-        if (reading) {
+        if (readBattery) {
             val sources = if (v2) mapOf(0x21 to 1,0x29 to 9,0x20 to 0,0x28 to 8,0x22 to 2,0x2a to 10)
                 else mapOf(0x15 to 1,0x11 to 0,0x18 to 2)
             val seen = mutableSetOf<Int>()

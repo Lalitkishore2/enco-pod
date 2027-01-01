@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · Android build 17
+
+- [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-17.apk) or choose **Setup → App updates → Check now**. Install over your earlier signed beta to keep your preferences.
+- Fixed settings detection for **OnePlus Nord Buds 3r** and **Nord Buds 4** on recognized firmware that skips a model query. In **Buds**, look for Earbud EQ, Game mode, dual connection and 3D audio. Nord Buds 4 can also report noise control, in-ear detection and BassWave.
+- A missing noise reply no longer prevents the other OnePlus settings from loading. Each change requires a fresh device reading and a check of the resulting value. A refused change leaves unrelated controls available.
+- Sesh ANC loads controls before checking battery. Manual refresh can skip the separate battery request on supported Huawei, Nothing, CMF, Sony and Bose models. Battery-only profiles skip the settings panel.
+- See [what each model supports](protocol/COMPATIBILITY.md#android-hardware-controls) and [how this build was tested](VERIFICATION.md). Hardware settings depend on the replies from your firmware.
+
 ## 0.1.6 beta · Android build 16
 
 - [Update your existing installation](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-16.apk) or use **Setup → App updates** from build 15. On Samsung phones that block external installers, the [web player](https://lalitkishore2.github.io/enco-pod/player/) works without an APK.

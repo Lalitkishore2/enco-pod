@@ -181,14 +181,14 @@ class MultiBrandTest {
         assertEquals(3,packets.size)
     }
 
-    @Test fun nord4SilentIdAllowsOnlyCorrelatedBatteryWithMatchingSignature() {
+    @Test fun nord4BatteryRefreshStopsAfterCorrelatedBatteryWithMatchingSignature() {
         val hello="aa100000008101090000ff77d0ab4514028e"
         val battery="aa0f00000681030800000302da016403ff"
         val model="OnePlus Nord Buds 4"
         val profile=hardwareProfile(model)!!
         val stream=java.io.PipedInputStream()
         java.io.PipedOutputStream(stream).use { out ->
-            val wire=BudWire(DataInputStream(stream),null) {
+            val wire=BudWire(DataInputStream(stream),null,batteryOnly=true) {
                 packets.add(it)
                 when (it.le(4)) {
                     0x0100 -> out.write(hexBytes(hello))
@@ -210,7 +210,7 @@ class MultiBrandTest {
         assertTrue(run(model,hello.replace("ff77","fe77")).empty)
         assertEquals(2,packets.size)
         assertTrue(run(model,hello,BudChange(BudControl(GAME,offOn,0),1)).empty)
-        assertEquals(2,packets.size)
+        assertEquals(listOf(0x100,0x103,0x106),packets.map { it.le(4) })
     }
 
     @Test fun heyMelodyChecksModelCapabilityAndModelSpecificPresetIndex() {
@@ -284,6 +284,37 @@ class MultiBrandTest {
         assertEquals(1,packets.size)
         val other = "055b0a00000a0600414231353638 055d0500d60c000100"
         assertEquals(mapOf("Right" to 60,"Left" to 0),read(first+other+box.replace("33","00")))
+    }
+
+    @Test fun deviceRefreshCanBypassANonresponsiveBatteryQuery() {
+        val profile=hardwareProfile("HUAWEI FreeBuds 5i")!!
+        val input=hexBytes("5A 00 07 00 2B 2A 01 02 02 02 53 11").inputStream()
+        val wire=BudWire(DataInputStream(input),null,settingsOnly=true) { packets.add(it) }
+        val result=profile.run(wire,profile.services.first())
+        assertEquals("Awareness",result.controls.single().current)
+        assertEquals(0x2a2b,packets.single().le(4))
+        assertTrue(result.battery.isEmpty())
+    }
+
+    @Test fun failedSettingDoesNotInventAStateOrEraseOtherRows() {
+        val game=BudControl(GAME,offOn,0)
+        val noise=BudControl(NOISE,listOf("Off","ANC","Transparency"),1)
+        val old=BudReply(listOf(game,noise),mapOf("Left" to 63))
+        val change=BudChange(game,1)
+        val uncertain=old.afterChange(change,BudReply(issue="Refused"))
+        assertEquals(listOf(noise),uncertain.controls)
+        assertEquals(63,uncertain.battery["Left"])
+        assertFalse(uncertain.confirmed)
+        val next=old.afterChange(change,BudReply(listOf(game.copy(selected=1)),confirmed=true))
+        assertEquals(listOf("On","ANC"),next.controls.map { it.current })
+        assertTrue(next.confirmed)
+    }
+
+    @Test fun batteryOnlyProfilesDoNotPromiseHardwareSettings() {
+        for (device in listOf("boAt Airdopes Flex 454 ANC","HUAWEI FreeClip"))
+            assertFalse(hardwareProfile(device)!!.supportsSettings)
+        for (device in listOf("boAt Nirvana Ion ANC","HUAWEI FreeBuds 5i","Sesh ANC","Galaxy Buds2 Pro"))
+            assertTrue(hardwareProfile(device)!!.supportsSettings)
     }
 
     @Test fun huaweiBatteryAndNoiseMatchIndependentFrames() {

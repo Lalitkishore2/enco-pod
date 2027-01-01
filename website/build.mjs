@@ -10,8 +10,8 @@ if (!/^https:\/\/[a-z0-9.-]+(\/[a-z0-9_-]+)*$/i.test(home)) throw Error('Invalid
 const output = resolve('dist');
 const bundle = process.argv.includes('--bundle');
 mkdirSync(output, {recursive:true});
-const hash = 'f33e4e089de35001567e4be938a754936e3bea19a2769746f296b7ee92c87805';
-const build = 16;
+const hash = '005d66121c337c51018f05f83126b8b25c8003358db5aa5772e75f1a775fde7a';
+const build = 17;
 const tag = 'v0.1.6-beta.' + build;
 const apk = 'Enco-Pod-0.1.6-beta-' + build + '.apk';
 const mirror = repo + '/releases/download/' + tag + '/' + apk;
@@ -26,7 +26,7 @@ const fields = {
   WINDOWS:repo + '/tree/main/windows',
   RELEASE:repo + '/releases/tag/' + tag,
   APK_FILE:apk,
-  APK_LABEL:'Build ' + build + ' · 3.20 MB',
+  APK_LABEL:'Build ' + build + ' · 3.22 MB',
   APK:bundle ? apk : mirror,
   BACKUP:bundle ? '<a href="'+mirror+'">GitHub mirror</a>' : ''
 };

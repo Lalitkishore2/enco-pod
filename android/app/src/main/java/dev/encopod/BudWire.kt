@@ -17,14 +17,26 @@ internal data class BudChange(val before: BudControl, val index: Int)
 internal data class BudReply(
     val controls: List<BudControl> = emptyList(),
     val battery: Map<String,Int> = emptyMap(),
-    val confirmed: Boolean = false
+    val confirmed: Boolean = false,
+    val issue: String? = null,
+    val writeAttempted: Boolean = false
 ) {
     val empty get() = controls.isEmpty() && battery.isEmpty()
+
+    // A write usually reads back just one setting. Never guess its new value from the tap.
+    fun afterChange(change: BudChange, next: BudReply): BudReply = next.copy(
+        controls = controls.mapNotNull { old ->
+            next.controls.singleOrNull { it.title == old.title }
+                ?: old.takeUnless { it.title == change.before.title }
+        },
+        battery = next.battery.ifEmpty { battery }
+    )
 }
 
 internal class HardwareProfile(
     val brand: String,
     vararg ids: UUID,
+    val supportsSettings: Boolean = true,
     val exchange: BudWire.(UUID) -> Unit
 ) {
     val services = ids.toList()
@@ -78,15 +90,29 @@ internal class BudWire(
     val input: DataInputStream,
     private val change: BudChange?,
     val batteryOnly: Boolean = false,
+    // A live transport can wait for an outstanding reply. Buffered replays have no producer.
+    val pause: ((Long) -> Unit)? = null,
+    val settingsOnly: Boolean = false,
     val send: (ByteArray) -> Unit
 ) {
     private val cells = linkedMapOf<String,Int>()
     private val observed = linkedMapOf<String,BudControl>()
     private var requested = false
+    var issue: String? = null
     val reading get() = change == null
+    val readBattery get() = reading && !settingsOnly
     fun wants(title: String) = !batteryOnly && (reading || change?.before?.title == title)
     val reply get() = BudReply(observed.values.toList(),cells.toMap(),
-        requested && change != null && observed[change.before.title] == change.before.copy(selected = change.index))
+        requested && change != null && observed[change.before.title] == change.before.copy(selected = change.index),
+        issue, writeAttempted=requested)
+
+    fun rejectIdentity() {
+        cells.clear()
+        observed.clear()
+        requested = false
+        issue = "The model reply didn’t match this profile. No controls are available for this connection."
+        throw IOException("Unexpected model")
+    }
 
     fun cell(label: String, level: Int?) {
         if (level != null && level in 0..100) cells[label] = level

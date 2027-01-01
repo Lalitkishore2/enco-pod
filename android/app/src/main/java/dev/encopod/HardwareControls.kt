@@ -26,7 +26,8 @@ private val controlSocket = Mutex()
 
 @SuppressLint("MissingPermission")
 internal suspend fun Context.readHardware(
-    pair: PairedOutput, profile: HardwareProfile, change: BudChange?, batteryOnly: Boolean = false
+    pair: PairedOutput, profile: HardwareProfile, change: BudChange?, batteryOnly: Boolean = false,
+    settingsOnly: Boolean = false
 ): HardwareResult = controlSocket.withLock { withContext(Dispatchers.IO) {
     val operation = currentCoroutineContext()
     fun ready() = operation.isActive && selected == pair.address && ListeningSession.address == pair.address &&
@@ -46,13 +47,15 @@ internal suspend fun Context.readHardware(
         ?: return@withContext HardwareResult(reason="Android didn’t list a compatible control service. Phone EQ and playback are still available.")
 
     val socket = device.createRfcommSocketToServiceRecord(service)
-    var result = BudReply()
+    var result = BudReply(issue="Couldn’t open the settings connection. Close other earbud apps and retry.")
     coroutineScope {
         val io = launch(Dispatchers.IO) {
             try {
                 socket.connect()
                 val out = socket.outputStream
-                val wire = BudWire(DataInputStream(socket.inputStream.buffered()),change,batteryOnly) {
+                val wire = BudWire(DataInputStream(socket.inputStream.buffered()),change,batteryOnly,
+                    pause = { millis -> ensureActive(); Thread.sleep(millis); ensureActive() },
+                    settingsOnly = settingsOnly) {
                     ensureActive()
                     check(ready() && device.bondState == BluetoothDevice.BOND_BONDED)
                     out.write(it)
@@ -61,19 +64,25 @@ internal suspend fun Context.readHardware(
                 result = profile.run(wire,service)
             } catch (_: java.io.IOException) {
                 // The system or another companion may hold the serial connection.
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: RuntimeException) {
-                result = BudReply()
+                result = BudReply(issue="The settings connection changed. Refresh before trying again.")
             }
         }
         try { withTimeoutOrNull(if (batteryOnly) 4000L else 9000L) { io.join() } }
-        finally { runCatching { socket.close() } }
+        finally {
+            io.cancel()
+            runCatching { socket.close() }
+        }
     }
-    if (ready()) HardwareResult(result) else lost
+    if (ready()) HardwareResult(result,result.issue) else lost
 } }
 
 @Composable
 internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: HardwareResult?, loading: Boolean) {
     val profile = remember(pair) { pair.hardware } ?: return
+    if (!profile.supportsSettings) return
     Panel {
         Label("${profile.brand} settings · Beta")
         if (pair.title.lowercase().removePrefix("skullcandy ") == "sesh anc") {
@@ -100,7 +109,7 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
             if (job != null) return
             message = null
             job = scope.launch {
-                val result = try { context.readHardware(pair,profile,change) }
+                val result = try { context.readHardware(pair,profile,change,settingsOnly=change==null) }
                     catch (e: CancellationException) { throw e }
                     catch (_: Exception) { HardwareResult() }
                 ensureActive()
@@ -108,13 +117,10 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
                 if (reply.battery.isNotEmpty() && context.selected == pair.address) {
                     BudsLink.status.update { it.withCells(pair.address,reply.battery) }
                 }
-                state = if (change == null || result.reason != null) reply else state.copy(
-                    controls = state.controls.mapNotNull { old ->
-                        if (old.title == change.before.title) reply.controls.singleOrNull() else old
-                    }
-                )
+                state = if (change == null || result.reason != null && !reply.writeAttempted) reply
+                    else state.afterChange(change,reply)
                 message = result.reason ?: when {
-                    change != null && reply.confirmed -> "Confirmed by the device."
+                    change != null && reply.confirmed -> "${change.before.title} · ${change.before.options[change.index]} confirmed by the device."
                     change != null -> "Change unconfirmed. Refresh before trying again."
                     reply.empty -> "No compatible reply. Close other earbud apps and try again. Phone controls still work."
                     reply.controls.isEmpty() -> "This device reported battery only. Use phone EQ below."
@@ -135,7 +141,10 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
                     if (next != control.selected) refresh(BudChange(control,next))
                 }
             }
-            if (state.controls.isNotEmpty()) Note("These settings change the device and may play a voice prompt. Refresh after using its buttons.")
+            if (state.controls.isNotEmpty()) {
+                Note("These settings change the device and may play a voice prompt. Refresh after using its buttons.")
+                if (state.controls.any { it.title=="3D audio" }) Note("The 3D audio effect also depends on your phone and player.")
+            }
             else if (message == null && state.battery.isNotEmpty())
                 Note("Battery reported. This connection didn’t confirm any controls. Use Phone EQ below.")
             else if (message == null) Note(if (initial!=null)

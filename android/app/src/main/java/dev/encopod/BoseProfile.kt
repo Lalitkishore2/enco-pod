@@ -28,7 +28,7 @@ internal fun boseProfile(name: String): HardwareProfile? {
         if (info.size < 2) return@HardwareProfile
         val product = info.u(0)*256 + info.u(1)
         if (product !in products) return@HardwareProfile
-        if (reading) bose(2,2)?.let { levels ->
+        if (readBattery) bose(2,2)?.let { levels ->
             if (levels.size in 1..3) cell("Device",levels.u(0))
             else if (levels.size % 4 == 0) for (i in levels.indices step 4) {
                 val label = listOf("Device","Right","Left","Case").getOrNull(levels.u(i+3)) ?: continue

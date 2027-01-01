@@ -13,8 +13,8 @@ private val huaweiBattery = setOf("freebuds se","freebuds se 2","freebuds se 3",
 internal fun huaweiProfile(name: String): HardwareProfile? {
     val model = name.removePrefix("huawei ")
     if (model !in huaweiAnc && model !in huaweiBattery) return null
-    return HardwareProfile("Huawei",serialPort) {
-        if (reading) {
+    return HardwareProfile("Huawei",serialPort,supportsSettings=model in huaweiAnc) {
+        if (readBattery) {
             val status = huaweiGet(1,8,bytes(1,0,2,0,3,0))
             val parts = status[2]
             if (parts != null && parts.size in 2..3) {

@@ -10,7 +10,7 @@ internal fun boatProfile(name:String):HardwareProfile? {
     when (model) {
         "airdopes flex 454 anc","nirvana 525anc","nirvana lucid","nirvana space",
         "rockerz 255 pro+","rockerz 330 pro","rockerz 333","rockerz 333 pro" ->
-            return HardwareProfile("boAt",UUID.fromString("00000000-0000-0000-0099-aabbccddeeff")) {
+            return HardwareProfile("boAt",UUID.fromString("00000000-0000-0000-0099-aabbccddeeff"),supportsSettings=false) {
                 if (reading) SkullLink(input,send).battery(::cell,neckband)
             }
         "nirvana crystl","nirvana ion","nirvana ion anc","nirvana ion anc pro","nirvana iris",

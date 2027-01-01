@@ -1,6 +1,28 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 16
+## Current Android build 17
+
+The [signed update](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.17) is 3,221,320 bytes. SHA-256 is `005d66121c337c51018f05f83126b8b25c8003358db5aa5772e75f1a775fde7a`. APK Signature Scheme v2 verified against the existing release certificate. The application ID is `dev.encopod`, version 0.1.6-beta, code 17, min SDK 28 and target SDK 36. The list of Android permissions matches build 16.
+
+| Check | Result |
+| --- | --- |
+| Android host checks | 179 tests passed with no skips, including 10 OnePlus/OPPO settings tests and 20 multibrand tests. Release lint reported zero errors and ten Gradle dependency warnings. |
+| Release files | The signed offline bundle passed signature, permission and 16 KB native alignment checks. Ten configuration splits passed across API 28 to 36. No Play submission. |
+| Android 15 | All 23 setup and multibrand UI checks passed. The signed APK upgraded from build 16 to 17 and retained the selected AirPods Pro test entry. This checks the saved selection only. |
+| Android 16 UI | The first run had 55 passes, two opt-in Bluetooth checks skipped and one six-second timeout waiting for app choices in a custom EQ rule. The timeout repeated in isolation. After an emulator restart all 23 setup and device UI tests passed without code changes. The signed APK also saved and removed built-in and custom EQ rules for the emulator Clock app. The initial timing issue remains unexplained. |
+| Android 16 Bluetooth checks | The first virtual link did not reach the active media state. After re-pairing a fresh simulated Sesh ANC, the initial Bluetooth permission test passed. The separate audio test and SBC analysis passed for all 12 bursts through shared EQ, player EQ and both compatibility modes. All 58 instrumentation cases passed across these runs. |
+| Phone EQ signal | On the virtual Bluetooth output, shared and player EQ each measured +11.99 dB and -11.99 dB of low versus high contrast for opposite curves, with flat at 0.00 dB. Compatibility paths produced at least 15 dB contrast in both directions. This verifies processing in the test stream. A particular phone or music player can bypass Android effects. |
+| Upgrade on Android 16 | In the Android emulator, the release APK upgraded build 16 in place and kept the selected Nord Buds 4. Both versions used the same simulated A2DP and RFCOMM device. Build 16 displayed both batteries at 100% and no controls. Build 17 displayed noise control, Earbud EQ, in-ear detection, dual connection, 3D audio, BassWave and Game mode. |
+| Nord Buds 4 | Switched ANC to Transparency, selected Bass Mode, toggled Game mode, in-ear detection, dual connection, 3D audio and BassWave. All seven changes produced one write each with matching reads. A repeat refresh with the noise response suppressed left the other six controls available. |
+| Nord Buds 3r | On build 16 the trace stopped after the unanswered product query. The settings card displayed "No settings reported". On build 17 the same peer returned only R 100% and exposed four controls. Selecting Serenade and toggling Game mode, dual connection and 3D audio each produced a single write with a matching readback. No ANC or in-ear control appeared. |
+| Other simulated Android 16 headsets | Sesh ANC loaded controls before battery. Stay-Aware, Game mode and Movie were confirmed. Galaxy Buds2 Pro returned Ambient, Game mode and Treble boost after the respective changes. Both displayed the three reported levels. |
+| Missing battery reply | On FreeBuds 5i, deliberately ignoring the battery request prevented the initial automatic read. **Read earbud settings** loaded noise controls without repeating that battery request. Awareness was confirmed and remained selected after restoring the three battery levels. |
+| Physical OPPO Enco Buds3 Pro+ | A direct Windows read and a second read from the signed Android 16 app through a local read-only Bluetooth relay returned the same earbud percentages, active EQ, noise setting, Game mode and dual connection on firmware 110.110.100. Touch, hold and custom preset replies were received. No device setting was written. The Android audio endpoint was simulated. |
+| Other platforms | All 29 player and site checks and 15 Windows name and routing tests passed. The iOS validator checked Swift syntax, scheme, target files, privacy descriptions and EQ parity. An Xcode build and physical device tests remain outstanding. |
+
+The five simulated headsets use synthetic replies based on the [documented model profiles](protocol/BATTERY-FIND.md#settings-in-build-17). Simulations check routing, command bytes, state and UI. They cannot verify acoustic effects, wear sensors or the firmware installed on a physical pair.
+
+## Android build 16
 
 The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.16) is 3,204,936 bytes. SHA-256 is `f33e4e089de35001567e4be938a754936e3bea19a2769746f296b7ee92c87805`. The package is `dev.encopod`, version 0.1.6-beta, code 16, min SDK 28 and target SDK 36. APK Signature Scheme v2 verification passed with the existing release certificate. The manifest permission list is unchanged from build 15.
 

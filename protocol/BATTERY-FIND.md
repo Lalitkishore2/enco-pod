@@ -1,13 +1,22 @@
 # Bluetooth battery and Find on Android
 
-Build 16 covers Android 9 through 16. See [test results](../VERIFICATION.md) for the distinction between physical devices and simulated replies.
+Build 17 covers Android 9 through 16. See [test results](../VERIFICATION.md) for the distinction between physical devices and simulated replies.
 
-## New in build 16
+## Settings in build 17
+
+Some firmware answers a feature request but never answers the product ID request. In the pinned [community model reports](https://github.com/spizganed/QuickBuds/blob/55cf5122086af59b6edc53b8bb29be1e088d6a5e/docs/model-facts.json), 17 Nord Buds 3r and 11 Nord Buds 4 connection entries under their exact Bluetooth names include battery and switch replies without a product ID. These are connection records, not independent device tests. See also the [protocol notes](https://github.com/spizganed/QuickBuds/blob/55cf5122086af59b6edc53b8bb29be1e088d6a5e/docs/OPPO-PROTOCOL.md).
+
+- A returned product ID must match. For a missing ID, the [reader](../android/app/src/main/java/dev/encopod/HeyProfile.kt) requires a recognized name, advertised service, matching capability bytes and live component battery on the same connection. The fallback covers Nord Buds 3r, 4 and 2r, Enco Buds2 Pro, Buds3 Pro, Air3i and Air5. A different ID, error status or unknown signature cannot enable this fallback.
+- Missing optional replies have independent time limits. A settings refresh can skip a separate battery request where the protocol allows it. The app ignores unrelated pushes and requires matching command and sequence numbers.
+- The app asks for supported switches together and checks each reported value. Game mode uses switch `06` or `28` (hex) according to the feature bits. On the Nord 4 a noise report can use two bytes even though selecting the parent mode only requires a one-byte mask.
+- Each change requires the current value to match a fresh read. The app sends the change once and rechecks the state. An acknowledgement alone does not confirm a change. See [regression tests](../android/app/src/test/java/dev/encopod/HeySettingsTest.kt).
+
+## Earlier battery and nearby changes
 
 - On the selected media route the app checks supported controls when the Buds tab resumes. If component readings are missing, it also checks for the [Fast Pair Message Stream](https://developers.google.com/nearby/fast-pair/specifications/extensions/deviceinformation) on the bonded device. This is a read-only stream. Android or a different companion may already own it. The standard service and Android reports remain available.
 - **Scan for battery** and **Search nearby** can receive [Fast Pair and Apple advertisements](BATTERY-ADS-16.md) even on a Classic audio route. Private advertisers with a matching name or eligible Apple model appear separately. Only a paired address or the current address reported directly by that pair can supply the paired scan result. Signal strength expires after 4.5 seconds. The same limit applies independently to a possible match’s battery. An unverified result never updates the widget, notifications or device history.
 - [Model notes and sources](MULTIBRAND-16.md) cover the Nord 4, Galaxy Buds, Noise and boAt. The [boAt profile](../android/app/src/main/java/dev/encopod/BoatProfile.kt) uses the [wire format](https://github.com/Omega-Destroyer/PairFree/blob/67877f47ebce79ce2893799384f36ee48eb0e36e/docs/boat/PROTOCOL.md) and [model catalog](https://github.com/Omega-Destroyer/PairFree/blob/67877f47ebce79ce2893799384f36ee48eb0e36e/data/boat/commands.json). WuQi reads use group 1, followed by the command. The battery request is pinned byte for byte in the tests. The beta exposes a setting only after a valid battery handshake and a recognized current value. A change requires a fresh matching state and a confirming read. Airoha support here is limited to battery reads.
-- The exact **OnePlus Nord Buds 4** name, service and observed eight-byte feature signature allow a battery-only fallback if product ID stays silent for 450 ms. A malformed reply, different product or error status cannot authorize the fallback. Missing ID never enables settings changes.
+- Build 16 limited the silent-ID fallback to Nord Buds 4 battery. Build 17 supersedes that restriction as described above.
 
 ## Battery sources
 
