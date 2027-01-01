@@ -1063,18 +1063,23 @@ class Flyout(Glass):
                     self.mic.addItem(port.name, port.id)
             self.earbud_mic = earbud_mics[0] if len(earbud_mics) == 1 else None
             if self.mic.count():
-                self.mic.setCurrentIndex(max(0, self.mic.findData(selected)))
-            live = bool(
-                device
-                and any(not p.capture and device.matches(p.id, p.name) for p in ports)
-            )
-            if self.state.connected and not live:
-                self.current_route.setText(
-                    self.current_route.text()
-                    + "\nChoose a matching playback output in Devices."
+                index = self.mic.findData(selected)
+                if index < 0:
+                    index = self.mic.findData(
+                        defaults.get((1, audio.ERole.eMultimedia))
+                    )
+                self.mic.setCurrentIndex(max(0, index))
+            music = audio.profile_output(ports, device, False) if device else None
+            calls = audio.profile_output(ports, device, True) if device else None
+            if self.state.connected and not music:
+                hint = (
+                    "Only hands-free audio is connected. Connect stereo for Music."
+                    if calls and "hands-free" in calls.name.casefold()
+                    else "Choose a matching playback output in Devices."
                 )
-            self.music.setEnabled(live and self.mic.count() > 0)
-            self.calls.setEnabled(live and self.earbud_mic is not None)
+                self.current_route.setText(self.current_route.text() + "\n" + hint)
+            self.music.setEnabled(music is not None and self.mic.count() > 0)
+            self.calls.setEnabled(calls is not None and self.earbud_mic is not None)
         except audio.ERRORS:
             self.current_route.setText("Windows audio devices are unavailable.")
             self.music.setEnabled(False)

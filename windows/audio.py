@@ -83,21 +83,31 @@ def apply(changes, original):
     return changed
 
 
+def profile_output(ports: list[Port], device: Device, calls: bool) -> Port | None:
+    """Choose a unique endpoint without using a call-only path for music."""
+    outputs = [p for p in ports if not p.capture and device.matches(p.id, p.name)]
+    # A single modern endpoint can switch profiles. Older drivers expose a
+    # separate hands-free endpoint, sometimes even when stereo is disconnected.
+    if calls and len(outputs) == 1:
+        return outputs[0]
+    matched = [p for p in outputs if ("hands-free" in p.name.casefold()) == calls]
+    return matched[0] if len(matched) == 1 else None
+
+
 def use_route(mic_id: str, calls: bool, device: Device):
     ports = routes()
-    outputs = [p for p in ports if not p.capture and device.matches(p.id, p.name)]
+    output = profile_output(ports, device, calls)
+    if output is None:
+        raise OSError(
+            "Select one matching playback output. Music requires a non-hands-free output."
+        )
     inputs = [
         p
         for p in ports
         if p.capture and p.id == mic_id and device.matches(p.id, p.name) == calls
     ]
-    if not outputs or len(inputs) != 1:
+    if len(inputs) != 1:
         raise OSError("Connect your buds and choose an available microphone.")
-    # Older Windows versions enumerate separate render endpoints per codec.
-    matched = [p for p in outputs if ("hands-free" in p.name.casefold()) == calls]
-    if len(outputs) > 1 and len(matched) != 1:
-        raise OSError("Choose a specific Windows playback output in the device menu.")
-    output = (matched or outputs)[0]
     before = defaults()
     if len(before) != len(ROLES) * 2:
         raise OSError("No complete set of Windows audio defaults was available.")

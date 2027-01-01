@@ -519,6 +519,29 @@ class Frames(unittest.TestCase):
             with self.assertRaises(OSError):
                 audio.restore(previous)
 
+    def test_music_does_not_route_to_a_hands_free_only_device(self):
+        for suffix in ("Hands-Free", "Hands-Free AG Audio"):
+            ports = [
+                audio.Port(f"Headset Earphone (TWS i12 {suffix})", "call", False),
+                audio.Port("Microphone", "pc", True),
+            ]
+            with (
+                patch.object(audio, "routes", return_value=ports),
+                patch.object(
+                    audio,
+                    "defaults",
+                    return_value={
+                        (direction, role): "old"
+                        for direction in (0, 1)
+                        for role in audio.ROLES
+                    },
+                ),
+                patch.object(audio, "apply", return_value={}) as apply,
+            ):
+                with self.assertRaisesRegex(OSError, "hands-free"):
+                    audio.use_route("pc", False, winlink.Device(17, True, "TWS i12"))
+                apply.assert_not_called()
+
     def test_sleep_requires_active_media_on_same_endpoint(self):
         player = Mock(ProcessId=77, State=1)
         player.Process.name.return_value = "testplayer.exe"
@@ -900,6 +923,51 @@ class Interface(unittest.TestCase):
             self.assertNotIn("\t", text)
             self.assertLess(menu.sizeHint().width(), 430)
             self.assertNotEqual(choices["out:first"], choices["out:second"])
+
+    def test_music_uses_the_windows_media_mic_before_an_unrelated_headset(self):
+        w = self.window
+        ports = [
+            audio.Port("Headset (Other headphones)", "other", True),
+            audio.Port("Microphone array", "pc", True),
+            audio.Port("Headphones (TWS i12)", "stereo", False),
+        ]
+        with (
+            patch.object(audio, "routes", return_value=ports),
+            patch.object(
+                audio, "defaults", return_value={(1, audio.ERole.eMultimedia): "pc"}
+            ),
+            patch.object(audio, "output_volume", return_value=None),
+        ):
+            w.update_status(Status(winlink.Device(17, True, "TWS i12")))
+            w.tab(1)
+            self.assertEqual(w.mic.currentData(), "pc")
+            w.mic.setCurrentIndex(w.mic.findData("other"))
+            w.update_audio()
+            self.assertEqual(w.mic.currentData(), "other")
+
+    def test_hands_free_only_keeps_calls_and_recovers_when_stereo_appears(self):
+        w = self.window
+        ports = [
+            audio.Port("Headset Earphone (TWS i12 Hands-Free)", "hfp", False),
+            audio.Port("Headset Microphone (TWS i12)", "callMic", True),
+            audio.Port("PC mic", "pc", True),
+        ]
+        with (
+            patch.object(audio, "routes", return_value=ports),
+            patch.object(audio, "defaults", return_value={}),
+            patch.object(audio, "output_volume", return_value=None),
+        ):
+            device = winlink.Device(17, True, "TWS i12")
+            w.update_status(Status(device))
+            w.tab(1)
+            self.assertFalse(w.music.isEnabled())
+            self.assertTrue(w.calls.isEnabled())
+            self.assertIn("hands-free", w.current_route.text())
+            ports.append(audio.Port("Speakers (TWS i12)", "stereo", False))
+            w.update_audio()
+            self.assertTrue(w.music.isEnabled() and w.calls.isEnabled())
+            self.assertEqual(audio.profile_output(ports, device, False).id, "stereo")
+            self.assertEqual(audio.profile_output(ports, device, True).id, "hfp")
 
     def test_unknown_brand_audio_and_timer_use_only_its_own_output(self):
         w = self.window

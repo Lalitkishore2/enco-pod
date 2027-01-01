@@ -62,16 +62,26 @@ class Device:
             and self.name.casefold() == MODEL.casefold()
         )
 
+    @property
+    def endpoint_names(self) -> set[str]:
+        # A Windows profile suffix may also be part of another pair's real name.
+        name = self.name.casefold()
+        return {
+            name,
+            f"{name} stereo",
+            f"{name} hands-free",
+            f"{name} hands-free ag audio",
+        }
+
     def matches(self, endpoint_id: str, title: str) -> bool:
         if not self.connected or self.ambiguous:
             return False
         if self.endpoint:
             return endpoint_id == self.endpoint
         # Match complete Windows label components. “Buds” must not select “Buds Pro”.
-        title, name = title.strip().casefold(), self.name.casefold()
-        return title == name or any(
-            title.endswith(f"({name}{suffix})")
-            for suffix in ("", " stereo", " hands-free", " hands-free ag audio")
+        title = title.strip().casefold()
+        return title == self.name.casefold() or any(
+            title.endswith(f"({name})") for name in self.endpoint_names
         )
 
 
@@ -135,7 +145,7 @@ def selected_pair(key: str) -> Device | None:
     if chosen and any(
         d.address != chosen.address
         and d.connected
-        and d.name.casefold() == chosen.name.casefold()
+        and not d.endpoint_names.isdisjoint(chosen.endpoint_names)
         for d in devices
     ):
         return Device(chosen.address, chosen.connected, chosen.name, ambiguous=True)

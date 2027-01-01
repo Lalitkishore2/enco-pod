@@ -1,4 +1,18 @@
-# Windows 1.4 verification
+# Windows verification
+
+## 0.1.6 beta with multiple connected devices
+
+The offline Windows suite passed 75 tests. New cases cover overlapping device labels, call-only outputs, the return of a stereo route and retaining the user's microphone choice.
+
+On a Windows 11 PC, the app enumerated four connected Bluetooth audio devices. The live monitor switched among their records and back to the supported OPPO pair. Its device-specific controls disappeared on other models. Qualifying outputs also worked through explicit endpoint selection.
+
+Windows accepted a short, low-level signal on three 48 kHz stereo endpoints and one 16 kHz mono hands-free endpoint. All four endpoint meters registered the signal and all four buffers drained. This does not measure the acoustic sound or certify a codec. The call-only device temporarily lost both endpoints and later returned. A cached Bluetooth connection alone cannot prove that audio is available.
+
+Three music profiles and four call profiles selected the expected six Windows defaults per switch. The original playback and capture defaults were verified after every profile. No live conversation or microphone recording was used. The OPPO pair confirmed changes to noise control, a factory EQ preset and game mode, followed by restoration. Saved presets and touch mappings stayed intact.
+
+These are Windows results. They do not establish Android, iOS or other firmware compatibility.
+
+## Earlier Windows 1.4 verification
 
 Ran on Windows 11 x64, build 26300, with Python 3.12.10 in a project-local virtual environment.
 
