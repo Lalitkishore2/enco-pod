@@ -165,6 +165,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
                 if (address != null) {
                     Note("Paired device ending " + address.takeLast(5))
                     if (state.audio) Action("End current session") { BatteryCare.end(context); BudsLink.stop() }
+                    Note("Forgetting removes this device’s phone mix, playback preferences, app rules and history. Saved curves stay in your library.")
                     Action("Forget in Enco Pod") { forget() }
                 }
             }

@@ -28,7 +28,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private const val DRAFT = "curve.draft"
+internal const val DRAFT = "curve.draft"
 private val CurveSaver = Saver<CustomEq,String>(save={ EqShape.encode(it) },restore=EqShape::decode)
 
 @Composable internal fun StudioShortcut(open: () -> Unit) {

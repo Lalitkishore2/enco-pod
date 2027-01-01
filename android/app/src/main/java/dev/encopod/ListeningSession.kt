@@ -162,7 +162,7 @@ object ListeningSession {
         tick = null
         if (!prefs.getBoolean("say", false)) stopSpeech?.invoke()
         limitMessage.value = null
-        val target = address
+        val target = address?.takeIf { it == app.selected }
         val preview = SoundMatchPreview.gains
         val routine = appProfile.value?.gains
         if (target == null || (preview == null && routine==null && !prefs.getBoolean("eq", false))) {
@@ -177,8 +177,8 @@ object ListeningSession {
         val audio = app.mediaManager
         tick = object : Runnable {
             override fun run() {
-                if (this !== tick || address != target) return
-                val available = audio.selectedMediaOutput(target) != null
+                if (this !== tick || address != target || app.selected != target) return
+                val available = audio.musicReady(target)
                 limitMessage.value = if (available) enforceLimit(app) else null
                 main.postDelayed(this, if (available) 450L else 1500L)
             }
@@ -215,9 +215,7 @@ object ListeningSession {
         eqJob = eqWorker.launch {
             val audio = app.mediaManager
             var force = true
-            fun routed() = address == target && runCatching {
-                audio.mode == AudioManager.MODE_NORMAL && audio.selectedMediaOutput(target) != null
-            }.getOrDefault(false)
+            fun routed() = address == target && app.selected == target && audio.musicReady(target)
 
             while (isActive) {
                 val result = if (routed()) {
@@ -243,10 +241,14 @@ object ListeningSession {
                         result?.check == EqCheck.VERIFIED && !(preview && compat)
                     }
                     eqMessage.value = result?.message
-                        ?: "Phone EQ paused. Select this device for media and finish any call."
+                        ?: "Phone EQ paused until music can play on this device."
                 }
                 delay(1500L)
             }
         }
     }
 }
+
+internal fun AudioManager.musicReady(address: String?): Boolean = runCatching {
+    mode == AudioManager.MODE_NORMAL && selectedMediaOutput(address) != null
+}.getOrDefault(false)

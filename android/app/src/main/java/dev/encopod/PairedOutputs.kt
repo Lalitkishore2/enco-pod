@@ -93,11 +93,23 @@ internal fun AudioManager.attachedOutputs(): List<AudioDeviceInfo> = try {
 // request, or system volume change. Normal address checks still apply.
 internal suspend fun Context.refreshGrantedRoute() {
     if (Build.VERSION.SDK_INT < 31 || !hasBluetooth()) return
-    val track = try {
+    fun masked() = runCatching {
         val manager = mediaManager
-        if (manager.mode != AudioManager.MODE_NORMAL || manager.attachedOutputs().none {
-                bluetoothMedia(it.type) && !usablePairAddress(it.address)
-            }) return
+        manager.mode == AudioManager.MODE_NORMAL && manager.attachedOutputs().any {
+            bluetoothMedia(it.type) && !usablePairAddress(it.address)
+        }
+    }.getOrDefault(false)
+    if (!masked()) return
+    refreshAudioPorts()
+    // On Android 16 the first callback can precede the permission update in the audio service.
+    if (masked()) {
+        delay(500)
+        if (hasBluetooth() && masked()) refreshAudioPorts()
+    }
+}
+
+private suspend fun refreshAudioPorts() {
+    val track = try {
         AudioTrack.Builder().setAudioAttributes(mediaMusic)
             .setAudioFormat(AudioFormat.Builder().setSampleRate(48000)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -150,7 +162,13 @@ internal fun OutputPicker(pairs: List<PairedOutput>, address: String?, dismiss: 
                     TextButton({ select(pair.address) },Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f)) {
                             Text(pair.title,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
-                            Text((if(pair.enco) "Enco controls" else if(pair.speaker) "Speaker or stereo" else if(pair.audio) "Bluetooth audio" else "Other paired device")+
+                            Text((when {
+                                pair.enco -> "Enco controls"
+                                pair.skullControls -> "Noise and game mode check"
+                                pair.speaker -> "Speaker or stereo"
+                                pair.audio -> "EQ and playback"
+                                else -> "Other paired device"
+                            })+
                                 " · "+pair.suffix(pairs),color=Muted,style=MaterialTheme.typography.bodySmall)
                         }
                         if (pair.address==address) Text("Selected",style=MaterialTheme.typography.labelMedium)
@@ -182,35 +200,62 @@ internal fun selectedOutput(address: String?, privateAudio: Boolean): AudioDevic
 }
 
 @Composable
-internal fun StandardControls(state: Status, address: String?, edit: () -> Unit, sound: () -> Unit) {
+internal fun StandardControls(state: Status, address: String?, edit: () -> Unit, sound: () -> Unit,
+    pair: PairedOutput? = null, retry: () -> Unit = {}) {
     val context = LocalContext.current
-    val output = selectedOutput(address, privateAudio = false)
-    Panel {
-        Label(when (output?.type) {
-            AudioDeviceInfo.TYPE_BLE_HEADSET -> "LE Audio"
-            AudioDeviceInfo.TYPE_BLE_SPEAKER -> "LE Audio speaker"
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth audio"
-            else -> "Choose media output"
-        })
-        Note(when {
-            output == null -> "Choose this device for media in Android. Disconnect competing audio outputs if needed."
-            android.os.Build.VERSION.SDK_INT < 33 -> "Bluetooth audio is connected. Confirm your media output in Android."
-            else -> "Selected for media. Sound controls run on this phone."
-        })
-        if (output==null) Action("Bluetooth settings") { context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }
-        else {
-            MediaButtons(address)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var mode by remember(address) { mutableIntStateOf(AudioManager.MODE_INVALID) }
+    LaunchedEffect(address,lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                val before = mode
+                mode = runCatching { context.mediaManager.mode }.getOrDefault(AudioManager.MODE_INVALID)
+                if (before != AudioManager.MODE_NORMAL && mode == AudioManager.MODE_NORMAL && address != null) {
+                    context.refreshGrantedRoute()
+                }
+                delay(1000)
+            }
         }
-        key(address) { StandardBattery(state,address) }
     }
+    val output = selectedOutput(address.takeIf { state.audio && mode == AudioManager.MODE_NORMAL }, false)
+    val ready = output != null && mode == AudioManager.MODE_NORMAL && state.audio
+    val name = pair?.title ?: state.title
+    val caption = when {
+        mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION ->
+            "Call in progress · Edit now. Music settings resume after the call."
+        !state.audio -> "Offline · Changes apply when this device plays music."
+        mode == AudioManager.MODE_INVALID -> "Checking media output…"
+        !ready -> "Saved for when Android plays music on this device."
+        Build.VERSION.SDK_INT < 33 -> "Connected · Check your media output in Android."
+        pair?.speaker == true -> "Speaker · Selected for media"
+        output?.type == AudioDeviceInfo.TYPE_BLE_HEADSET -> "LE Audio · Selected for media"
+        else -> "Selected for media"
+    }
+    Note(caption)
+    if (state.generic && state.audio && pair?.skullControls == true) {
+        SkullControls(pair, ready)
+    }
+    if (state.standardBattery != null) StandardBattery(state,address)
     Panel {
+        PhoneEqualizer(quick = true)
+        HorizontalDivider(color = RuleColor)
         StudioShortcut(edit)
-        Action("Phone EQ and playback", true, sound)
+        TextButton(sound,Modifier.fillMaxWidth()) { Text("All presets and 10-band EQ") }
     }
     Panel {
-        Label("Device controls")
-        Note("Use the device’s own controls for hardware settings. Enco Pod can adjust compatible music players on this phone.")
-        Note("Sound includes balance, app presets, a sleep timer and pause on disconnect. Microphone and private playback tools require headphones.")
+        Label("Playback")
+        VolumeCeiling()
+        HorizontalDivider(color=RuleColor)
+        PauseOnDisconnect()
+        Note("Saved on this phone for $name. Other devices keep their own settings.")
+    }
+    if (ready) Panel { MediaButtons(address) }
+    if (!ready || state.generic && state.standardBattery == null) Panel {
+        if (state.generic && state.standardBattery == null) StandardBattery(state,address)
+        if (!ready) {
+            if (!state.audio) Action("Check connection", onClick=retry)
+            TextButton({ context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Bluetooth settings") }
+        }
     }
 }
 
@@ -219,8 +264,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     var problem by remember(address) { mutableStateOf(false) }
     fun request(action: () -> Unit) {
         problem=runCatching {
-            check(address!=null && address==ListeningSession.address && audio.mode==AudioManager.MODE_NORMAL &&
-                audio.selectedMediaOutput(address)!=null)
+            check(address!=null && address==ListeningSession.address && audio.musicReady(address))
             action()
         }.isFailure
     }
@@ -244,19 +288,26 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     if (problem) Note("Choose this device for media and finish any calls before trying again.")
 }
 
-// Preserve 1.3's active keys while keeping measurements and opt-ins separate across pairs.
+// Keep the live keys used by the service and editors. Inactive profiles are keyed by bond,
+// never the displayed name. The first selection inherits any pre-profile phone mix.
 internal fun Context.switchHistory(old: String?, next: String?) {
-    fun SharedPreferences.swap(vararg keys: String) {
+    if (old == next) return
+    fun SharedPreferences.swap(vararg keys: String, inherit: Boolean = false) {
         val values=all
+        if (inherit && old == null && !values.containsKey("$next.profile")) return
         edit {
             fun store(key: String, value: Any?) {
                 when(value) {
                     is Boolean -> putBoolean(key,value)
+                    is Int -> putInt(key,value)
                     is Long -> putLong(key,value)
                     is String -> putString(key,value)
+                    is Set<*> -> putStringSet(key,value.filterIsInstance<String>().toSet())
                     else -> remove(key)
                 }
             }
+            if (inherit && old != null && next != null) putBoolean("$old.profile", true)
+            if (inherit && next != null) remove("$next.profile")
             for (key in keys) {
                 if (old!=null && next!=null) store("$old.$key",values[key])
                 store(key,if(next!=null) values["$next.$key"] else null)
@@ -265,6 +316,10 @@ internal fun Context.switchHistory(old: String?, next: String?) {
         }
     }
     prefs.swap("last","point","pointTime","savePlace")
+    prefs.swap(APP_RULES,"games",DRAFT,inherit=true)
     batteryPrefs.swap("samples","warned")
     listeningPrefs.swap("Morning","Afternoon","Evening","Night")
+    listeningPrefs.swap("eq","bands","phone.b","phone.versionA","phone.versionB",
+        "phone.versionA.undo","phone.versionB.undo","balance","compatEq","playerEq",
+        "limit","percent","personal",PAUSE_ON_DROP,PAUSE_ON_DOCK,BREAK_MINUTES,DURATION,inherit=true)
 }

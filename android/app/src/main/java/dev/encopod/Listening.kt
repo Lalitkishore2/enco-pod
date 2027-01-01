@@ -37,35 +37,38 @@ import kotlin.math.roundToInt
 
 @Composable
 fun ListeningControls() {
-    val context = LocalContext.current
-    val prefs = context.listeningPrefs
-    fun save(key: String, value: Boolean) {
-        prefs.edit { putBoolean(key, value) }
-        ListeningSession.refresh(context)
-    }
     Section("Phone audio")
     Panel { PhoneEqualizer() }
     SoundMatchPanel()
     Section("Playback")
-    Panel {
-        var limit by remember { mutableStateOf(prefs.getBoolean("limit", false)) }
-        var percent by remember { mutableIntStateOf(prefs.getInt("percent", 70)) }
-        val status by ListeningSession.limitMessage.collectAsState()
-        ListeningSwitch("Media volume ceiling", limit) { limit = it; save("limit", it) }
-        ListeningText("Checks Android’s media level on the selected Bluetooth device. Brief peaks are possible. This does not measure sound pressure.")
-        if (limit) {
-            Text("Maximum  $percent%", style = MaterialTheme.typography.titleMedium)
-            ToneSlider(
-                value = percent.toFloat(), onValueChange = { percent = it.roundToInt() },
-                onValueChangeFinished = {
-                    prefs.edit { putInt("percent", percent) }
-                    ListeningSession.refresh(context)
-                },
-                valueRange = 10f..100f, steps = 17,
-                modifier = Modifier.semantics { contentDescription = "Maximum media volume" }
-            )
-            ListeningText(status ?: "Saved for the next Bluetooth media connection.")
-        }
+    Panel { VolumeCeiling() }
+}
+
+@Composable
+internal fun VolumeCeiling() {
+    val context = LocalContext.current
+    val prefs = context.listeningPrefs
+    var limit by remember { mutableStateOf(prefs.getBoolean("limit", false)) }
+    var percent by remember { mutableIntStateOf(prefs.getInt("percent", 70).coerceIn(10,100)) }
+    val status by ListeningSession.limitMessage.collectAsState()
+    Toggle("Media volume ceiling", limit) {
+        limit = it
+        prefs.edit { putBoolean("limit", it) }
+        ListeningSession.refresh(context)
+    }
+    if (limit) {
+        Text("Maximum  $percent%", style = MaterialTheme.typography.titleMedium)
+        ToneSlider(
+            value = percent.toFloat(), onValueChange = { percent = it.roundToInt() },
+            onValueChangeFinished = {
+                prefs.edit { putInt("percent", percent) }
+                ListeningSession.refresh(context)
+            },
+            valueRange = 10f..100f, steps = 17,
+            modifier = Modifier.semantics { contentDescription = "Maximum media volume" }
+        )
+        ListeningText(status ?: "Saved for the next Bluetooth media connection.")
+        ListeningText("Brief peaks are possible. This does not measure sound pressure.")
     }
 }
 

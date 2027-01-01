@@ -44,6 +44,44 @@ class UniversalUiTest {
 
     private val standard=Status(audio=true,deviceName="TWS",stage="Audio connected",standardBattery=64)
 
+    @Test fun unknownBrandHasWorkingControlsEvenBeforeItIsTheMediaRoute() {
+        val app = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val phone = object : android.content.ContextWrapper(app) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences("test-only.universal.$name",mode)
+        }
+        val pair = PairedOutput("03:00:00:00:00:00",null,true)
+        phone.listeningPrefs.edit().clear().apply()
+        ui.setContent { androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides phone
+        ) { EncoTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+            StandardControls(Status(),pair.address,{},{},pair)
+        } } } }
+        ui.onNodeWithText("Phone EQ").assertIsOff()
+        ui.onNodeWithText("Voices").performScrollTo().performClick()
+        ui.onNodeWithText("Phone EQ").assertIsOn()
+        ui.onNodeWithText("Adjust balance").performScrollTo().performClick()
+        ui.onNodeWithText("Centered").assertExists()
+        ui.onNodeWithText("Pause on disconnect").performScrollTo().performClick()
+        ui.onNodeWithText("Media volume ceiling").performScrollTo().performClick()
+        ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
+        ui.onNodeWithText("Play / pause").assertDoesNotExist()
+        ui.runOnIdle {
+            assertEquals(ListeningPolicy.presets["Voices"], ListeningPolicy.parseBands(phone.listeningPrefs.getString("bands",null)))
+            assertTrue(phone.listeningPrefs.getBoolean(PAUSE_ON_DROP,false))
+            assertTrue(phone.listeningPrefs.getBoolean("limit",false))
+        }
+    }
+
+    @Test fun seshDoesNotOfferHardwareWritesWhenMusicIsUnavailable() {
+        val pair = PairedOutput("03:00:00:00:00:00","Sesh ANC",true)
+        ui.setContent { EncoTheme { SkullControls(pair,ready=false) } }
+        ui.onNodeWithText("hold either",substring=true).assertExists()
+        ui.onNodeWithText("Read earbud settings").assertDoesNotExist()
+        ui.onNodeWithText("Game mode").assertDoesNotExist()
+        ui.onNodeWithText("ANC").assertDoesNotExist()
+    }
+
     @Test fun sameNamesCanBeChosenBySuffixAndUnnamedDevicesRemainAvailable() {
         val choices = listOf(PairedOutput("A1:23:45:67:89:10","TWS",true),
             PairedOutput("A1:23:45:67:89:11","TWS",true),

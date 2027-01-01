@@ -69,7 +69,7 @@ internal fun Context.applyPhoneCurve(name: String, frequencies: List<Int>, gains
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PhoneEqualizer() {
+internal fun PhoneEqualizer(quick: Boolean = false) {
     val context = LocalContext.current
     val prefs = context.listeningPrefs
     val status by ListeningSession.eqMessage.collectAsState()
@@ -94,16 +94,35 @@ internal fun PhoneEqualizer() {
     fun applyEdit() {
         if (preview != curve.gains) context.selectCurve(PhoneCurve("Custom", preview), b)
     }
-    Toggle("10-band equalizer", enabled) {
+    Toggle(if (quick) "Phone EQ" else "10-band equalizer", enabled) {
         prefs.edit { putBoolean("eq", it) }
         ListeningSession.manualEq(context)
     }
-    EqSharing(curve, b) { context.selectCurve(it, b) }
+    if (!quick) EqSharing(curve, b) { context.selectCurve(it, b) }
     val routine by ListeningSession.appProfile.collectAsState()
     routine?.let { mix ->
         Note("App routine · ${mix.name}. Your regular EQ returns when the app closes.")
         if (status!=null && !enabled) Note(status!!)
         TextButton({ ListeningSession.manualEq(context) }) { Text("Use my regular EQ") }
+    }
+    if (quick) {
+        if (routine == null) Note(if (enabled) curve.name + " · " + (status ?: "Saved for media playback")
+            else curve.name + " saved · Choose a preset to turn EQ on")
+        FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow = 2,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (name in listOf("Flat","Voices","Deep bass","Cinema")) {
+                val gains = ListeningPolicy.presets.getValue(name)
+                FilterChip(modifier = Modifier.weight(1f),selected = enabled && routine == null && curve.gains == gains,
+                    onClick = { context.selectCurve(PhoneCurve(name, gains), b) },
+                    label = { Text(name,Modifier.fillMaxWidth(),textAlign = TextAlign.Center) })
+            }
+        }
+        if (enabled && !compatibility) {
+            var balance by remember { mutableStateOf(false) }
+            TextButton({ balance = !balance }) { Text(if (balance) "Hide balance" else "Adjust balance") }
+            if (balance) Balance()
+        }
+        return
     }
     if (!enabled) {
         if (routine == null) Note("Off · " + curve.name + " is saved. Turning this on affects phone playback only.")

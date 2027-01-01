@@ -140,7 +140,7 @@ internal fun CoroutineScope.learnVolume(context: Context, address: String) = lau
             stable=0
             continue
         }
-        if (manager.selectedMediaOutput(address) == null || manager.mode != AudioManager.MODE_NORMAL ||
+        if (address != context.selected || !manager.musicReady(address) ||
             manager.isVolumeFixed || ListeningSession.mic.value != null) {
             stable=0
             continue

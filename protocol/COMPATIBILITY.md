@@ -1,6 +1,18 @@
 # Bluetooth compatibility and EQ verification
 
-This review covers Enco Pod (`dev.encopod`) on stock Android 15 and Windows. [Prior tests](../VERIFICATION.md) left POCO HyperOS and acoustic output unverified.
+This review covers Enco Pod (`dev.encopod`) on Android and Windows. [Verification notes](../VERIFICATION.md) distinguish simulated Bluetooth checks from physical device results.
+
+## Android device profiles
+
+The selected Bluetooth address owns its phone EQ, A/B history, custom curve draft, balance, effect preferences, app rules, personalized volume, volume ceiling, disconnect pause, break interval and sleep timer duration. The active timer ends on disconnect. Saved curves remain reusable across devices. Switching profiles does not change Android’s output selection. The effect and volume watcher check the route and audio mode again before applying the profile.
+
+### Skullcandy beta
+
+Android offers a manual check on Sesh ANC, Sesh ANC Active and Push ANC Active. The check requires an audio device with a matching Bluetooth name, a bond, the selected media route and the Airoha serial service. An Android alias alone cannot enable it. Bluetooth names and service identifiers do not authenticate a model. Use only with your own known earbuds.
+
+The app reads noise and low-latency modes independently. It offers a control only after receiving a bounded, successful response for that module. Before a change, the app rereads the old value and checks the route. It displays the value the earbuds return afterward. A timeout or rejection leaves the change unconfirmed. There is no automatic retry of a write. The check does not request firmware, onboard EQ or gesture changes.
+
+[Skullcandy’s Sesh ANC guide](https://www.skullcandy.com/blogs/product-help/sesh-anc) describes the modes and physical button behavior. The independent [model table](https://github.com/mlaify/PearPair/blob/main/docs/devices/skullcandy.md) and [Airoha protocol notes, sections 9.4 and 16](https://github.com/mlaify/PearPair/blob/main/docs/skullcandy/PROTOCOL.md) document the service, module numbers and candidate mode encodings. [RACE framing](https://github.com/mlaify/PearPair/blob/main/android/protocol/src/main/kotlin/io/github/omegadestroyer/pairfree/protocol/jbl/RacePacket.kt) describes the module response layout. These are interoperability references. Physical behavior on these three models remains unverified.
 
 ## What a generic pair can expose
 

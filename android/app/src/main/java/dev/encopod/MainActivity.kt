@@ -192,6 +192,7 @@ internal fun Dashboard() {
     if (choosing && allowed) OutputPicker(pairs,address,{choosing=false}) {
         choosing=false
         select(it)
+        scope.launch { scroll[0].scrollTo(0) }
         navigate(0)
     }
     Surface(color=Ice) {
@@ -250,7 +251,8 @@ internal fun Dashboard() {
                         DevicePage.STUDIO -> CurveEditor(state, editor?.let(EqShape::decode)) { leaveDetails() }
                         null -> when (tab) {
                         0 -> {
-                            Hero(state)
+                            val hasProfile = address != null && (pair != null || state.audio)
+                            if (!hasProfile || (state.audio && !state.generic) || pair?.enco == true) Hero(state)
                             if (allowed && enabled && pairs.isNotEmpty() && (pair==null || pairs.size>1)) {
                                 OutlinedButton(onClick={choosing=true;check(reconnect=false)}, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
                                     Text(if (pair==null) "Choose audio device" else "Switch audio device")
@@ -272,7 +274,7 @@ internal fun Dashboard() {
                                         Text("Open app permissions")
                                     }
                                 }
-                            } else if (!state.audio) {
+                            } else if (!state.audio && (!hasProfile || recovery)) {
                                 Panel {
                                     if (recovery) Note("Automatic connection paused after the app closed unexpectedly. See Setup → Diagnostics or retry below.")
                                     Label(if (!enabled) "Turn on Bluetooth" else if (pairs.isEmpty()) "Pair an audio device" else if (address == null) "Choose a device" else "Waiting for your device")
@@ -287,17 +289,19 @@ internal fun Dashboard() {
                                         check()
                                     }
                                 }
-                            } else {
+                            } else if (state.audio) {
                                 if (state.issue != null) Panel {
                                     Note(state.issue!!)
                                     Action("Retry controls") {
                                         if (state.frames > 0) BudsLink.send("refresh") else BudsLink.connect(context)
                                     }
                                 }
-                                if (state.generic) StandardControls(state,address,{openEditor(null)}) { navigate(1) }
-                                else Hardware(state) { page = it }
+                                if (!state.generic) Hardware(state) { page = it }
                             }
-                            if (!state.audio) Panel {
+                            if (hasProfile) key(address) {
+                                StandardControls(state,address,{openEditor(null)}, { soundTab=0; navigate(1) },
+                                    pair=pair, retry={resumeConnections();check()})
+                            } else if (!state.audio) Panel {
                                 StudioShortcut { openEditor(null) }
                                 TextButton({ navigate(1) },Modifier.fillMaxWidth()) { Text("Sound settings") }
                             }

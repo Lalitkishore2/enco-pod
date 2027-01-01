@@ -25,7 +25,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private const val DURATION = "sleepDuration"
+internal const val DURATION = "sleepDuration"
+
+@Composable
+internal fun PauseOnDisconnect() {
+    val prefs = LocalContext.current.listeningPrefs
+    var pause by remember { mutableStateOf(prefs.getBoolean(PAUSE_ON_DROP, false)) }
+    Toggle("Pause on disconnect", pause) {
+        pause = it
+        prefs.edit { putBoolean(PAUSE_ON_DROP, it) }
+        PlaybackSession.current?.updateOptions()
+    }
+}
 
 @Composable
 internal fun PlaybackTools() {
@@ -34,7 +45,6 @@ internal fun PlaybackTools() {
     val playback by PlaybackSession.state.collectAsStateWithLifecycle()
     var duration by remember { mutableIntStateOf(prefs.getInt(DURATION, 30).coerceIn(5, 180)) }
     var dock by remember { mutableStateOf(prefs.getBoolean(PAUSE_ON_DOCK, false)) }
-    var pause by remember { mutableStateOf(prefs.getBoolean(PAUSE_ON_DROP, false)) }
     var interval by remember { mutableIntStateOf(prefs.getInt(BREAK_MINUTES, 0).takeIf { it in breakChoices } ?: 0) }
     var alerts by remember { mutableStateOf(context.breakAlertsEnabled()) }
     LifecycleResumeEffect(Unit) {
@@ -109,11 +119,7 @@ internal fun PlaybackTools() {
         HorizontalDivider(color=RuleColor)
         }
 
-        Toggle("Pause on disconnect", pause) {
-            pause = it
-            prefs.edit { putBoolean(PAUSE_ON_DROP, it) }
-            PlaybackSession.current?.updateOptions()
-        }
+        PauseOnDisconnect()
         Note("If audio keeps playing after your buds disconnect, ask Android to pause it. Some players ignore pause requests.")
     }
     Section("Listening time")

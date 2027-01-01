@@ -119,6 +119,45 @@ class PhoneEqualizerTest {
         assertEquals(before,bands())
     }
 
+    @Test fun eachDeviceRestoresItsOwnMixAndPlaybackSettings() {
+        val settings = phone.listeningPrefs
+        val preset = PhoneCurve("Voices", ListeningPolicy.presets.getValue("Voices"))
+        settings.edit {
+            putBoolean("eq", true)
+            putString("phone.versionB", preset.encode())
+            putBoolean("phone.b", true)
+            putString("bands", preset.gains.joinToString(","))
+            putInt("balance", -3)
+            putBoolean("limit", true)
+            putInt("percent", 55)
+            putBoolean(PAUSE_ON_DROP, true)
+            putStringSet("phone.library", setOf(preset.encode()))
+        }
+        phone.switchHistory(null, "A")
+        assertTrue(settings.getBoolean("eq",false))
+        phone.switchHistory("A","B")
+        assertFalse(settings.getBoolean("eq",false))
+        assertFalse(settings.contains("phone.versionB"))
+        assertFalse(settings.contains("balance"))
+        assertFalse(settings.contains("percent"))
+        assertFalse(settings.contains(PAUSE_ON_DROP))
+        assertTrue(settings.contains("phone.library"))
+        settings.edit { putInt("percent", 80) }
+        phone.switchHistory("B","A")
+        assertTrue(settings.getBoolean("phone.b",false))
+        assertEquals(preset,PhoneCurve.decode(settings.getString("phone.versionB",null)))
+        assertEquals(preset.gains,ListeningPolicy.parseBands(settings.getString("bands",null)))
+        assertEquals(-3,settings.getInt("balance",0))
+        assertEquals(55,settings.getInt("percent",0))
+        assertTrue(settings.getBoolean(PAUSE_ON_DROP,false))
+        phone.switchHistory("A",null)
+        phone.switchHistory(null,"B")
+        assertEquals(80,settings.getInt("percent",0))
+        phone.switchHistory("B","A")
+        assertFalse(settings.contains("phone.b"))
+        assertFalse(settings.contains("limit"))
+    }
+
     @Test fun switchingPairsPreservesButNeverSharesPersonalReadings() {
         phone.prefs.edit { clear();putString("point","first");putBoolean("savePlace",true) }
         phone.listeningPrefs.edit { putString("Morning","one") }
