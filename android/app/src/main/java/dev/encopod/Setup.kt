@@ -85,7 +85,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
         MenuGroup(listOf(SetupGroup.CONNECTION,SetupGroup.BATTERY,SetupGroup.SHORTCUTS),open)
         Section("Phone")
         MenuGroup(listOf(SetupGroup.APPS,SetupGroup.BACKGROUND,SetupGroup.DETAILS,SetupGroup.PRIVACY),open)
-        Text("Enco Pod " + BuildConfig.VERSION_NAME, Modifier.fillMaxWidth().padding(6.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+        Text("Enco Pod " + BuildConfig.VERSION_NAME + " · Build " + BuildConfig.VERSION_CODE, Modifier.fillMaxWidth().padding(6.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center,
             color=Muted, style=MaterialTheme.typography.bodySmall)
         return
     }
@@ -164,7 +164,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
                 TextButton({ preview=true }) { Text("Preview connection card") }
                 if (address != null) {
                     Note("Paired device ending " + address.takeLast(5))
-                    if (state.audio) Action("End current session") { BatteryCare.end(context); BudsLink.stop(context) }
+                    if (state.audio) Action("End current session") { BatteryCare.end(context); BudsLink.stop() }
                     Action("Forget in Enco Pod") { forget() }
                 }
             }
@@ -217,8 +217,8 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
             Section("Battery at a glance")
             Panel {
                 Note("For the home screen, touch and hold an empty space and choose Widgets. Battery readings and available controls depend on your earbuds.")
-                val widgets = AppWidgetManager.getInstance(context)
-                if (widgets.isRequestPinAppWidgetSupported) Action("Add battery widget") {
+                val widgets = runCatching { AppWidgetManager.getInstance(context)?.takeIf { it.isRequestPinAppWidgetSupported } }.getOrNull()
+                if (widgets != null) Action("Add battery widget") {
                     runCatching { widgets.requestPinAppWidget(ComponentName(context,BudsWidget::class.java),null,null) }
                 }
             }
@@ -329,9 +329,18 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
                     else if (responses.isEmpty()) "No hardware readings yet. Connect for media audio and close other earbud apps." else
                     "Reported this session\n" + responses.joinToString(" · "))
                 state.issue?.let { Note(it) }
-                val report = listOf("Enco Pod ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", state.stage,
+                var failure by remember { mutableStateOf(context.prefs.getString(LAST_FAILURE, null)) }
+                failure?.let {
+                    Label("Last app error")
+                    Note(it)
+                    TextButton(onClick = {
+                        context.prefs.edit { remove(LAST_FAILURE) }
+                        failure = null
+                    }) { Text("Clear error") }
+                }
+                val report = listOf("Enco Pod ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", state.stage,
                     "Product " + (b.product ?: "unknown"),"Firmware " + (b.firmware ?: "unknown"),
-                    "Frames " + state.frames, "Features " + responses.joinToString(),state.issue.orEmpty())
+                    "Frames " + state.frames, "Features " + responses.joinToString(),state.issue.orEmpty(),failure.orEmpty())
                     .joinToString("\n").trim()
                 Action("Copy diagnostics") {
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Enco Pod",report))

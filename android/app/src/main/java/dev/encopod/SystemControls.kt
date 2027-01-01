@@ -38,7 +38,11 @@ class BudsWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) = update(context)
     companion object {
         fun update(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
+            // Some Android builds have no widget host or restart it independently.
+            try { render(context) } catch (_: RuntimeException) { /* retry on the next reading */ }
+        }
+        private fun render(context: Context) {
+            val manager = AppWidgetManager.getInstance(context) ?: return
             val name = ComponentName(context, BudsWidget::class.java)
             val state = BudsLink.status.value
             if (manager.getAppWidgetIds(name).isEmpty()) return

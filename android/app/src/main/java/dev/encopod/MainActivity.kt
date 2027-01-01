@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.*
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 open class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,13 +99,22 @@ internal fun Dashboard() {
     var setup by rememberSaveable { mutableStateOf<SetupGroup?>(null) }
     val state by controlStatus(setup == SetupGroup.DETAILS)
     val prefs = context.prefs
+    val scope = rememberCoroutineScope()
+    var discovery by remember { mutableIntStateOf(0) }
+    var recovery by remember { mutableStateOf(prefs.getBoolean(PAUSE_RECONNECT, false)) }
+    fun resumeConnections() {
+        recovery = false
+        prefs.edit { remove(PAUSE_RECONNECT) }
+    }
     fun select(value: String?) {
+        if (recovery) resumeConnections()
+        discovery++
         if (value==address) {
             if (value!=null && !state.audio) BudsLink.connect(context)
             return
         }
         BatteryCare.end(context)
-        BudsLink.stop(context)
+        BudsLink.stop()
         context.switchHistory(address,value)
         prefs.edit {
             putBoolean("manualPair",value == null)
@@ -112,17 +123,22 @@ internal fun Dashboard() {
         address = value
         if (value != null) BudsLink.connect(context)
     }
-    fun check() {
+    fun check(reconnect: Boolean = true) {
         revision++
+        val request = ++discovery
         allowed = context.hasBluetooth()
         enabled = allowed && runCatching { context.adapter?.isEnabled == true }.getOrDefault(false)
-        pairs = try {
-            if (!context.hasBluetooth() || !enabled) emptyList() else
-                context.pairedOutputs()
-        } catch (_: SecurityException) { allowed = false; emptyList() }
-        val known = pairs.singleOrNull { it.enco }
-        if (address == null && known != null && !prefs.getBoolean("manualPair",false)) select(known.address)
-        else if (pairs.any { it.address==address } && !state.audio && !state.connecting) BudsLink.connect(context)
+        if (!enabled) { pairs = emptyList(); return }
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { context.pairedOutputs() }
+            if (request != discovery) return@launch
+            allowed = context.hasBluetooth()
+            pairs = if (allowed) result else emptyList()
+            if (!reconnect || choosing || recovery || !BudsLink.dashboardVisible.value) return@launch
+            val known = pairs.singleOrNull { it.enco }
+            if (address == null && known != null && !prefs.getBoolean("manualPair",false)) select(known.address)
+            else if (pairs.any { it.address==address } && !state.audio && !state.connecting) BudsLink.connect(context)
+        }
     }
     LifecycleResumeEffect(Unit) {
         BudsLink.dashboardVisible.value = true
@@ -149,7 +165,6 @@ internal fun Dashboard() {
     var soundTab by rememberSaveable { mutableIntStateOf(0) }
     val scroll = List(4) { rememberScrollState() }
     val soundScroll = List(4) { rememberScrollState() }
-    val scope = rememberCoroutineScope()
     fun navigate(index: Int) {
         if (tab == index && page == null && setup == null) {
             val ownScroll = if (index == 1) soundScroll[soundTab] else scroll[index]
@@ -233,7 +248,7 @@ internal fun Dashboard() {
                         0 -> {
                             Hero(state)
                             if (allowed && enabled && pairs.isNotEmpty() && (pair==null || pairs.size>1)) {
-                                OutlinedButton(onClick={check();choosing=true}, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
+                                OutlinedButton(onClick={choosing=true;check(reconnect=false)}, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
                                     Text(if (pair==null) "Choose audio device" else "Switch audio device")
                                 }
                             }
@@ -255,6 +270,7 @@ internal fun Dashboard() {
                                 }
                             } else if (!state.audio) {
                                 Panel {
+                                    if (recovery) Note("Automatic connection paused after the app closed unexpectedly. See Setup → Diagnostics or retry below.")
                                     Label(if (!enabled) "Turn on Bluetooth" else if (pairs.isEmpty()) "Pair an audio device" else if (address == null) "Choose a device" else "Waiting for your device")
                                     Note(when {
                                         pair?.enco == true -> "Connect for media audio. Close HeyMelody if controls don’t appear."
@@ -262,7 +278,10 @@ internal fun Dashboard() {
                                         else -> "Pair Bluetooth earbuds, headphones or speakers in Android settings."
                                     })
                                     Action("Bluetooth settings", true) { context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }
-                                    Action("Check connection") { check() }
+                                    Action(if (recovery) "Retry connection" else "Check connection") {
+                                        if (recovery) resumeConnections()
+                                        check()
+                                    }
                                 }
                             } else {
                                 if (state.issue != null) Panel {

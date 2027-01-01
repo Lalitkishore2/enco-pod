@@ -7,7 +7,6 @@ import android.bluetooth.*
 import android.content.*
 import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
-import android.media.AudioManager
 import android.os.*
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
@@ -109,17 +108,28 @@ object BudsLink {
         }
     }
 
+    // All starts and stops are dispatched on the main thread. A switch can
+    // happen before Android delivers the earlier service start.
+    internal var generation = 0
+        private set
     fun connect(context: Context, popup: Boolean = false) {
-        if (!context.hasBluetooth() || context.selected == null) return
+        val target = context.selected ?: return
+        if (!context.hasBluetooth() || context.prefs.getBoolean(PAUSE_RECONNECT, false)) return
+        val request = Intent(context, BudsService::class.java).putExtra("popup", popup)
+            .putExtra("generation", generation).putExtra("target", target)
         runCatching {
-            ContextCompat.startForegroundService(context, Intent(context, BudsService::class.java)
-                .putExtra("popup", popup))
+            // A visible activity can start normally. Cancelling a pending
+            // startForegroundService before promotion can terminate the app.
+            if (popup) ContextCompat.startForegroundService(context, request)
+            else context.startService(request)
         }.onFailure {
             status.update { it.copy(issue = "Open Enco Pod to resume the Bluetooth connection.") }
         }
     }
-    fun stop(context: Context) {
-        Intent(context, BudsService::class.java).let { context.stopService(it) }
+    fun stop() {
+        generation++
+        // A queued background start must first promote and then stop itself.
+        service?.stopAfterPromotion()
         status.value = Status()
     }
 }
@@ -129,7 +139,7 @@ class ConnectReceiver : BroadcastReceiver() {
         if (intent.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
             if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_OFF) {
                 BatteryCare.end(context)
-                BudsLink.stop(context)
+                BudsLink.stop()
             }
             return
         }
@@ -156,7 +166,7 @@ class ConnectReceiver : BroadcastReceiver() {
         if (otherTransportRouted(transport, context.mediaManager.selectedMediaOutput(device.address)?.type)) return
         PlaybackSession.disconnected(device.address)
         BatteryCare.lost(context)
-        BudsLink.stop(context)
+        BudsLink.stop()
     }
 }
 
@@ -170,7 +180,11 @@ open class BudsService : Service() {
     private var previousNoise: Int? = null
     private var shown = false
     private var audioAddress: String? = null
-    private val popup by lazy { ConnectCard(this) }
+    private var startedGeneration: Int? = null
+    internal fun stopAfterPromotion() {
+        if (startedGeneration != null) stopSelf()
+    }
+    private var popup: ConnectCard? = null
     private val game by lazy { GameAutomation(this) }
     internal fun overrideRoutine() = game.overrideRoutine()
     private var profileTimeout: Job? = null
@@ -184,7 +198,6 @@ open class BudsService : Service() {
     override fun onCreate() {
         super.onCreate()
         BudsLink.service = this
-        createChannel()
         scope.launch {
             BudsLink.status.distinctUntilChangedBy {
                 it.displayKey().copy(issue=null)
@@ -194,22 +207,31 @@ open class BudsService : Service() {
                     PlaybackSession.current?.report(it.buds)
                     runCatching { getSystemService(NotificationManager::class.java).notify(14, notification(it)) }
                     BudsWidget.update(this@BudsService)
-                    popup.update(it)
+                    popup?.update(it)
                 }
             }
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!hasBluetooth() || selected == null) { stopSelf(); return START_NOT_STICKY }
-        try { startForeground(14, notification(state)) }
+        try {
+            createChannel()
+            startForeground(14, notification(state))
+        }
         catch (_: RuntimeException) { stopSelf(); return START_NOT_STICKY }
         if (intent?.action == "stop") {
             BatteryCare.end(this)
             stopSelf()
             return START_NOT_STICKY
         }
-        requestedPopup = requestedPopup || intent?.getBooleanExtra("popup", false) == true
+        if (!hasBluetooth() || selected == null || intent == null ||
+            intent.getIntExtra("generation", -1) != BudsLink.generation ||
+            intent.getStringExtra("target") != selected) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        startedGeneration = BudsLink.generation
+        requestedPopup = requestedPopup || intent.getBooleanExtra("popup", false)
         if (profileTimeout == null) {
             profileTimeout = scope.launch { delay(8000); if (audioAddress == null) stopSelf() }
             val requests = buildList {
@@ -226,12 +248,13 @@ open class BudsService : Service() {
 
     private val listener = object : BluetoothProfile.ServiceListener {
         override fun onServiceDisconnected(profile: Int) {
+            if (BudsLink.service !== this@BudsService) return
             profiles.remove(profile)
             if (audioAddress != null) checkProfile()
         }
         override fun onServiceConnected(profile: Int, provider: BluetoothProfile) {
             if (BudsLink.service !== this@BudsService) {
-                adapter?.closeProfileProxy(profile, provider)
+                runCatching { adapter?.closeProfileProxy(profile, provider) }
                 return
             }
             profiles[profile] = provider
@@ -240,15 +263,21 @@ open class BudsService : Service() {
     }
 
     private fun checkProfile() {
+        if (BudsLink.service !== this || startedGeneration != BudsLink.generation) return
         val address = selected
         val device = try {
-            if (!hasBluetooth()) null else adapter?.bondedDevices?.singleOrNull {
-                matchesPair(address, it.address, it.bondState == BluetoothDevice.BOND_BONDED)
+            if (!hasBluetooth()) null else bondedAudioCandidates().singleOrNull {
+                it.address == address && matchesPair(address, it.address, it.bondState == BluetoothDevice.BOND_BONDED)
             }
-        } catch (_: SecurityException) { null }
+        } catch (_: SecurityException) {
+            // Nearby devices access can be revoked between the list and bond reads.
+            stopSelf()
+            return
+        } catch (_: RuntimeException) { null }
         if (address == null || device == null) { stopSelf(); return }
         val connected = profiles.values.any { runCatching { hasBluetooth() && device in it.connectedDevices }.getOrDefault(false) }
-        val output = mediaManager.selectedMediaOutput(address)
+        val audio = try { mediaManager } catch (_: RuntimeException) { stopSelf(); return }
+        val output = audio.selectedMediaOutput(address)
         if (!connected && output == null) {
             if (audioAddress != null) stopSelf()
             return
@@ -256,9 +285,8 @@ open class BudsService : Service() {
         profileTimeout?.cancel()
         val pair = try {
             if (!hasBluetooth()) { stopSelf(); return }
-            val attached = mediaManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            device.pairedOutput(attached.asList() + listOfNotNull(output))
-        } catch (_: SecurityException) { stopSelf(); return }
+            device.pairedOutput(audio.attachedOutputs() + listOfNotNull(output))
+        } catch (_: RuntimeException) { stopSelf(); return }
         val enco = pair.enco
         if (audioAddress != null && (audioAddress != address || (!state.generic && !enco))) { stopSelf(); return }
         if (audioAddress == null) {
@@ -281,7 +309,7 @@ open class BudsService : Service() {
         }
         if (!shown && requestedPopup && prefs.getBoolean("popup", false)) {
             shown = true
-            popup.show(scope, state)
+            runCatching { popup = ConnectCard(this).also { it.show(scope, state) } }
         }
         // Generic devices use Android audio only. Never probe an unknown pair with OPPO commands.
         if (enco && !state.generic && connection?.isActive != true) connection = scope.launch { runLink(device) }
@@ -513,18 +541,23 @@ open class BudsService : Service() {
     }
 
     override fun onDestroy() {
+        val current = BudsLink.service === this
+        if (current) BudsLink.service = null
         PlaybackSession.detached(this)
-        BackgroundSoundService.stop(this)
-        if (audioAddress != null) ListeningSession.disconnected(this)
-        BudsLink.service = null
+        if (current) {
+            BackgroundSoundService.stop(this)
+            if (audioAddress != null) ListeningSession.disconnected(this)
+        }
+        audioAddress = null
         val socket = currentSocket
         scope.cancel()
         // Bound a stalled connect or write even if the worker cannot unwind.
         Handler(Looper.getMainLooper()).postDelayed({ runCatching { socket?.close() } }, 500)
-        for ((profile, provider) in profiles) runCatching { adapter?.closeProfileProxy(profile, provider) }
+        val closing = profiles.toMap()
         profiles.clear()
-        popup.dismiss()
-        BudsLink.status.value = Status()
+        for ((profile, provider) in closing) runCatching { adapter?.closeProfileProxy(profile, provider) }
+        popup?.dismiss()
+        if (current) BudsLink.status.value = Status()
         BudsWidget.update(this)
         super.onDestroy()
     }

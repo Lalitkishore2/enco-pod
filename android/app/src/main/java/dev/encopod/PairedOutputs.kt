@@ -62,22 +62,39 @@ internal data class PairedOutput(
 @SuppressLint("MissingPermission")
 @Suppress("InlinedApi")
 internal fun BluetoothDevice.pairedOutput(outputs: List<AudioDeviceInfo>): PairedOutput {
-    val info = bluetoothClass
-    val matching = outputs.filter { bluetoothMedia(it.type) && it.address.equals(address, true) }
-    return PairedOutput(address, name,
+    val info = try { bluetoothClass } catch (_: RuntimeException) { null }
+    val label = try { name } catch (_: RuntimeException) { null }
+    val matching = outputs.filter { it.mediaAddress()?.equals(address, true) == true }
+    return PairedOutput(address, label,
         matching.isNotEmpty() || info?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO,
         info?.deviceClass, matching.any { it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER })
 }
 
+// Bluetooth and audio services can restart independently as the active route changes.
+// A lost reading must not take other paired devices out of the picker.
+private fun AudioDeviceInfo.mediaAddress(): String? = try {
+    if (bluetoothMedia(type)) address?.takeIf(::usablePairAddress) else null
+} catch (_: RuntimeException) { null }
+
+internal fun AudioManager.attachedOutputs(): List<AudioDeviceInfo> = try {
+    getDevices(AudioManager.GET_DEVICES_OUTPUTS).asList()
+} catch (_: RuntimeException) { emptyList() }
+
+@SuppressLint("MissingPermission")
+internal fun Context.bondedAudioCandidates(): Set<BluetoothDevice> = try {
+    if (hasBluetooth()) adapter?.bondedDevices.orEmpty() else emptySet()
+} catch (_: RuntimeException) { emptySet() }
+
 @SuppressLint("MissingPermission")
 internal fun Context.pairedOutputs(): List<PairedOutput> {
     if (!hasBluetooth()) return emptyList()
-    val outputs = mediaManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).filter { bluetoothMedia(it.type) }
-    val addresses = outputs.mapTo(sortedSetOf(String.CASE_INSENSITIVE_ORDER)) { it.address }
-    return adapter?.bondedDevices.orEmpty().mapNotNull { device ->
+    val outputs = try { mediaManager.attachedOutputs() } catch (_: RuntimeException) { emptyList() }
+    val addresses = outputs.mapNotNullTo(sortedSetOf(String.CASE_INSENSITIVE_ORDER)) { it.mediaAddress() }
+    return bondedAudioCandidates().mapNotNull { device ->
         if (!usablePairAddress(device.address)) return@mapNotNull null
         device.pairedOutput(outputs)
-    }.sortedWith(compareByDescending<PairedOutput> { it.address in addresses }.thenByDescending { it.enco || it.audio }.thenBy { it.title })
+    }.distinctBy { it.address }
+        .sortedWith(compareByDescending<PairedOutput> { it.address in addresses }.thenByDescending { it.enco || it.audio }.thenBy { it.title })
 }
 
 @Composable
@@ -143,7 +160,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         else {
             MediaButtons(address)
         }
-        StandardBattery(state,address)
+        key(address) { StandardBattery(state,address) }
     }
     Panel {
         StudioShortcut(edit)
@@ -175,7 +192,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         OutlinedButton({ key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }) { Text("Play / pause") }
         TextButton({ key(KeyEvent.KEYCODE_MEDIA_NEXT) }) { Text("Next") }
     }
-    if (!audio.isVolumeFixed) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+    if (runCatching { !audio.isVolumeFixed }.getOrDefault(false)) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text("Media volume",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
         for (step in listOf(AudioManager.ADJUST_LOWER,AudioManager.ADJUST_RAISE)) {
             TextButton({ request {

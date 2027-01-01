@@ -13,6 +13,9 @@ If you turn on Last known place, the app replaces one saved phone location per p
 App routines and displays
 App pickers read launcher app names to let you assign rules. With usage access, active rules check which app is in front while connected, including in the background. Only your selections and settings are saved. Revoke usage access to stop these checks. Optional notifications, widgets and the connection card can display earbud information to people who see your screen.
 
+Crash diagnostics
+If the app crashes, it can keep one error note on your phone with the build number, exception type, code symbols and line numbers. The note excludes error messages, device names and Bluetooth addresses. Nothing is sent automatically. You can review, copy or clear the note under Setup → Diagnostics.
+
 Sharing
 You choose when to copy diagnostics, share a profile or open an external app. Profile codes can include the name and ten gains. A camera app or picker supplies only the picture you choose for QR import. Enco Pod processes the image locally and does not retain it. Copies kept by another app or the clipboard are controlled by that app or Android.
 
