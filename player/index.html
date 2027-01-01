@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111113">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="app.webmanifest">
@@ -122,11 +122,39 @@ input[type=range]::-moz-range-track{background:transparent}
 .actions button{font-size:.89rem;font-weight:600}
 .actions .btn{background:transparent;border:none;padding:.4rem}
 .note svg{display:inline-block;width:.92rem;height:.92rem;vertical-align:-.15rem;margin-right:.22rem}
+.devices .track .art{width:3rem;border-radius:50%}
+.devices .art svg{width:1.65rem;height:1.65rem}
+.devices .btn,.devices .segments{font-size:.87rem}
+.devices .transfer{margin-top:.95rem}
+.devices .band{grid-template-columns:4.25rem 1fr 3.3rem}
+.devices .sub,.devices .note{overflow-wrap:anywhere}
+.devices .row,.devices .track{flex-wrap:wrap}
+.devices summary{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;gap:.5rem}
+.devices summary::-webkit-details-marker{display:none}
+.devices details[open]>summary svg{transform:rotate(180deg)}
+.devices .handoff .segments{margin-top:.85rem}
+.devices button[aria-expanded=true]{color:#fff;background:#ffffff1f}
+.devices .inline{color:var(--muted);font-size:.86rem;text-decoration:underline;text-underline-offset:.2rem}
+#mixName{width:100%;background:#141416;border:1px solid var(--line);border-radius:.8rem;padding:.7rem;margin-top:.75rem}
+#setupList{margin-top:.65rem}
+#setupList .row{border-top:1px solid var(--line);flex-wrap:nowrap}
+#setupList .truncate{flex:1;text-align:left;font-size:.93rem}
+#setupList .inline{font-size:.81rem}
+#levelBox{padding:.65rem .8rem;border-radius:1rem;background:var(--shade);margin-top:.7rem}
+#levelBox .row{font-size:.85rem;gap:0}
+#levelBox .note{margin:0;color:#fff}
+#levelBox button{font-size:.83rem}
+#levelBox progress{width:100%;height:5px;display:block;accent-color:#eee;margin:.65rem 0 .2rem}
+#levelBox progress::-webkit-progress-bar{border-radius:1rem;background:var(--rail)}
+#levelBox progress::-webkit-progress-value{border-radius:1rem;background:#eee}
+.panes>*,.panes section,.devices .track>div:nth-child(2){min-width:0}
+.devices .track>div:nth-child(2){flex:1}
+.devices .track>.btn{flex:none}
+.devices .sub{margin-top:.18rem}
 @media(min-width:53rem){
   main{max-width:62rem;padding-top:2.8rem}
   .panes{grid-template-columns:minmax(0, .8fr) minmax(0,1fr);gap:1.4rem}
   section{padding:1.4rem}
-  .left{position:sticky;top:1.5rem}
   .track h2{font-size:1.2rem}
   header{margin:0 0 1.55rem}
 }
@@ -156,15 +184,75 @@ input[type=range]::-moz-range-track{background:transparent}
     <select aria-label="Sleep timer" id="timer">
       <option value="0">Off</option><option value="5">5 min</option><option value="15">15 min</option>
       <option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option>
+      <option value="120">2 hours</option><option value="180">3 hours</option>
     </select>
   </label>
 </header>
 <noscript>This offline player requires JavaScript and Web Audio.</noscript>
 <div class="panes">
   <div class="left">
-    <section aria-label="Local player">
+    <section class="devices" aria-label="Listening device">
       <div class="track">
         <div class="art"><svg aria-hidden="true"><use href="#phones"/></svg></div>
+        <div><h2 class="truncate" id="outputName" dir="auto">System output</h2>
+          <p class="sub" id="outputNote">Select your earbuds or speaker in system controls.</p></div>
+        <button id="chooseOutput" class="btn" aria-expanded="false" aria-controls="outputs" hidden>Output</button>
+      </div>
+      <div id="outputs" class="handoff" hidden>
+        <h3>Audio output</h3>
+        <p class="note">Choose a permitted output or use your system’s media controls.</p>
+        <div id="outputList"></div>
+      </div>
+      <p id="routeMessage" class="note" role="status" hidden></p>
+      <div class="transfer">
+        <button class="btn" id="find" aria-expanded="false" aria-controls="findPanel">
+          <svg aria-hidden="true"><use href="#wave"/></svg>Find by sound
+        </button>
+        <button class="btn" id="checkLevel" aria-controls="levelBox">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="3"/><path d="M23 10v4M6 10v4m4-4v4m4-4v4"/></svg><span id="levelLabel">Battery</span>
+        </button>
+      </div>
+      <div id="findPanel" class="handoff" hidden>
+        <h3 id="findTitle" dir="auto">Check your output</h3>
+        <p class="note">Remove earbuds and headphones first. Check the media output and start at low volume. The browser may play through the built-in speaker.</p>
+        <div class="segments" role="group" aria-label="Find channel">
+          <button id="left" aria-pressed="false">Left</button>
+          <button id="both" aria-pressed="true">Both</button>
+          <button id="right" aria-pressed="false">Right</button>
+        </div>
+        <p class="note">Six seconds of rising chirps. Mono devices may play both channels.</p>
+        <div class="transfer">
+          <button id="closeFind" class="btn">Cancel</button><button id="playFind" class="btn primary">Play sound</button>
+        </div>
+      </div>
+      <p class="note" id="findResult" role="status" hidden></p>
+      <div id="levelBox" hidden>
+        <p id="level" class="note" dir="auto" role="status"></p>
+        <progress id="levelMeter" max="100" aria-label="Reported battery" hidden></progress>
+        <div class="row"><button id="refreshLevel" hidden>Refresh</button><button id="closeLevel">Close</button></div>
+      </div>
+      <details id="mixPanel">
+        <summary>Volume &amp; balance <svg aria-hidden="true"><use href="#chev"/></svg></summary>
+        <label class="band"><span>Volume</span><input id="volume" type="range" min="0" max="100" step="1"><output id="volumeValue"></output></label>
+        <label class="band"><span>Balance</span><input id="balance" type="range" min="-100" max="100" step="1"><output id="balanceValue"></output></label>
+        <div class="row">
+          <button class="inline" id="center">Center balance</button>
+          <button role="switch" class="cluster switch" id="mono" aria-checked="false">Mono <span class="bar"></span></button>
+        </div>
+        <p class="note">These settings affect this player only. Find uses player volume and its own channel selector.</p>
+      </details>
+      <details>
+        <summary>Saved devices <svg aria-hidden="true"><use href="#chev"/></svg></summary>
+        <p class="sub">Save both EQ slots, volume, balance and mono under a device name. Choose a saved name to load its mix. Switch the audio output separately.</p>
+        <input id="mixName" type="text" aria-label="Device mix name" autocomplete="off" placeholder="Earbuds or speaker name" maxlength="32">
+        <button id="saveMix" class="btn" style="width:100%;margin-top:.6rem">Save device mix</button>
+        <p id="mixResult" class="note" role="status" hidden></p>
+        <div id="setupList"></div>
+      </details>
+    </section>
+    <section aria-label="Local player">
+      <div class="track">
+        <div class="art"><svg aria-hidden="true"><use href="#wave"/></svg></div>
         <div><h2 id="title" dir="auto">Open your music</h2><p class="sub" id="caption">Choose audio from Files</p></div>
       </div>
       <div id="player" hidden>
@@ -181,6 +269,7 @@ input[type=range]::-moz-range-track{background:transparent}
       <p class="note" id="scope">EQ applies only to files played here. Your music stays on this device.</p>
       <p class="note" id="caution" hidden>Check your audio output and start at low volume. This browser can also play through the speaker.</p>
       <p class="note" id="timerNote" role="status" hidden></p>
+      <button class="btn" id="extend" style="margin-top:.5rem" hidden>Add 10 minutes</button>
       <p class="warning" id="audioError" role="alert" hidden></p>
       <details id="queue" hidden><summary id="queueCount">Queue</summary><div id="tracks"></div></details>
     </section>
@@ -417,6 +506,17 @@ async function readImage(file) {
     throw Error('Couldn’t read a QR. Try a closer photo, a cropped screenshot or the short code.');
   } finally { URL.revokeObjectURL(link); }
 }
+function mixSettings(value) {
+  const setting = (v,min,fallback) => Number.isInteger(v) && v>=min && v<=100 ? v : fallback;
+  return {volume:setting(value?.volume,0,100),balance:setting(value?.balance,-100,0),mono:value?.mono===true};
+}
+function setup(value) {
+  return {
+    A: validCurve(value?.A) ? value.A.slice() : presets.Cinema.slice(),
+    B: validCurve(value?.B) ? value.B.slice() : presets.Dialogue.slice(),
+    active: value?.active === 'B' ? 'B' : 'A', on:value?.on!==false, ...mixSettings(value)
+  };
+}
 function restore(raw) {
   let saved;
   try { saved = JSON.parse(raw); } catch {}
@@ -428,14 +528,39 @@ function restore(raw) {
         profiles.push({name:p.name, gains:p.gains});
     }
   }
-  return {
-    A: validCurve(saved?.A) ? saved.A : presets.Cinema.slice(),
-    B: validCurve(saved?.B) ? saved.B : presets.Dialogue.slice(),
-    active: saved?.active === 'B' ? 'B' : 'A',
-    on: saved?.on !== false,
-    fine: saved?.fine === true,
-    profiles
-  };
+  const setups = [];
+  if (Array.isArray(saved?.setups)) {
+    for (const p of saved.setups) {
+      if (setups.length===24) break;
+      if (typeof p?.name==='string' && p.name.trim() && p.name.length<=32 &&
+          validCurve(p.A) && validCurve(p.B) && !setups.some(x=>x.name===p.name))
+        setups.push({name:p.name,...setup(p)});
+    }
+  }
+  return {...setup(saved),fine:saved?.fine===true,profiles,setups};
+}
+
+function batteryPercent(value) {
+  if (value?.byteLength!==1 || value.getUint8(0)>100) throw Error('Invalid battery level');
+  return value.getUint8(0);
+}
+
+function findBuffer(ctx, side) {
+  const rate = ctx.sampleRate, pulse = Math.floor(rate*.16);
+  const buffer = ctx.createBuffer(2,6*rate,rate);
+  const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+  for (let second=0;second<6;second++) {
+    for (const hz of [1040,1560]) {
+      const start = second*rate + (hz===1040 ? 0 : Math.floor(rate/3));
+      for (let i=0;i<pulse;i++) {
+        const ramp = Math.min(1, i*60/rate, (pulse-1-i)*60/rate);
+        const sample = Math.sin(2*Math.PI*hz*i/rate)*ramp*(1800+second*1100)/32768;
+        if (side!=='right') left[start+i] = sample;
+        if (side!=='left') right[start+i] = sample;
+      }
+    }
+  }
+  return buffer;
 }
 
 function clock(sec) {
@@ -472,7 +597,28 @@ function buildGraph(ctx, audio) {
     return band;
   });
   tail.connect(output);
-  output.connect(ctx.destination);
+  // Upmix mono sources to stereo before independently attenuating the two sides.
+  input.channelCountMode = output.channelCountMode = 'explicit';
+  output.channelCount = 2;
+  const split = ctx.createChannelSplitter(2), stereo = ctx.createChannelMerger(2);
+  output.connect(split);
+  const channels = [0,1].map(i => {
+    const gain = ctx.createGain();
+    split.connect(gain,i);
+    gain.connect(stereo,0,i);
+    return gain;
+  });
+  stereo.connect(ctx.destination);
+  let initialized = false;
+  function mix({volume,balance,mono}) {
+    input.channelCount = mono ? 1 : 2;
+    channels.forEach((node,i) => {
+      const scale = 1 - Math.max(0,i ? -balance : balance)/100;
+      if (initialized) node.gain.setTargetAtTime(volume/100*scale,ctx.currentTime,.01);
+      else node.gain.value = volume/100*scale;
+    });
+    initialized = true;
+  }
   const source = ctx.createMediaElementSource(audio);
   source.connect(input);
 
@@ -503,7 +649,7 @@ function buildGraph(ctx, audio) {
       param.linearRampToValueAtTime(0, now + seconds);
     }
   }
-  return {ctx, source, filters, apply, schedule};
+  return {ctx, source, filters, apply, schedule, mix};
 }
 </script>
 <script>
@@ -797,6 +943,295 @@ function buildGraph(ctx, audio) {
   const audio = $('audio'), seek = $('seek');
   let queue = [], index = 0, url = '', request = 0, deadline = 0, timer = 0;
   let seeking = false;
+  function refreshMix() {
+    for (const id of ['balance','volume']) {
+      $(id).value = s[id];
+      fill($(id));
+    }
+    $('volumeValue').textContent = s.volume+'%';
+    $('balanceValue').textContent = !s.balance ? 'Center' : (s.balance<0?'L ':'R ')+Math.abs(s.balance);
+    $('balance').setAttribute('aria-valuetext', $('balanceValue').textContent);
+    $('mono').setAttribute('aria-checked',String(s.mono));
+    graph?.mix(s);
+  }
+  for (const id of ['balance','volume']) {
+    $(id).oninput = () => {
+      stopFind();
+      s[id] = Number($(id).value);
+      refreshMix();
+    };
+    $(id).onchange = persist;
+  }
+  $('mono').onclick = () => { s.mono=!s.mono; refreshMix(); persist(); };
+  $('center').onclick = () => { s.balance=0; refreshMix(); persist(); };
+  function renderSetups() {
+    $('setupList').textContent = '';
+    for (const saved of s.setups) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const load = document.createElement('button'), remove = document.createElement('button');
+      load.className = 'truncate';
+      load.textContent = saved.name;
+      load.onclick = () => {
+        stopFind();
+        stop();
+        Object.assign(s,setup(saved));
+        labels.A = labels.B = undo.A = undo.B = null;
+        closeEditor();
+        refreshMix(); refresh(); persist();
+        message('mixResult', 'Loaded '+saved.name+'. Check the output before playing.');
+      };
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label','Remove '+saved.name);
+      remove.className = 'inline';
+      remove.onclick = () => {
+        if (!window.confirm('Remove the saved mix for '+saved.name+'?')) return;
+        s.setups = s.setups.filter(p=>p!==saved);
+        persist(); renderSetups();
+        message('mixResult','Removed '+saved.name+'.');
+      };
+      row.append(load,remove);
+      $('setupList').appendChild(row);
+    }
+  }
+  $('saveMix').onclick = () => {
+    const name = $('mixName').value.trim();
+    if (!name || name.length>32) return message('mixResult','Enter a device name of up to 32 characters.');
+    const existing = s.setups.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
+    if (existing>=0 && !window.confirm('Replace the saved mix for '+s.setups[existing].name+'?')) return;
+    if (existing<0 && s.setups.length>=24) return message('mixResult','Remove a mix before saving another.');
+    s.setups[existing<0?s.setups.length:existing] = {name,...setup(s)};
+    $('mixName').value = '';
+    persist(); renderSetups();
+    message('mixResult','Saved '+name+' in this browser.');
+  };
+
+  const Context = window.AudioContext || window.webkitAudioContext;
+  const media = navigator.mediaDevices;
+  let sink = '', switching = false;
+  function getGraph() {
+    if (!graph) {
+      graph = buildGraph(new Context(),audio);
+      graph.mix(s);
+      graph.ctx.addEventListener?.('sinkchange', () => {
+        if (!switching && graph.ctx.sinkId!==sink) routeChanged();
+      });
+      graph.ctx.addEventListener?.('statechange', () => {
+        if (playingFind && graph.ctx.state!=='running') stopFind('Sound stopped. Check the media output.');
+      });
+    }
+    return graph;
+  }
+  function routeChanged() {
+    stopFind('Sound stopped. Check the media output.');
+    closeFind();
+    if (!audio.paused) stop();
+    if (sink && graph.ctx.sinkId!==sink) {
+      sink = '';
+      $('outputName').textContent = 'System output';
+      $('outputNote').textContent = 'Select your earbuds or speaker in system controls.';
+    }
+    message('routeMessage','Audio devices changed. Check the output before playing.');
+  }
+  function showOutputs(open) {
+    $('outputs').hidden = !open;
+    $('chooseOutput').setAttribute('aria-expanded',String(open));
+  }
+  async function changeOutput(device) {
+    if (switching) return;
+    switching = true;
+    stop(); closeFind();
+    try {
+      if (!device) device = await media.selectAudioOutput();
+      if (document.hidden) return;
+      const ctx = getGraph().ctx;
+      await ctx.setSinkId(device.deviceId);
+      if (ctx.sinkId!==device.deviceId) throw Error('Output unavailable');
+      sink = device.deviceId;
+      $('outputName').textContent = device.label || 'Selected output';
+      $('outputNote').textContent = sink?'Selected for this player':'Select your earbuds or speaker in system controls.';
+      message('routeMessage','');
+      showOutputs(false);
+    } catch {
+      message('routeMessage','Output unchanged. Select a connected device in system controls.');
+    } finally { switching = false; }
+  }
+  $('chooseOutput').hidden = !(Context?.prototype.setSinkId && media?.enumerateDevices);
+  $('chooseOutput').onclick = async () => {
+    if (!$('outputs').hidden) return showOutputs(false);
+    closeFind(); showOutputs(true);
+    const list = $('outputList');
+    list.textContent = '';
+    function add(label,device) {
+      const button = document.createElement('button');
+      button.className = 'btn wide';
+      button.textContent = label;
+      button.onclick = () => changeOutput(device);
+      list.appendChild(button);
+    }
+    if (media.selectAudioOutput) add('Choose another output');
+    add('System output',{deviceId:'',label:'System output'});
+    try {
+      for (const d of await media.enumerateDevices()) {
+        if (d.kind==='audiooutput' && d.label && d.deviceId && d.deviceId!=='default')
+          add(d.label,d);
+      }
+    } catch { message('routeMessage','Choose the media output in system controls.'); }
+  };
+
+  let side = 'both', playingFind;
+  const sides = ['left','both','right'];
+  for (const id of sides) $(id).onclick = () => {
+    side = id;
+    for (const option of sides) $(option).setAttribute('aria-pressed',String(side===option));
+  };
+  function stopFind(reason='') {
+    const run = playingFind;
+    if (!run) return;
+    playingFind = null;
+    clearTimeout(run.timeout);
+    if (run.node) {
+      run.node.onended = null;
+      run.node.disconnect();
+      run.node.stop();
+    }
+    for (const id of sides) $(id).disabled = false;
+    $('playFind').textContent = 'Play sound';
+    message('findResult',reason);
+  }
+  function closeFind() {
+    stopFind();
+    $('findPanel').hidden = true;
+    $('find').setAttribute('aria-expanded','false');
+  }
+  $('closeFind').onclick = closeFind;
+  $('find').onclick = () => {
+    if (!$('findPanel').hidden) return closeFind();
+    showOutputs(false);
+    message('findResult','');
+    $('findTitle').textContent = 'Play on '+$('outputName').textContent+'?';
+    $('findPanel').hidden = false;
+    $('find').setAttribute('aria-expanded','true');
+  };
+  $('playFind').onclick = async () => {
+    if (playingFind) return stopFind('Sound stopped.');
+    if (!s.volume) return message('findResult','Raise the player volume above zero first.');
+    if (switching) return;
+    stop();
+    const run = playingFind = {};
+    $('playFind').textContent = 'Stop sound';
+    for (const id of sides) $(id).disabled = true;
+    message('findResult','');
+    run.timeout = setTimeout(()=>stopFind('Sound stopped.'),8200);
+    try {
+      const ctx = getGraph().ctx;
+      await ctx.resume();
+      if (playingFind!==run) return;
+      if (document.hidden || ctx.state!=='running' || (ctx.sinkId??'')!==sink) throw Error('Output changed');
+      const node = ctx.createBufferSource(), level = ctx.createGain();
+      node.buffer = findBuffer(ctx,side);
+      level.gain.value = s.volume/100;
+      node.connect(level);
+      level.connect(ctx.destination);
+      node.onended = () => { if (playingFind===run) stopFind('Find sound finished.'); };
+      node.start();
+      run.node = node;
+    } catch {
+      if (playingFind===run) stopFind('Couldn’t play a sound. Check your output and try again.');
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) closeFind(); });
+
+  // A Web Bluetooth selection is independent of the media route. Never use the phone's battery.
+  let batterySession;
+  function endBattery(reason='') {
+    const previous = batterySession;
+    batterySession = null;
+    if (previous) {
+      clearTimeout(previous.timeout);
+      clearTimeout(previous.refresh);
+      if (previous.device) {
+        previous.device.removeEventListener('gattserverdisconnected',previous.lost);
+        previous.device.gatt?.disconnect();
+      }
+    }
+    $('levelBox').hidden = !reason;
+    $('levelMeter').hidden = $('refreshLevel').hidden = true;
+    $('checkLevel').disabled = false;
+    $('levelLabel').textContent = 'Battery';
+    $('level').textContent = reason;
+  }
+  async function readLevel(session) {
+    if (!session || batterySession!==session || session.busy) return;
+    session.busy = true;
+    clearTimeout(session.refresh);
+    $('refreshLevel').disabled = true;
+    const device = session.device;
+    const name = device.name || 'Bluetooth device';
+    $('level').textContent = 'Checking '+name+'…';
+    $('levelMeter').hidden = true;
+    session.timeout = setTimeout(() => {
+      if (batterySession===session) endBattery('No battery reply. Check the connection and try again.');
+    },10000);
+    try {
+      const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
+      if (batterySession!==session) {
+        if (batterySession?.device!==device) server.disconnect();
+        return;
+      }
+      const services = await server.getPrimaryServices('battery_service');
+      if (!services.length) throw Error('No Battery Service');
+      const values = [];
+      for (const service of services) {
+        if (batterySession!==session) return;
+        const level = await service.getCharacteristic('battery_level');
+        values.push(batteryPercent(await level.readValue()));
+      }
+      if (batterySession!==session) return;
+      const low = values.some(v=>v<=15);
+      $('level').textContent = name+' · '+values.map(v=>v+'%').join(' / ')+(low?' · Low battery':'');
+      $('levelMeter').hidden = values.length!==1;
+      $('levelMeter').value = values[0];
+      $('refreshLevel').hidden = $('refreshLevel').disabled = false;
+      $('levelLabel').textContent = 'Change';
+      session.refresh = setTimeout(()=>{ if (!document.hidden) readLevel(session); },120000);
+    } catch {
+      if (batterySession===session) endBattery(name+' didn’t provide a standard battery level. Check Bluetooth settings or the Android app.');
+    } finally {
+      clearTimeout(session.timeout);
+      session.busy = false;
+    }
+  }
+  $('checkLevel').onclick = async () => {
+    closeFind();
+    if (!navigator.bluetooth?.requestDevice) {
+      endBattery('This browser can’t read Bluetooth battery levels. Check Bluetooth settings or use the Android app.');
+      return;
+    }
+    endBattery('Choose the Bluetooth device to check. This won’t change your media output.');
+    const session = batterySession = {};
+    $('checkLevel').disabled = true;
+    try {
+      const device = await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+      if (batterySession!==session) return;
+      session.device = device;
+      session.lost = () => {
+        if (batterySession!==session) return;
+        closeFind();
+        endBattery('Bluetooth device disconnected.');
+      };
+      device.addEventListener('gattserverdisconnected',session.lost);
+      $('checkLevel').disabled = false;
+      await readLevel(session);
+    } catch (e) {
+      if (batterySession===session) endBattery(e.name==='NotFoundError'?'No device selected.':'Bluetooth access unavailable. Check browser permissions.');
+    }
+  };
+  $('refreshLevel').onclick = () => readLevel(batterySession);
+  $('closeLevel').onclick = () => endBattery();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && batterySession?.device) readLevel(batterySession);
+  });
   function timerTick() {
     if (!deadline) return;
     const left = deadline - Date.now();
@@ -811,6 +1246,7 @@ function buildGraph(ctx, audio) {
   function sleep(minutes) {
     clearInterval(timer);
     deadline = minutes > 0 ? Date.now() + minutes*60000 : 0;
+    $('extend').hidden = !deadline;
     if (deadline) {
       timer = setInterval(timerTick,1000);
       timerTick();
@@ -822,6 +1258,7 @@ function buildGraph(ctx, audio) {
     message('timerNote', deadline ? 'Leave this page open for the sleep timer. Background tabs can be suspended.' : '');
   }
   $('timer').onchange = () => sleep(Number($('timer').value));
+  $('extend').onclick = () => { if (deadline>Date.now()) sleep((deadline-Date.now())/60000+10); };
   document.addEventListener('visibilitychange', timerTick);
 
   function progress() {
@@ -849,13 +1286,14 @@ function buildGraph(ctx, audio) {
     status();
   }
   async function start() {
-    if (!url) return;
+    if (!url || switching) return;
+    closeFind();
     timerTick();
     const id = ++request;
     message('audioError','');
     try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!graph) graph = buildGraph(new Context(), audio);
+      getGraph();
+      if ((graph.ctx.sinkId??'')!==sink) throw Error('Output changed');
       graph.apply(active(),s.on);
       graph.schedule(deadline ? (deadline - Date.now()) / 1000 : 0);
       // Both calls must happen in the original gesture on Safari.
@@ -916,6 +1354,23 @@ function buildGraph(ctx, audio) {
   $('play').onclick = () => audio.paused ? start() : stop();
   $('nextTrack').onclick = () => chooseTrack(index + 1,!audio.paused);
   $('prevTrack').onclick = () => chooseTrack(index - 1,!audio.paused);
+  if (navigator.mediaSession?.setActionHandler) {
+    const handlers = {
+      play: () => { if (audio.paused && !playingFind) start(); },
+      pause: () => { stopFind(); stop(); },
+      stop: () => { stopFind(); stop(); if (url) audio.currentTime = 0; },
+      nexttrack: $('nextTrack').onclick,
+      previoustrack: $('prevTrack').onclick,
+      seekto: ({seekTime}) => {
+        if (Number.isFinite(seekTime) && Number.isFinite(audio.duration))
+          audio.currentTime = Math.max(0,Math.min(audio.duration,seekTime));
+      }
+    };
+    for (const [action,handler] of Object.entries(handlers)) {
+      try { navigator.mediaSession.setActionHandler(action,handler); }
+      catch { /* Browsers implement different subsets of media keys. */ }
+    }
+  }
   seek.oninput = () => { seeking = true; progress(); };
   seek.onchange = () => {
     if (!seek.disabled) audio.currentTime = Number(seek.value);
@@ -938,6 +1393,8 @@ function buildGraph(ctx, audio) {
     message('audioError','Couldn’t read the file. Try an unprotected MP3, AAC or WAV.');
   };
   window.addEventListener('pagehide', event => {
+    endBattery();
+    closeFind();
     stop();
     persist();
     if (!event.persisted && url) {
@@ -945,14 +1402,7 @@ function buildGraph(ctx, audio) {
       url = '';
     }
   });
-  if (navigator.mediaDevices?.addEventListener) {
-    navigator.mediaDevices.addEventListener('devicechange', () => {
-      if (!audio.paused) {
-        stop();
-        message('audioError','Audio devices changed. Check your output before pressing Play again.');
-      }
-    });
-  }
+  media?.addEventListener?.('devicechange', routeChanged);
 
   for (const frequency of bands) {
     const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -961,6 +1411,8 @@ function buildGraph(ctx, audio) {
   }
   buildPresets();
   makeSliders();
+  renderSetups();
+  refreshMix();
   refresh();
   // An incoming link opens a local preview. Only the existing Apply button changes EQ.
   if (window.location?.hash?.startsWith('#eq=')) {
@@ -971,10 +1423,14 @@ function buildGraph(ctx, audio) {
     $('incoming').scrollIntoView?.({block:'center'});
   }
   if (!(window.AudioContext || window.webkitAudioContext)) {
-    $('choose').disabled = $('timer').disabled = true;
+    $('find').disabled = $('choose').disabled = $('timer').disabled = true;
     message('audioError','This view cannot play Web Audio. Open the page in Safari or Chrome.');
   }
 })();
 </script>
-</body>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+}
+</script></body>
 </html>

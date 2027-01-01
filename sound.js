@@ -111,6 +111,17 @@ async function readImage(file) {
     throw Error('Couldn’t read a QR. Try a closer photo, a cropped screenshot or the short code.');
   } finally { URL.revokeObjectURL(link); }
 }
+function mixSettings(value) {
+  const setting = (v,min,fallback) => Number.isInteger(v) && v>=min && v<=100 ? v : fallback;
+  return {volume:setting(value?.volume,0,100),balance:setting(value?.balance,-100,0),mono:value?.mono===true};
+}
+function setup(value) {
+  return {
+    A: validCurve(value?.A) ? value.A.slice() : presets.Cinema.slice(),
+    B: validCurve(value?.B) ? value.B.slice() : presets.Dialogue.slice(),
+    active: value?.active === 'B' ? 'B' : 'A', on:value?.on!==false, ...mixSettings(value)
+  };
+}
 function restore(raw) {
   let saved;
   try { saved = JSON.parse(raw); } catch {}
@@ -122,14 +133,39 @@ function restore(raw) {
         profiles.push({name:p.name, gains:p.gains});
     }
   }
-  return {
-    A: validCurve(saved?.A) ? saved.A : presets.Cinema.slice(),
-    B: validCurve(saved?.B) ? saved.B : presets.Dialogue.slice(),
-    active: saved?.active === 'B' ? 'B' : 'A',
-    on: saved?.on !== false,
-    fine: saved?.fine === true,
-    profiles
-  };
+  const setups = [];
+  if (Array.isArray(saved?.setups)) {
+    for (const p of saved.setups) {
+      if (setups.length===24) break;
+      if (typeof p?.name==='string' && p.name.trim() && p.name.length<=32 &&
+          validCurve(p.A) && validCurve(p.B) && !setups.some(x=>x.name===p.name))
+        setups.push({name:p.name,...setup(p)});
+    }
+  }
+  return {...setup(saved),fine:saved?.fine===true,profiles,setups};
+}
+
+function batteryPercent(value) {
+  if (value?.byteLength!==1 || value.getUint8(0)>100) throw Error('Invalid battery level');
+  return value.getUint8(0);
+}
+
+function findBuffer(ctx, side) {
+  const rate = ctx.sampleRate, pulse = Math.floor(rate*.16);
+  const buffer = ctx.createBuffer(2,6*rate,rate);
+  const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+  for (let second=0;second<6;second++) {
+    for (const hz of [1040,1560]) {
+      const start = second*rate + (hz===1040 ? 0 : Math.floor(rate/3));
+      for (let i=0;i<pulse;i++) {
+        const ramp = Math.min(1, i*60/rate, (pulse-1-i)*60/rate);
+        const sample = Math.sin(2*Math.PI*hz*i/rate)*ramp*(1800+second*1100)/32768;
+        if (side!=='right') left[start+i] = sample;
+        if (side!=='left') right[start+i] = sample;
+      }
+    }
+  }
+  return buffer;
 }
 
 function clock(sec) {
@@ -166,7 +202,28 @@ function buildGraph(ctx, audio) {
     return band;
   });
   tail.connect(output);
-  output.connect(ctx.destination);
+  // Upmix mono sources to stereo before independently attenuating the two sides.
+  input.channelCountMode = output.channelCountMode = 'explicit';
+  output.channelCount = 2;
+  const split = ctx.createChannelSplitter(2), stereo = ctx.createChannelMerger(2);
+  output.connect(split);
+  const channels = [0,1].map(i => {
+    const gain = ctx.createGain();
+    split.connect(gain,i);
+    gain.connect(stereo,0,i);
+    return gain;
+  });
+  stereo.connect(ctx.destination);
+  let initialized = false;
+  function mix({volume,balance,mono}) {
+    input.channelCount = mono ? 1 : 2;
+    channels.forEach((node,i) => {
+      const scale = 1 - Math.max(0,i ? -balance : balance)/100;
+      if (initialized) node.gain.setTargetAtTime(volume/100*scale,ctx.currentTime,.01);
+      else node.gain.value = volume/100*scale;
+    });
+    initialized = true;
+  }
   const source = ctx.createMediaElementSource(audio);
   source.connect(input);
 
@@ -197,5 +254,5 @@ function buildGraph(ctx, audio) {
       param.linearRampToValueAtTime(0, now + seconds);
     }
   }
-  return {ctx, source, filters, apply, schedule};
+  return {ctx, source, filters, apply, schedule, mix};
 }
