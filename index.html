@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Tune Bluetooth earbuds, compare ten-band EQ profiles and share your settings by QR. Try the local web player or get Enco Pod for Android.">
+<meta name="description" content="Browse Bluetooth earbuds and headphones, check Android controls by model and compare ten-band EQ profiles with the Enco Pod web player.">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="Enco Pod 0.1.6 beta — Your buds. Your sound.">
 <meta property="og:description" content="Compare ten-band EQ on your own music, then share a profile by QR. For Bluetooth earbuds, including pairs without an app.">
@@ -33,7 +33,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap">
  <a class="brand" href="#top"><img alt="" src="brand.svg" width="35" height="33">Enco Pod</a>
- <nav id="nav" aria-label="Main"><a href="#lab">Sound lab</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a></nav>
+ <nav id="nav" aria-label="Main"><a href="#lab">Sound lab</a><a href="#models">Models</a><a href="#compatibility">Compatibility</a><a href="#faq">FAQ</a></nav>
  <a class="pill repo" href="https://github.com/Lalitkishore2/enco-pod"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
  <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
 </header>
@@ -42,12 +42,12 @@
   <div class="lead">
    <div class="release"><span>0.1.6 beta</span> Bluetooth earbud companion</div>
    <h1 id="hero">Your buds.<br><span>Your sound.</span></h1>
-   <p>Tune your earbuds with a 10-band equalizer, compare presets, and share your sound by QR. Even if your buds came without an app.</p>
+   <p>Tune your earbuds or headphones with a 10-band equalizer, compare presets, and share your sound by QR. Even if your pair came without an app.</p>
    <div class="actions">
     <a class="pill primary" href="player/index.html"><svg aria-hidden="true"><use href="#play"/></svg>Open web player</a>
     <a class="pill" href="Enco-Pod-0.1.6-beta-18.apk" download="Enco-Pod-0.1.6-beta-18.apk"><svg aria-hidden="true"><use href="#android"/></svg>Download APK</a>
    </div>
-   <div class="meta"><span>Android 9+ · Build 18 · 3.25 MB</span><a href="#install">Install help</a><a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.18/Enco-Pod-0.1.6-beta-18.apk">GitHub mirror</a></div>
+   <div class="meta"><span>Android 9+ · Build 18 · 3.25 MB</span><a href="#models">Browse models</a><a href="#install">Install help</a><a href="https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.18/Enco-Pod-0.1.6-beta-18.apk">GitHub mirror</a></div>
   </div>
   <picture class="product">
    <source media="(max-width:640px)" srcset="buds-small.webp">
@@ -87,17 +87,667 @@
   </div>
   <noscript>Turn on JavaScript to try the sound lab. The APK download works without it.</noscript>
  </section>
+ <section class="catalog wrap" id="models" aria-labelledby="model-title">
+  <h2 id="model-title">Browse models</h2>
+  <p>Choose a brand to explore earbuds, on-ear and over-ear headphones, neckbands and speakers from India and other markets.</p>
+  <p id="model-note">Phone controls include EQ in compatible players and Find by sound, even for unlisted pairs. Android shows device settings only when the headset confirms them.</p>
+  <div id="model-filters" hidden>
+   <label>Search by brand or model
+    <input id="model-query" type="search" placeholder="AirPods Max, Rockerz 518…" autocomplete="off" maxlength="80">
+   </label>
+   <label>Device type
+    <select id="model-kind"><option value="">All types</option><option>Earbuds</option><option>Headphones</option><option>Neckbands</option><option>Speakers</option></select>
+   </label>
+   <label>Android support
+    <select id="model-support"><option value="">All features</option><option>Device settings</option><option>Battery only</option><option>Phone controls</option></select>
+   </label>
+  </div>
+  <div class="model-total">
+   <span id="model-status" role="status">636 names · 47 brands</span>
+   <button id="model-clear" hidden>Clear filters</button>
+  </div>
+  <div id="model-results"><details><summary>1MORE <small>3</small></summary><ul><li><b>1MORE SonoFlow HQ20</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>1MORE SonoFlow HQ31</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>1MORE SonoFlow HQ60</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>AKG <small>2</small></summary><ul><li><b>AKG K371-BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>AKG Y500 Wireless</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Apple <small>15</small></summary><ul><li><b>Apple AirPods</b><small>Earbuds</small><span>Phone controls</span><p>Scan for approximate battery with the case open. Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 1</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 2</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 3</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 4</b><small>Earbuds</small><span>Phone controls</span><p>Scan for approximate battery with the case open. Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 4 (ANC)</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 5</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods 5 with Wireless Charging Case</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods Pro</b><small>Earbuds</small><span>Phone controls</span><p>Scan for approximate battery with the case open. Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods Pro 2</b><small>Earbuds</small><span>Phone controls</span><p>Scan for approximate battery with the case open. Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods Pro 3</b><small>Earbuds</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods Max</b><small>Headphones</small><span>Phone controls</span><p>Use an Apple device for listening modes and other proprietary controls.</p></li>
+<li><b>Apple AirPods Max 1 (Lightning)</b><small>Headphones</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods Max 1 (USB-C)</b><small>Headphones</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li>
+<li><b>Apple AirPods Max 2</b><small>Headphones</small><span>Phone controls</span><p>Use an Apple device for proprietary controls.</p></li></ul></details>
+<details><summary>Audio-Technica <small>5</small></summary><ul><li><b>Audio-Technica ATH-M20xBT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Audio-Technica ATH-M50xBT2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Audio-Technica ATH-S220BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Audio-Technica ATH-S300BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Audio-Technica ATH-SR50BT</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Bang &amp; Olufsen <small>4</small></summary><ul><li><b>Bang &amp; Olufsen Beoplay H95</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Bang &amp; Olufsen Beoplay H100</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Bang &amp; Olufsen Beoplay HX</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Bang &amp; Olufsen Beoplay Portal</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Beats <small>10</small></summary><ul><li><b>Beats Fit Pro</b><small>Earbuds</small><span>Phone controls</span><p>Use Beats for press-and-hold assignments.</p></li>
+<li><b>Beats Powerbeats Fit</b><small>Earbuds</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Powerbeats Pro 2</b><small>Earbuds</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Solo Buds</b><small>Earbuds</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Studio Buds +</b><small>Earbuds</small><span>Phone controls</span><p>Use Beats for press-and-hold assignments.</p></li>
+<li><b>Beats Solo 4</b><small>Headphones</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Solo Pro</b><small>Headphones</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Solo3 Wireless</b><small>Headphones</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Studio Pro</b><small>Headphones</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li>
+<li><b>Beats Studio3 Wireless</b><small>Headphones</small><span>Phone controls</span><p>Check the Beats app for supported settings.</p></li></ul></details>
+<details><summary>boAt <small>79</small></summary><ul><li><b>boAt Airdopes 91</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes 141</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes 141 Elite ANC</b><small>Earbuds</small><span>Phone controls</span><p>See the Buds tab for hold shortcuts or check boAt Hearables.</p></li>
+<li><b>boAt Airdopes 161</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes 181 Pro</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes 219</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes 311 Pro</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes 800</b><small>Earbuds</small><span>Phone controls</span><p>See the Buds tab for hold shortcuts or check boAt Hearables.</p></li>
+<li><b>boAt Airdopes Alpha</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes Flex 454 ANC</b><small>Earbuds</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Airdopes Prime 702 ANC</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Airdopes ProClip</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>boAt Nirvana Crystl</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Dual connection, Spatial audio</p></li>
+<li><b>boAt Nirvana Ion</b><small>Earbuds</small><span>Device settings</span><p>In-ear detection</p></li>
+<li><b>boAt Nirvana Ion ANC</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Dual connection</p></li>
+<li><b>boAt Nirvana Ion ANC Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Dual connection</p></li>
+<li><b>boAt Nirvana Iris</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Dual connection, Spatial audio</p></li>
+<li><b>boAt Nirvana Lucid</b><small>Earbuds</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Nirvana Space</b><small>Earbuds</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Immortal 1300</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Nirvana 751 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Nirvana Eutopia</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Nirvana Eutopia 2 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Nirvanaa 717 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Nirvanaa 1007ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 370</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 370 Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 371</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 390 V2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 400</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 400 Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 410</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 411</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 412</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 413</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 421</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 421 Gen 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 425</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 430</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 430 Gen 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 450</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 450 Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 450R</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 460</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 480</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 510</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 512 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 518</b><small>Headphones</small><span>Phone controls</span><p>Use the physical buttons for device controls.</p></li>
+<li><b>boAt Rockerz 550</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 551 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 551 ANC Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 558</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 560</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 600</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 610</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 650</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 650 Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz 660</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 435</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 440</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 441</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 442</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 450 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 550</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Plus 550 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Prime 415</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Trendz</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockerz Vibe</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Rockid Rush</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Sailor Play</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>boAt Nirvana 525ANC</b><small>Neckbands</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Rockerz 150 Pro</b><small>Neckbands</small><span>Device settings</span><p>Dual connection</p></li>
+<li><b>boAt Rockerz 255 ANC</b><small>Neckbands</small><span>Device settings</span><p>Noise control, Dual connection, Spatial audio</p></li>
+<li><b>boAt Rockerz 255 Pro+</b><small>Neckbands</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Rockerz 330 Pro</b><small>Neckbands</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Rockerz 333</b><small>Neckbands</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Rockerz 333 Pro</b><small>Neckbands</small><span>Battery only</span><p>Uses a model-specific battery check. See boAt Hearables for any additional settings.</p></li>
+<li><b>boAt Rockerz Trinity Gen 2</b><small>Neckbands</small><span>Device settings</span><p>Dual connection</p></li>
+<li><b>boAt Rockerz Trinity Grande</b><small>Neckbands</small><span>Device settings</span><p>Dual connection</p></li></ul></details>
+<details><summary>Bose <small>28</small></summary><ul><li><b>Bose QC Earbuds II</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC Ultra 2 Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC Ultra Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort Earbuds II</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort Ultra Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose SoundSport Free</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose Sport Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose Sport Open Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose Ultra Open 2 Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose Ultra Open Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose NC 700 Headphones</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC 2 HP</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC 45</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC Ultra 2 HP</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC Ultra Headphones</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC35</b><small>Headphones</small><span>Device settings</span><p>Noise control, Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC35 II</b><small>Headphones</small><span>Device settings</span><p>Noise control, Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QC45</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort 35</b><small>Headphones</small><span>Device settings</span><p>Noise control, Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort 35 Series 2</b><small>Headphones</small><span>Device settings</span><p>Noise control, Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort 45</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort Headphones</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietComfort Ultra Headphones</b><small>Headphones</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose QuietControl 30</b><small>Neckbands</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose SoundSport</b><small>Neckbands</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose SoundSport Pulse</b><small>Neckbands</small><span>Device settings</span><p>Tone, auto play and call preferences where reported</p></li>
+<li><b>Bose Mini II SoundLink</b><small>Speakers</small><span>Phone controls</span><p>Use the physical buttons for device controls.</p></li></ul></details>
+<details><summary>Bowers &amp; Wilkins <small>4</small></summary><ul><li><b>Bowers &amp; Wilkins Px7 S2e</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Bowers &amp; Wilkins Px7 S3</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Bowers &amp; Wilkins Px8</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Bowers &amp; Wilkins Px8 S2</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Cambridge Audio <small>2</small></summary><ul><li><b>Cambridge Audio Melomania P100</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Cambridge Audio Melomania P100 SE</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>CMF <small>10</small></summary><ul><li><b>CMF Buds</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>CMF Buds 2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>CMF Buds 2 Plus</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>CMF Buds 2A</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode</p></li>
+<li><b>CMF Buds Neo</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode</p></li>
+<li><b>CMF Buds Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>CMF Buds Pro 2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>CMF Clip Pro</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>CMF Headphone Pro</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode</p></li>
+<li><b>CMF Neckband Pro</b><small>Neckbands</small><span>Device settings</span><p>Noise control, Game mode</p></li></ul></details>
+<details><summary>Creative <small>3</small></summary><ul><li><b>Creative Zen Hybrid (Gen 2)</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Creative Zen Hybrid 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Creative Zen Hybrid Pro</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Dyson <small>1</small></summary><ul><li><b>Dyson OnTrac</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>EarFun <small>10</small></summary><ul><li><b>EarFun Air 2 NC</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, Spatial audio, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Air Life</b><small>Earbuds</small><span>Device settings</span><p>Game mode, Auto power-off</p></li>
+<li><b>EarFun Air Pro 4</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, Touch controls, in-ear detection, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Air Pro 4i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Clip</b><small>Earbuds</small><span>Device settings</span><p>Game mode, Bass enhancement, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Clip 2</b><small>Earbuds</small><span>Device settings</span><p>Game mode, Bass enhancement, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun OpenJump</b><small>Earbuds</small><span>Device settings</span><p>Game mode, Spatial audio, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Tune Pro</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode, Spatial audio, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Wave Life</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode, Prompt volume, Auto power-off</p></li>
+<li><b>EarFun Wave Pro 2</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode, Spatial audio, Prompt volume, Auto power-off</p></li></ul></details>
+<details><summary>Edifier <small>7</small></summary><ul><li><b>Edifier W600BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Edifier W800BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Edifier W800BT Plus</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Edifier W820NB</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Edifier W820NB Plus</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Edifier W830NB</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Edifier WH950NB</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Focal <small>2</small></summary><ul><li><b>Focal Bathys</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Focal Bathys MG</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>GoBoult <small>6</small></summary><ul><li><b>GoBoult Anchor</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>GoBoult Fluid X</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>GoBoult Fluid X Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>GoBoult Mustang Q</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>GoBoult Mustang Thunder</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>GoBoult Q</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Google <small>4</small></summary><ul><li><b>Google Pixel Buds 2a</b><small>Earbuds</small><span>Phone controls</span><p>Use Connected devices on Pixel phones or the Google Pixel Buds app.</p></li>
+<li><b>Google Pixel Buds A-Series</b><small>Earbuds</small><span>Phone controls</span><p>Use Connected devices on Pixel phones or the Google Pixel Buds app.</p></li>
+<li><b>Google Pixel Buds Pro</b><small>Earbuds</small><span>Phone controls</span><p>Use Connected devices on Pixel phones or the Google Pixel Buds app.</p></li>
+<li><b>Google Pixel Buds Pro 2</b><small>Earbuds</small><span>Phone controls</span><p>Use Connected devices on Pixel phones or the Google Pixel Buds app.</p></li></ul></details>
+<details><summary>HAMMER <small>7</small></summary><ul><li><b>HAMMER Bash</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>HAMMER Bash 2.0</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>HAMMER Bash Lite</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>HAMMER Bash Max</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>HAMMER Bash Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>HAMMER Bash Vivid</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>HAMMER Vibe</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>HONOR <small>59</small></summary><ul><li><b>HONOR Choice Cubuds</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds Clip 2 Pro</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds E6</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds E6I</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds H7 Active</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds Open 3</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds Perfume</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds S7</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds S8</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds S8 Pro</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds S10</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X5</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X5 Lite</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X5 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X5 Pro LE</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X5E</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X7 Lite</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X7 Play</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X7 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X7E</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X7E Active</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X8</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Choice Earbuds X8I</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds 2 Lite</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Hold modes</p></li>
+<li><b>HONOR Earbuds 3 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Hold modes</p></li>
+<li><b>HONOR Earbuds 3i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, In-ear detection, Hold modes</p></li>
+<li><b>HONOR Earbuds 3i Premium</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, In-ear detection, Hold modes</p></li>
+<li><b>HONOR Earbuds 4</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds 5E</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds A</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds A Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds A2</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds A2 Collector's Edition</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds A2 Premium</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds Clip</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds Clip Pro</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds Clip X5</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds Open</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds S</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds S3</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds S3 Collector's Edition</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds SE</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Hold modes</p></li>
+<li><b>HONOR Earbuds X2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds X3</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>HONOR Earbuds X3 Lite</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X3 SE</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X3i</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X5</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, In-ear detection</p></li>
+<li><b>HONOR Earbuds X6</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X7</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X8</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X9</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds X9 Collector's Edition</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X10</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds X10 Lite</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earbuds X10 Play</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Earbuds X10 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li>
+<li><b>HONOR Earclip X5</b><small>Earbuds</small><span>Device settings</span><p>EQ presets</p></li>
+<li><b>HONOR Win Earbuds</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets</p></li></ul></details>
+<details><summary>HUAWEI <small>28</small></summary><ul><li><b>HUAWEI FreeArc</b><small>Earbuds</small><span>Battery only</span><p>Use HUAWEI AI Life for device settings.</p></li>
+<li><b>HUAWEI FreeBuds 4</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 4E</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 4I</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 5</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 5I</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 6</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 6I</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 7</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds 7I</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Lipstick</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Lipstick 2</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Neo</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Pro 2</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Pro 2+</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Pro 3</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Pro 4</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds Pro 5</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds SE</b><small>Earbuds</small><span>Battery only</span><p>Use HUAWEI AI Life for device settings.</p></li>
+<li><b>HUAWEI FreeBuds SE 2</b><small>Earbuds</small><span>Battery only</span><p>Use HUAWEI AI Life for device settings.</p></li>
+<li><b>HUAWEI FreeBuds SE 3</b><small>Earbuds</small><span>Battery only</span><p>Use HUAWEI AI Life for device settings.</p></li>
+<li><b>HUAWEI FreeBuds SE 4 ANC</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeBuds SE 5 Max</b><small>Earbuds</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeClip</b><small>Earbuds</small><span>Battery only</span><p>Use HUAWEI AI Life for device settings.</p></li>
+<li><b>HUAWEI FreeClip 2</b><small>Earbuds</small><span>Battery only</span><p>Use HUAWEI AI Life for device settings.</p></li>
+<li><b>HUAWEI FreeBuds Studio</b><small>Headphones</small><span>Device settings</span><p>Noise control and awareness</p></li>
+<li><b>HUAWEI FreeLace Pro 2</b><small>Neckbands</small><span>Device settings</span><p>Noise control and awareness</p></li></ul></details>
+<details><summary>Jabra <small>14</small></summary><ul><li><b>Jabra Elite 7 Active</b><small>Earbuds</small><span>Phone controls</span><p>Use Jabra Sound+ for supported settings.</p></li>
+<li><b>Jabra Elite 10</b><small>Earbuds</small><span>Phone controls</span><p>Use Jabra Sound+ for supported settings.</p></li>
+<li><b>Jabra Elite 65t</b><small>Earbuds</small><span>Phone controls</span></li>
+<li><b>Jabra Elite 75t</b><small>Earbuds</small><span>Phone controls</span></li>
+<li><b>Jabra Elite 85t</b><small>Earbuds</small><span>Phone controls</span></li>
+<li><b>Jabra Elite Active 65t</b><small>Earbuds</small><span>Phone controls</span></li>
+<li><b>Jabra Elite Active 75t</b><small>Earbuds</small><span>Phone controls</span><p>Use Jabra Sound+ for supported settings.</p></li>
+<li><b>Jabra Elite Sport</b><small>Earbuds</small><span>Phone controls</span></li>
+<li><b>Jabra Elite 45h</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Jabra Elite 85h</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Jabra Evolve2 65</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Jabra Evolve2 65 Flex</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Jabra Evolve2 75</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Jabra Evolve2 85</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>JBL <small>30</small></summary><ul><li><b>JBL Live Beam 3</b><small>Earbuds</small><span>Phone controls</span><p>Use JBL Headphones for supported settings.</p></li>
+<li><b>JBL Live Beam 4</b><small>Earbuds</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Live Buds 3</b><small>Earbuds</small><span>Phone controls</span><p>Use JBL Headphones for supported settings.</p></li>
+<li><b>JBL Tour Pro 3</b><small>Earbuds</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune Beam 2</b><small>Earbuds</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune Flex 2</b><small>Earbuds</small><span>Phone controls</span><p>Use JBL Headphones for supported settings.</p></li>
+<li><b>JBL Vibe Beam 2</b><small>Earbuds</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Wave Beam 2</b><small>Earbuds</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Live 670NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Live 680NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Live 770NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Live 780NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tour One M2</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tour One M3</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 500BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 510BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 520BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 530BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 600BTNC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 660NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 670NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 680NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 700BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 710BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 720BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 730BT</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 750BTNC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 760NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 770NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li>
+<li><b>JBL Tune 780NC</b><small>Headphones</small><span>Phone controls</span><p>Check JBL Headphones for supported models.</p></li></ul></details>
+<details><summary>Leaf <small>3</small></summary><ul><li><b>Leaf Bass</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Leaf Bass Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Leaf Bass X414</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Logitech <small>2</small></summary><ul><li><b>Logitech Zone Vibe 100</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Logitech Zone Vibe Wireless</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Marshall <small>4</small></summary><ul><li><b>Marshall Major IV</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Marshall Major V</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Marshall Monitor II A.N.C.</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Marshall Monitor III A.N.C.</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Noise <small>24</small></summary><ul><li><b>Noise ALT Buds Open</b><small>Earbuds</small><span>Phone controls</span><p>Use Noise Audio for supported EQ and touch settings.</p></li>
+<li><b>Noise ALT Buds S</b><small>Earbuds</small><span>Phone controls</span><p>See the Buds tab for the model-specific hold shortcut.</p></li>
+<li><b>Noise ALT Buds S Pro</b><small>Earbuds</small><span>Phone controls</span><p>See the Buds tab for the model-specific hold shortcut.</p></li>
+<li><b>Noise Buds N1</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Noise Buds Solo</b><small>Earbuds</small><span>Phone controls</span><p>See the Buds tab for the model-specific hold shortcut.</p></li>
+<li><b>Noise Buds VS102</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Noise Buds VS102 Elite</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Noise Buds VS104</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Noise Master Buds</b><small>Earbuds</small><span>Phone controls</span><p>Use Noise Audio for supported EQ and touch settings.</p></li>
+<li><b>Noise Master Buds 2</b><small>Earbuds</small><span>Phone controls</span><p>Use Noise Audio for supported EQ and touch settings.</p></li>
+<li><b>Noise Master Buds Open</b><small>Earbuds</small><span>Phone controls</span><p>Use Noise Audio for supported EQ and touch settings.</p></li>
+<li><b>Noise Airwave Max 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Airwave Max 3</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Airwave Max 4</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Airwave Max 5</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Airwave Max 6</b><small>Headphones</small><span>Phone controls</span><p>Use Noise Audio for supported headphone settings.</p></li>
+<li><b>Noise Airwave Max XR</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Clutch HP-P01</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Jr. Sidekick</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Master Buds Max</b><small>Headphones</small><span>Phone controls</span><p>Use Noise Audio for supported headphone settings.</p></li>
+<li><b>Noise One</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Powr</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise Three</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Noise TWO</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Nothing <small>10</small></summary><ul><li><b>Nothing Ear</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>Nothing Ear (2)</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>Nothing Ear (3)</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>Nothing Ear (3A)</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>Nothing Ear (A)</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, In-ear detection</p></li>
+<li><b>Nothing Ear (Open)</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>Nothing Ear (Stick)</b><small>Earbuds</small><span>Device settings</span><p>Game mode, In-ear detection</p></li>
+<li><b>Nothing Headphone (1)</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode, Wear detection</p></li>
+<li><b>Nothing Headphone (1) Pro</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode, Wear detection</p></li>
+<li><b>Nothing Headphone (A)</b><small>Headphones</small><span>Device settings</span><p>Noise control, Game mode</p></li></ul></details>
+<details><summary>Nu Republic <small>3</small></summary><ul><li><b>Nu Republic Starboy</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Nu Republic Starboy 3</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Nu Republic Starboy 6</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>OnePlus <small>16</small></summary><ul><li><b>OnePlus Buds 3</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Buds 4</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Buds Pro</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Buds Pro 2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Buds Pro 2R</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Buds Pro 3</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Buds Z2</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, In-ear detection</p></li>
+<li><b>OnePlus Nord Buds</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OnePlus Nord Buds 2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>OnePlus Nord Buds 2r</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OnePlus Nord Buds 3</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection</p></li>
+<li><b>OnePlus Nord Buds 3 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Nord Buds 3r</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>OnePlus Nord Buds 4</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, 3D audio, BassWave</p></li>
+<li><b>OnePlus Nord Buds 4 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OnePlus Nord Buds CE</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li></ul></details>
+<details><summary>OPPO <small>24</small></summary><ul><li><b>OPPO Enco Air Lite</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>OPPO Enco Air2</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OPPO Enco Air2 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, In-ear detection</p></li>
+<li><b>OPPO Enco Air3</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>OPPO Enco Air3 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco Air3i</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OPPO Enco Air3s</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>OPPO Enco Air4</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection</p></li>
+<li><b>OPPO Enco Air4 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco Air5</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco Air5 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco Buds</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>OPPO Enco Buds2</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OPPO Enco Buds2 Pro</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OPPO Enco Buds3</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>OPPO Enco Buds3 Pro</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>OPPO Enco Buds3 Pro+</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ, Game mode, gestures, dual connection and Find</p></li>
+<li><b>OPPO Enco Clip</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco Free2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco Free2i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco R</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>OPPO Enco X2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco X3</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li>
+<li><b>OPPO Enco X3i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection</p></li></ul></details>
+<details><summary>Philips <small>3</small></summary><ul><li><b>Philips TAH4205</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Philips TAH6506</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Philips TAH8506</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Portronics <small>9</small></summary><ul><li><b>Portronics Muffs A3</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs A4</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M3</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M4</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M5</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M6</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M7</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Portronics Muffs M8</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>pTron <small>8</small></summary><ul><li><b>pTron Studio</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Classic</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Pixel</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Sports</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Ultima</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Urban</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>pTron Studio Urban V2</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>realme <small>36</small></summary><ul><li><b>realme Buds Air 3 Neo</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>realme Buds Air 3S</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode</p></li>
+<li><b>realme Buds Air 5</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, In-ear detection, Wind reduction</p></li>
+<li><b>realme Buds Air 5 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Air6</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, In-ear detection, Wind reduction</p></li>
+<li><b>realme Buds Air6 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Air7</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Air7 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Air8</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Air8 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Clip</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme Buds N1</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds N1 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, In-ear detection, Wind reduction</p></li>
+<li><b>realme Buds T01</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>realme Buds T02</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>realme Buds T100</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>realme Buds T110</b><small>Earbuds</small><span>Device settings</span><p>Game mode</p></li>
+<li><b>realme Buds T200</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme Buds T200 Lite</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>realme Buds T200x</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection</p></li>
+<li><b>realme Buds T300</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, 3D audio</p></li>
+<li><b>realme Buds T300 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds T310</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds T500</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme Buds T500 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds T500 Pro Harry Potter Edition</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme TechLife Buds</b><small>Earbuds</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme TechLife Buds T500 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Wireless 3</b><small>Neckbands</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme Buds Wireless 3 Neo</b><small>Neckbands</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection</p></li>
+<li><b>realme Buds Wireless 5 ANC</b><small>Neckbands</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Wireless 6</b><small>Neckbands</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme Buds Wireless 6 ANC</b><small>Neckbands</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, Wind reduction, 3D audio</p></li>
+<li><b>realme Buds Wireless 6 Neo</b><small>Neckbands</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme TechLife Wireless Z3</b><small>Neckbands</small><span>Device settings</span><p>EQ presets, Game mode, Dual connection, 3D audio</p></li>
+<li><b>realme TechLife Wireless Z3ANC</b><small>Neckbands</small><span>Device settings</span><p>Noise control, EQ presets, Game mode, Dual connection, Wind reduction, 3D audio</p></li></ul></details>
+<details><summary>Redmi <small>1</small></summary><ul><li><b>Redmi Buds 5 Pro</b><small>Earbuds</small><span>Phone controls</span><p>Check sound modes and shortcuts in Xiaomi Earbuds.</p></li></ul></details>
+<details><summary>Samsung <small>13</small></summary><ul><li><b>Samsung Galaxy Buds</b><small>Earbuds</small><span>Device settings</span><p>Ambient sound</p></li>
+<li><b>Samsung Galaxy Buds Core</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds FE</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds Live</b><small>Earbuds</small><span>Device settings</span><p>Noise cancellation, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds+</b><small>Earbuds</small><span>Device settings</span><p>Ambient sound, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds2</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds2 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds3</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds3 FE</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds3 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control including Adaptive, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds4</b><small>Earbuds</small><span>Device settings</span><p>Noise control, EQ presets, Game mode</p></li>
+<li><b>Samsung Galaxy Buds4 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control including Adaptive, EQ presets, Game mode</p></li></ul></details>
+<details><summary>Sennheiser <small>14</small></summary><ul><li><b>Sennheiser ACCENTUM Open</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Sennheiser ACCENTUM True Wireless</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Sennheiser MOMENTUM True Wireless 3</b><small>Earbuds</small><span>Phone controls</span><p>Check EQ and listening modes in Smart Control Plus.</p></li>
+<li><b>Sennheiser MOMENTUM True Wireless 4</b><small>Earbuds</small><span>Phone controls</span><p>Check EQ and listening modes in Smart Control Plus.</p></li>
+<li><b>Sennheiser MOMENTUM True Wireless 5</b><small>Earbuds</small><span>Phone controls</span><p>Use Phone EQ in compatible players and the earbuds for touch controls.</p></li>
+<li><b>Sennheiser ACCENTUM Plus Wireless</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser ACCENTUM Wireless</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser HD 250BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser HD 350BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser HD 450BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser HD 458BT</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser HDB 630</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser MOMENTUM 4 Wireless</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sennheiser MOMENTUM 5 Wireless</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Shure <small>3</small></summary><ul><li><b>Shure AONIC 40</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Shure AONIC 50</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Shure AONIC 50 Gen 2</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Skullcandy <small>13</small></summary><ul><li><b>Skullcandy Push ANC Active</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, stored EQ presets</p></li>
+<li><b>Skullcandy Sesh ANC</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, stored EQ presets</p></li>
+<li><b>Skullcandy Sesh ANC Active</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Game mode, stored EQ presets</p></li>
+<li><b>Skullcandy Aviator 900 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Crusher 720</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Crusher 1080 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Crusher ANC 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Crusher Evo</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Hesh 540 ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Hesh ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Hesh Evo</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Icon ANC</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Skullcandy Riff Wireless 2</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Sonos <small>1</small></summary><ul><li><b>Sonos Ace</b><small>Headphones</small><span>Phone controls</span><p>Use the headphone buttons for listening modes.</p></li></ul></details>
+<details><summary>Sony <small>36</small></summary><ul><li><b>Sony LinkBuds</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony LinkBuds Clip</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony LinkBuds Fit</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony LinkBuds Open</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony LinkBuds S</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony LinkBuds Uc</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-1000XM3</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-1000XM4</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-1000XM5</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-1000XM6</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-C500</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-C510</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-C700N</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-C710N</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WF-SP800N</b><small>Earbuds</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony ULT Wear</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-1000XM2</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-1000XM3</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-1000XM4</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-1000XM5</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-1000XM6</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-CH400</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-CH500</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-CH510</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-CH520</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-CH530</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-CH710N</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-CH720N</b><small>Headphones</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WH-CH730N</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-H900N</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-H910N</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-XB700</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-XB900N</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WH-XB910N</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Sony WI-C100</b><small>Neckbands</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li>
+<li><b>Sony WI-SP600N</b><small>Neckbands</small><span>Device settings</span><p>Noise control when the headset reports a compatible mode</p></li></ul></details>
+<details><summary>soundcore <small>40</small></summary><ul><li><b>soundcore A20i</b><small>Earbuds</small><span>Device settings</span><p>Touch tones</p></li>
+<li><b>soundcore A25i</b><small>Earbuds</small><span>Device settings</span><p>Touch tones</p></li>
+<li><b>soundcore A30i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones</p></li>
+<li><b>soundcore AeroClip</b><small>Earbuds</small><span>Device settings</span><p>Dual connection, Touch tones</p></li>
+<li><b>soundcore C30i</b><small>Earbuds</small><span>Device settings</span><p>Dual connection, Touch tones</p></li>
+<li><b>soundcore C50i</b><small>Earbuds</small><span>Device settings</span><p>Dual connection</p></li>
+<li><b>soundcore Liberty 3 Pro</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Touch tones</p></li>
+<li><b>soundcore Liberty 4 NC</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Touch tones, Game mode</p></li>
+<li><b>soundcore Liberty 5</b><small>Earbuds</small><span>Device settings</span><p>Noise control, In-ear detection, Dual connection, Touch tones, Game mode</p></li>
+<li><b>soundcore Life P2 Mini</b><small>Earbuds</small><span>Device settings</span><p>Touch tones</p></li>
+<li><b>soundcore P20i</b><small>Earbuds</small><span>Device settings</span><p>Touch tones, Game mode</p></li>
+<li><b>soundcore P25i</b><small>Earbuds</small><span>Device settings</span><p>Touch tones, Game mode</p></li>
+<li><b>soundcore P30i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones, Game mode</p></li>
+<li><b>soundcore P31i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones</p></li>
+<li><b>soundcore P40i</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones</p></li>
+<li><b>soundcore R50i</b><small>Earbuds</small><span>Device settings</span><p>Touch tones, Game mode</p></li>
+<li><b>soundcore R50i NC</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones, Game mode</p></li>
+<li><b>soundcore R60i NC</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones</p></li>
+<li><b>soundcore Space A40</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones, Game mode</p></li>
+<li><b>soundcore Sport X20</b><small>Earbuds</small><span>Device settings</span><p>Noise control, Dual connection, Touch tones</p></li>
+<li><b>soundcore V20i</b><small>Earbuds</small><span>Device settings</span><p>Dual connection, Game mode</p></li>
+<li><b>soundcore CS 30Q</b><small>Headphones</small><span>Device settings</span><p>Noise control, Dual connection</p></li>
+<li><b>soundcore Life 2 Neo</b><small>Headphones</small><span>Device settings</span><p>Wear detection</p></li>
+<li><b>soundcore Life Q10</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>soundcore Life Q20</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>soundcore Life Q20+</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>soundcore Life Q30</b><small>Headphones</small><span>Device settings</span><p>Noise control</p></li>
+<li><b>soundcore Life Q35</b><small>Headphones</small><span>Device settings</span><p>Noise control, Wear detection</p></li>
+<li><b>soundcore Life Tune</b><small>Headphones</small><span>Device settings</span><p>Noise control</p></li>
+<li><b>soundcore Life Tune Pro</b><small>Headphones</small><span>Device settings</span><p>Noise control, Wear detection</p></li>
+<li><b>soundcore Life Tune XR</b><small>Headphones</small><span>Device settings</span><p>Noise control</p></li>
+<li><b>soundcore Q11i</b><small>Headphones</small><span>Device settings</span><p>Dual connection</p></li>
+<li><b>soundcore Q20i</b><small>Headphones</small><span>Device settings</span><p>Noise control, Dual connection</p></li>
+<li><b>soundcore Q30</b><small>Headphones</small><span>Device settings</span><p>Noise control</p></li>
+<li><b>soundcore Q35</b><small>Headphones</small><span>Device settings</span><p>Noise control, Wear detection</p></li>
+<li><b>soundcore Space 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>soundcore Space One</b><small>Headphones</small><span>Device settings</span><p>Noise control, Dual connection</p></li>
+<li><b>soundcore Space One Pro</b><small>Headphones</small><span>Device settings</span><p>Noise control, Dual connection</p></li>
+<li><b>soundcore Space Q45</b><small>Headphones</small><span>Device settings</span><p>Noise control, Dual connection</p></li>
+<li><b>soundcore Tune</b><small>Headphones</small><span>Device settings</span><p>Noise control</p></li></ul></details>
+<details><summary>Technics <small>2</small></summary><ul><li><b>Technics EAH-A800</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Technics EAH-F70N</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Truke <small>3</small></summary><ul><li><b>Truke Aura Bass</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Truke BTG 500</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Truke BTG Thunder</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Xiaomi <small>2</small></summary><ul><li><b>Xiaomi Buds 5 Pro</b><small>Earbuds</small><span>Phone controls</span><p>Check sound modes and shortcuts in Xiaomi Earbuds.</p></li>
+<li><b>Xiaomi Mi Super Bass Wireless Headphones</b><small>Headphones</small><span>Phone controls</span></li></ul></details>
+<details><summary>Zebronics <small>33</small></summary><ul><li><b>Zebronics Zeb Air One</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Aura</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Bang</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Bang Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Blast</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Boom (Wireless)</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Disc</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Duke</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Duke 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Duke 2 Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Duke Plus</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Duke Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Dynamic</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Envy</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Envy 2</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Envy Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Fusion</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Neptune</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Paradise</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Paradise 200</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Paradise Neo</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Paradise Neo R</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Paradise Plus</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Silencio 100</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Silencio 111</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Silencio 200T</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Smart Plus</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Thunder</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Thunder 200</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Thunder Max</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Thunder Neo</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Thunder Pro</b><small>Headphones</small><span>Phone controls</span></li>
+<li><b>Zebronics Zeb Zoom</b><small>Headphones</small><span>Phone controls</span></li></ul></details></div>
+  <div class="model-links"><span>Some models use multiple Bluetooth names.</span><a href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/research/HEADPHONES.md">Catalog sources</a><a href="https://github.com/Lalitkishore2/enco-pod/issues/new?template=device-report.yml">Report a missing model</a></div>
+ </section>
  <section class="devices wrap" id="compatibility" aria-labelledby="devices">
   <div class="screens"><img src="tuning.webp" width="405" height="900" alt="Enco Pod ten-band EQ in the Android app" loading="lazy"><img src="transfer.webp" width="405" height="900" alt="Import preview for the Cinema profile" loading="lazy"></div>
-  <div><h2 id="devices">What works with<br>your earbuds?</h2>
-   <p>Use the web player with any earbuds, headphones or speaker that plays browser audio. Hardware controls depend on the model.</p>
-   <div class="model-check" id="model-check" hidden>
-    <label for="model-query">Check your Android model</label>
-    <input id="model-query" type="search" placeholder="Try Nord Buds 4 or Space A40" autocomplete="off" maxlength="80" aria-describedby="model-note">
-    <small id="model-note">These are possible controls. Only settings confirmed by your connected device appear in the app.</small>
-    <div role="status" id="model-results" aria-live="polite" aria-atomic="true"></div>
-   </div>
-   <script type="application/json" id="model-data">[["Device settings","Noise control, Game mode, stored EQ presets",["Skullcandy Sesh ANC","Skullcandy Sesh ANC Active","Skullcandy Push ANC Active"]],["Device settings","Ambient sound",["Samsung Galaxy Buds"]],["Device settings","Ambient sound, EQ presets, Game mode",["Samsung Galaxy Buds+"]],["Device settings","Noise cancellation, EQ presets, Game mode",["Samsung Galaxy Buds Live"]],["Device settings","Noise control, EQ presets, Game mode",["Samsung Galaxy Buds Pro","Samsung Galaxy Buds2","Samsung Galaxy Buds2 Pro","Samsung Galaxy Buds FE","Samsung Galaxy Buds Core","Samsung Galaxy Buds3","Samsung Galaxy Buds3 FE","Samsung Galaxy Buds4","OnePlus Nord Buds 2","HONOR Earbuds X3"]],["Device settings","Noise control including Adaptive, EQ presets, Game mode",["Samsung Galaxy Buds3 Pro","Samsung Galaxy Buds4 Pro"]],["Battery only","Uses a model-specific battery check. See boAt Hearables for any additional settings.",["boAt Airdopes Flex 454 ANC","boAt Nirvana 525ANC","boAt Nirvana Lucid","boAt Nirvana Space","boAt Rockerz 255 Pro+","boAt Rockerz 330 Pro","boAt Rockerz 333","boAt Rockerz 333 Pro"]],["Device settings","Noise control, In-ear detection, Dual connection, Spatial audio",["boAt Nirvana Crystl","boAt Nirvana Iris"]],["Device settings","In-ear detection",["boAt Nirvana Ion","soundcore Life 2 Neo"]],["Device settings","Noise control, In-ear detection, Dual connection",["boAt Nirvana Ion ANC","boAt Nirvana Ion ANC Pro"]],["Device settings","Dual connection",["boAt Rockerz 150 Pro","boAt Rockerz Trinity Gen 2","boAt Rockerz Trinity Grande","soundcore Q11i","soundcore C50i"]],["Device settings","Noise control, Dual connection, Spatial audio",["boAt Rockerz 255 ANC"]],["Device settings","EQ presets, Game mode",["OnePlus Nord Buds CE","OnePlus Nord Buds 2r","OnePlus Nord Buds","OPPO Enco Buds2","OPPO Enco Buds2 Pro","OPPO Enco Air2","OPPO Enco Air3i","OPPO Enco R","realme Buds Air 3S"]],["Device settings","Noise control, EQ presets, Game mode, Dual connection",["OnePlus Nord Buds 3","OPPO Enco Air4","realme Buds T200x"]],["Device settings","Noise control, EQ presets, Game mode, Dual connection, In-ear detection",["OnePlus Nord Buds 3 Pro","OnePlus Nord Buds 4 Pro","OnePlus Buds Pro 2","OnePlus Buds Pro 2R","OnePlus Buds 3","OnePlus Buds Pro 3","OnePlus Buds 4","OPPO Enco Free2","OPPO Enco Free2i","OPPO Enco Air3 Pro","OPPO Enco Air4 Pro","OPPO Enco Air5","OPPO Enco Air5 Pro","OPPO Enco X2","OPPO Enco X3i","OPPO Enco X3"]],["Device settings","EQ presets, Game mode, Dual connection, 3D audio",["OnePlus Nord Buds 3r","realme Buds Clip","realme TechLife Buds","realme Buds Wireless 6 Neo","realme Buds Wireless 6","realme TechLife Wireless Z3"]],["Device settings","Noise control, EQ presets, Game mode, Dual connection, In-ear detection, 3D audio, BassWave",["OnePlus Nord Buds 4"]],["Device settings","EQ presets, Dual connection, In-ear detection",["OnePlus Buds Pro"]],["Device settings","EQ presets, In-ear detection",["OnePlus Buds Z2","HONOR Earbuds X5"]],["Device settings","Game mode",["OPPO Enco Buds","OPPO Enco Air Lite","realme Buds T100","realme Buds T110","realme Buds T01","realme Buds Air 3 Neo","Nothing Ear (Open)","CMF Clip Pro"]],["Device settings","EQ presets, Game mode, Dual connection",["OPPO Enco Buds3","OPPO Enco Buds3 Pro","OPPO Enco Air3","OPPO Enco Air3s","realme Buds T200 Lite","realme Buds T02","realme Buds Wireless 3 Neo"]],["Device settings","Noise control, EQ presets, Game mode, In-ear detection",["OPPO Enco Air2 Pro"]],["Device settings","EQ presets, Game mode, Dual connection, In-ear detection",["OPPO Enco Clip"]],["Device settings","Noise control, EQ presets, Game mode, In-ear detection, Wind reduction",["realme Buds Air 5","realme Buds Air6","realme Buds N1 Pro"]],["Device settings","Noise control, EQ presets, Game mode, Dual connection, In-ear detection, Wind reduction, 3D audio",["realme Buds Air 5 Pro","realme Buds Air6 Pro","realme Buds Air7","realme Buds Air7 Pro","realme Buds Air8","realme Buds Air8 Pro","realme Buds T300 Pro","realme Buds T500 Pro","realme Buds T500 Pro Harry Potter Edition","realme TechLife Buds T500 Pro"]],["Device settings","Noise control, EQ presets, Game mode, Dual connection, Wind reduction, 3D audio",["realme Buds N1","realme Buds T310","realme Buds Wireless 5 ANC","realme Buds Wireless 6 ANC","realme TechLife Wireless Z3ANC"]],["Device settings","Noise control, EQ presets, Game mode, Dual connection, 3D audio",["realme Buds T200","realme Buds T500","realme Buds Wireless 3"]],["Device settings","Noise control, EQ presets, Game mode, 3D audio",["realme Buds T300"]],["Device settings","Noise control, EQ, Game mode, gestures, dual connection and Find",["OPPO Enco Buds3 Pro+"]],["Device settings","Noise control, In-ear detection, Hold modes",["HONOR Earbuds 3 Pro","HONOR Earbuds 2 Lite","HONOR Earbuds SE"]],["Device settings","Noise control, EQ presets, In-ear detection, Hold modes",["HONOR Earbuds 3i","HONOR Earbuds 3i Premium"]],["Device settings","EQ presets",["HONOR Earbuds X3i","HONOR Earbuds X3 Lite","HONOR Earbuds X3 SE","HONOR Earbuds S3","HONOR Earbuds X10 Play","HONOR Earbuds A2","HONOR Earbuds Clip","HONOR Earbuds Clip Pro","HONOR Earclip X5","HONOR Earbuds Clip X5","HONOR Earbuds Open","HONOR Earbuds A","HONOR Earbuds X6","HONOR Earbuds X7","HONOR Earbuds X8","HONOR Earbuds X9 Collector'S Edition","HONOR Choice Earbuds Clip 2 Pro","HONOR Choice Earbuds X5E","HONOR Choice Earbuds E6I","HONOR Choice Earbuds H7 Active","HONOR Choice Earbuds Open 3","HONOR Choice Earbuds S8 Pro","HONOR Choice Earbuds X5 Lite","HONOR Choice Earbuds X7 Play","HONOR Choice Earbuds X7E Active","HONOR Choice Cubuds"]],["Device settings","Noise control, EQ presets",["HONOR Earbuds X2","HONOR Earbuds 5E","HONOR Earbuds 4","HONOR Earbuds A Pro","HONOR Earbuds S","HONOR Earbuds X9","HONOR Earbuds A2 Collector'S Edition","HONOR Earbuds A2 Premium","HONOR Earbuds X10","HONOR Earbuds X10 Pro","HONOR Win Earbuds","HONOR Earbuds X10 Lite","HONOR Earbuds S3 Collector'S Edition","HONOR Choice Earbuds X5 Pro","HONOR Choice Earbuds X5 Pro LE","HONOR Choice Earbuds X8","HONOR Choice Earbuds X8I","HONOR Choice Earbuds X7 Pro","HONOR Choice Earbuds S8","HONOR Choice Earbuds S10","HONOR Choice Earbuds E6","HONOR Choice Earbuds X5","HONOR Choice Earbuds X7 Lite","HONOR Choice Earbuds X7E","HONOR Choice Earbuds Perfume","HONOR Choice Earbuds S7"]],["Device settings","Noise control, Dual connection",["soundcore Q20i","soundcore Space One","soundcore CS 30Q","soundcore Space Q45","soundcore Space One Pro"]],["Device settings","Noise control, In-ear detection",["soundcore Life Q35","soundcore Q35","soundcore Life Tune Pro"]],["Device settings","Noise control",["soundcore Life Q30","soundcore Q30","soundcore Life Tune","soundcore Tune","soundcore Life Tune XR"]],["Device settings","Dual connection, Touch tones",["soundcore C30i","soundcore AeroClip"]],["Device settings","Dual connection, Game mode",["soundcore V20i"]],["Device settings","Noise control, Dual connection, Touch tones, Game mode",["soundcore Space A40","soundcore P30i","soundcore R50i NC"]],["Device settings","Touch tones",["soundcore Life P2 Mini","soundcore A20i","soundcore A25i"]],["Device settings","Noise control, Touch tones, Game mode",["soundcore Liberty 4 NC"]],["Device settings","Touch tones, Game mode",["soundcore P20i","soundcore P25i","soundcore R50i"]],["Device settings","Noise control, In-ear detection, Touch tones",["soundcore Liberty 3 Pro"]],["Device settings","Noise control, Dual connection, Touch tones",["soundcore P40i","soundcore A30i","soundcore Sport X20","soundcore P31i","soundcore R60i NC"]],["Device settings","Noise control, In-ear detection, Dual connection, Touch tones, Game mode",["soundcore Liberty 5"]],["Device settings","Noise control, Game mode, Touch controls, in-ear detection, Prompt volume, Auto power-off",["EarFun Air Pro 4"]],["Device settings","Noise control, Game mode, Prompt volume, Auto power-off",["EarFun Air Pro 4i","EarFun Wave Life"]],["Device settings","Noise control, Game mode, Spatial audio, Prompt volume, Auto power-off",["EarFun Air 2 NC","EarFun Tune Pro","EarFun Wave Pro 2"]],["Device settings","Game mode, Auto power-off",["EarFun Air Life"]],["Device settings","Game mode, Spatial audio, Prompt volume, Auto power-off",["EarFun OpenJump"]],["Device settings","Game mode, Bass enhancement, Prompt volume, Auto power-off",["EarFun Clip","EarFun Clip 2"]],["Device settings","Noise control when the headset reports a compatible mode",["Sony WH-1000XM2","Sony WH-1000XM3","Sony WH-1000XM4","Sony WH-1000XM5","Sony WH-1000XM6","Sony WH-CH720N","Sony WF-1000XM3","Sony WF-1000XM4","Sony WF-1000XM5","Sony WF-1000XM6","Sony WF-SP800N","Sony WF-C500","Sony WF-C510","Sony WF-C700N","Sony WF-C710N","Sony WI-C100","Sony WI-SP600N","Sony ULT Wear","Sony LinkBuds","Sony LinkBuds S","Sony LinkBuds Uc","Sony LinkBuds Open","Sony LinkBuds Fit","Sony LinkBuds Clip"]],["Device settings","Noise control, Tone, auto play and call preferences where reported",["Bose Quietcomfort 35","Bose QC35","Bose Quietcomfort 35 Series 2","Bose QC35 II"]],["Device settings","Tone, auto play and call preferences where reported",["Bose NC 700 Headphones","Bose QC 45","Bose QC45","Bose Quietcomfort Headphones","Bose QC Ultra Headphones","Bose QC Ultra 2 HP","Bose QC 2 HP","Bose Soundsport","Bose Soundsport Pulse","Bose Quietcontrol 30","Bose Soundsport Free","Bose Sport Earbuds","Bose Quietcomfort Earbuds","Bose Sport Open Earbuds","Bose QC Earbuds II","Bose Ultra Open Earbuds","Bose QC Ultra Earbuds","Bose QC Ultra 2 Earbuds","Bose Ultra Open 2 Earbuds"]],["Device settings","Noise control, Game mode, In-ear detection",["Nothing Ear (2)","Nothing Ear (A)","Nothing Ear","Nothing Ear (3)","Nothing Ear (3A)","CMF Buds Pro","CMF Buds","CMF Buds Pro 2","CMF Buds 2","CMF Buds 2 Plus","Nothing Headphone (1)","Nothing Headphone (1) Pro"]],["Device settings","Game mode, In-ear detection",["Nothing Ear (Stick)"]],["Device settings","Noise control, Game mode",["CMF Neckband Pro","CMF Buds 2A","CMF Headphone Pro","Nothing Headphone (A)","CMF Buds Neo"]],["Device settings","Noise control and awareness",["HUAWEI FreeBuds 4I","HUAWEI FreeBuds 5I","HUAWEI FreeBuds 6I","HUAWEI FreeBuds 7I","HUAWEI FreeBuds 4","HUAWEI FreeBuds 4E","HUAWEI FreeBuds 5","HUAWEI FreeBuds 6","HUAWEI FreeBuds 7","HUAWEI FreeBuds Pro","HUAWEI FreeBuds Pro 2","HUAWEI FreeBuds Pro 2+","HUAWEI FreeBuds Pro 3","HUAWEI FreeBuds Pro 4","HUAWEI FreeBuds Pro 5","HUAWEI FreeBuds SE 4 ANC","HUAWEI FreeBuds SE 5 Max","HUAWEI FreeBuds Lipstick","HUAWEI FreeBuds Lipstick 2","HUAWEI FreeBuds Studio","HUAWEI FreeBuds Neo","HUAWEI FreeLace Pro 2"]],["Battery only","Use HUAWEI AI Life for device settings.",["HUAWEI FreeBuds SE","HUAWEI FreeBuds SE 2","HUAWEI FreeBuds SE 3","HUAWEI FreeClip","HUAWEI FreeClip 2","HUAWEI FreeArc"]],["Phone controls","Scan for approximate battery with the case open. Use an Apple device for proprietary controls.",["Apple AirPods","Apple AirPods Pro","Apple AirPods Pro 2","Apple AirPods 4"]],["Phone controls","Use an Apple device for listening modes and other proprietary controls.",["Apple AirPods Max"]],["Phone controls","Use Beats for press-and-hold assignments.",["Beats Studio Buds +","Beats Fit Pro"]],["Phone controls","Use Noise Audio for supported EQ and touch settings.",["Noise Master Buds","Noise Master Buds 2","Noise Master Buds Open","Noise ALT Buds Open"]],["Phone controls","See the Buds tab for the model-specific hold shortcut.",["Noise Buds Solo","Noise ALT Buds S","Noise ALT Buds S Pro"]],["Phone controls","See the Buds tab for hold shortcuts or check boAt Hearables.",["boAt Airdopes 800","boAt Airdopes 141 Elite ANC"]],["Phone controls","Use the physical buttons for device controls.",["boAt Rockerz 518","Bose Mini II SoundLink"]],["Phone controls","Use Connected devices on Pixel phones or the Google Pixel Buds app.",["Google Pixel Buds Pro","Google Pixel Buds Pro 2","Google Pixel Buds A-Series","Google Pixel Buds 2a"]],["Phone controls","Use JBL Headphones for supported settings.",["JBL Live Beam 3","JBL Live Buds 3","JBL Tune Flex 2"]],["Phone controls","Use Jabra Sound+ for supported settings.",["Jabra Elite 10","Jabra Elite Active 75t","Jabra Elite 7 Active"]],["Phone controls","Check sound modes and shortcuts in Xiaomi Earbuds.",["Redmi Buds 5 Pro","Xiaomi Buds 5 Pro"]],["Phone controls","Check EQ and listening modes in Smart Control Plus.",["Sennheiser MOMENTUM True Wireless 3","Sennheiser MOMENTUM True Wireless 4"]]]</script>
+  <div><h2 id="devices">What works with<br>your device?</h2>
+   <p>Use the web player with any earbuds, headphones or speaker that plays browser audio. <a href="#models">Check your model</a> for Android hardware controls.</p>
    <dl>
     <dt>Web player</dt><dd>Find by sound, save a mix for each device and adjust balance or mono. Battery checks need a compatible browser and a device that shares a Bluetooth battery level.</dd>
     <dt>Android 9 and up</dt><dd>Play a short find sound on the connected Bluetooth media device and check available battery readings. Save EQ, balance, volume and playback settings for each pair or speaker.</dd>

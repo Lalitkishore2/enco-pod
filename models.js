@@ -1,39 +1,55 @@
-// Local search only. Matching a name here never enables a Bluetooth command.
+// Match the public list locally. Only the Android app can confirm device settings.
 (() => {
-  const panel = document.getElementById('model-check');
-  if (!panel) return;
-  const input = document.getElementById('model-query');
-  const results = document.getElementById('model-results');
-  const key = text => text.toLowerCase().replaceAll('+','plus').replace(/[^a-z0-9]/g,'');
-  const groups = JSON.parse(document.getElementById('model-data').textContent);
-  const models = groups.flatMap(([support,detail,names]) =>
-    names.map(name => ({name, support, detail, match:key(name)})));
-  function render() {
-    results.replaceChildren();
-    const query = key(input.value);
-    if (!query) return;
-    const matches = models.filter(m => m.match.includes(query)).sort((a,b) =>
-      a.match.length - b.match.length || a.name.localeCompare(b.name));
-    if (!matches.length) {
-      results.textContent = 'No listed match. Try the original Bluetooth name. Phone EQ, playback and Find by sound still work with compatible audio outputs.';
-      return;
+  const $ = id => document.getElementById(id);
+  const filters = $('model-filters');
+  if (!filters) return;
+  const query = $('model-query');
+  const kind = $('model-kind');
+  const support = $('model-support');
+  const clear = $('model-clear');
+  const key = text => text.toLowerCase().replaceAll('+','plus').replace(/[^a-z0-9]/g,'').replace('nirvanaa','nirvana');
+  const brands = [...$('model-results').children].map(group => ({
+    group,
+    count:group.querySelector('summary small'),
+    models:[...group.querySelectorAll('li')].map(item => ({
+      item,
+      name:key(item.querySelector('b').textContent),
+      kind:item.querySelector('small').textContent,
+      support:item.querySelector('span').textContent
+    }))
+  }));
+
+  function filter() {
+    const terms = query.value.split(/\s+/).map(key).filter(Boolean);
+    let total = 0, visible = 0;
+    for (const {group,models,count} of brands) {
+      let matches = 0;
+      for (const model of models) {
+        const show = (!kind.value || model.kind === kind.value) &&
+          (!support.value || model.support === support.value) &&
+          terms.every(term => model.name.includes(term));
+        model.item.hidden = !show;
+        if (show) matches++;
+      }
+      count.textContent = matches;
+      group.hidden = !matches;
+      if (matches) visible++;
+      total += matches;
     }
-    for (const {name, support, detail} of matches.slice(0,4)) {
-      const item = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = name;
-      const hint = document.createElement('span');
-      hint.textContent = support + ' · ' + detail;
-      item.append(title,hint);
-      results.append(item);
+    for (const {group} of brands) {
+      group.open = !group.hidden && (visible === 1 || (terms.length > 0 && total <= 24));
     }
-    if (matches.length > 4) {
-      const more = document.createElement('small');
-      more.textContent = matches.length + ' matches. Type more of the model name to narrow the list.';
-      results.append(more);
-    }
+    $('model-status').textContent = total
+      ? total + (total === 1 ? ' name · ' : ' names · ') + visible + (visible === 1 ? ' brand' : ' brands')
+      : 'No matching models. Try a shorter name or clear the filters.';
+    clear.hidden = !(query.value || kind.value || support.value);
   }
-  panel.hidden = false;
-  input.addEventListener('input',render);
-  render();
+  filters.addEventListener('input',filter);
+  clear.addEventListener('click',() => {
+    query.value = kind.value = support.value = '';
+    filter();
+    query.focus();
+  });
+  filters.hidden = false;
+  filter();
 })();
