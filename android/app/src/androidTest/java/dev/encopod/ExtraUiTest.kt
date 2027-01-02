@@ -47,6 +47,40 @@ class ExtraUiTest {
 
     private fun show(text: String) = ui.onNodeWithText(text).performScrollTo().assertIsDisplayed()
 
+    @Test fun soundLinksToBuiltInControlsOnlyForTheReportingDevice() {
+        val id="03:20:AB:10:42:01"
+        val state=Status(audio=true,deviceName="OnePlus Nord Buds 3r",batteryAddress=id,
+            hardwareSettings=listOf(ONBOARD_EQ,GAME))
+        val selected=androidx.compose.runtime.mutableStateOf(id)
+        var tapped=false
+        screen { SoundTools(selected.value,state,section=0) { tapped=true } }
+        show("Earbud EQ · Game mode").performClick()
+        ui.runOnIdle { assertTrue(tapped);selected.value="03:20:AB:10:42:02" }
+        ui.onNodeWithText("Built-in settings").assertDoesNotExist()
+    }
+
+    @Test fun connectionPreviewUsesTheSelectedNameAndOnlyTheReportedCells() {
+        val pair=PairedOutput("03:20:AB:10:42:01","OnePlus Nord Buds 3r",true)
+        val linked=Status(audio=true,deviceName=pair.title,batteryAddress=pair.address,stage="Audio connected")
+        fun labels(view:android.view.View):List<String> = when (view) {
+            is android.widget.TextView -> if (view.visibility==android.view.View.VISIBLE) listOf(view.text.toString()) else emptyList()
+            is android.view.ViewGroup -> (0 until view.childCount).flatMap { labels(view.getChildAt(it)) }
+            else -> emptyList()
+        }
+        ui.runOnIdle {
+            val card=ConnectCard(context,DeviceArt.BUDS,Status().displayName(pair))
+            val view=card.preview(Status()) {}
+            assertTrue(labels(view).containsAll(listOf(pair.title,"Disconnected")))
+            assertFalse(labels(view).contains(MODEL))
+            card.update(linked.withCells(pair.address,mapOf("Right" to 46),setOf("Right")))
+            assertTrue(labels(view).containsAll(listOf("Left","—","Right","46% ↑")))
+            assertFalse(labels(view).contains("Case"))
+            card.update(linked.withSystemLevel(pair.address,78))
+            assertTrue(labels(view).containsAll(listOf("Device","78%")))
+            assertFalse(labels(view).contains("Right"))
+        }
+    }
+
     @Test fun setupPersistsAutoConnectAndCancelsTheGamePicker() {
         val group=androidx.compose.runtime.mutableStateOf<SetupGroup?>(null)
         screen { SetupTab(Status(), null, 0, {},group.value,{group.value=it},{}) }
@@ -57,8 +91,11 @@ class ExtraUiTest {
         assertFalse(context.prefs.getBoolean("auto", true))
         show("Preview connection card").performClick()
         ui.onNode(isDialog()).assertIsDisplayed()
+        // The new Android window can be visible before it receives Back events.
+        ui.waitUntil(5000) { !ui.activity.hasWindowFocus() }
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
             .sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        ui.waitUntil(5000) { ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         ui.onNode(isDialog()).assertDoesNotExist()
         ui.runOnIdle {group.value=null}
         show("App routines").performClick()

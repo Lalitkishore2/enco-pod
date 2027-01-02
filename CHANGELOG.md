@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.1.6 beta · Android build 20
+
+- [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-20.apk) or open **Setup → App updates → Check now**.
+- The device switcher, noise and touch controls, equalizers, Find and Setup use shared styling across Graphite, Silver and the system theme. Longer labels wrap for larger text.
+- The dashboard, directory and connection card share illustrations for earbuds, headphones, neckbands and speakers. The preview remembers the selected device even while disconnected.
+- Open **Sound → Tuning → Built-in settings** on compatible models to recheck the device’s own controls. The app keeps the last confirmed choices visible while it waits for a change to take effect.
+- The Enco battery indicators now work with other brands. They show reported sides, charging and case levels or a combined device reading. Missed refreshes are labeled. A nearby candidate alone cannot change a paired device's readings.
+- Built-in controls preserve each device's option names and order. **Setup → Diagnostics** lists the settings that answered this session. The 636-name directory includes aliases and models with phone-only controls.
+
 ## 0.1.6 beta · Android build 19
 
 - [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-19.apk) or open **Setup → App updates → Check now**. Choose **Update** to keep your settings.

@@ -201,7 +201,8 @@ class UniversalUiTest {
             StandardControls(standard,null,{edit=true},{})
             CurveEditor(standard,null) {}
         } } }
-        ui.onNodeWithText("Battery · 64%").assertIsDisplayed()
+        ui.onNodeWithText("Device",useUnmergedTree=true).assertIsDisplayed()
+        ui.onNodeWithText("64%",useUnmergedTree=true).assertIsDisplayed()
         ui.onNodeWithText("Refresh battery").assertIsNotEnabled()
         ui.onNodeWithText("Custom EQ").performClick()
         ui.runOnIdle { assertTrue(edit) }

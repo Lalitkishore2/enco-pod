@@ -6,7 +6,7 @@ Enco Pod is an independent earbud companion for phones, tablets and Windows. Blu
 
 | Device | Open | What runs here |
 | --- | --- | --- |
-| Android 9 or newer | [Enco-Pod-0.1.6-beta-19.apk](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-19.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
+| Android 9 or newer | [Enco-Pod-0.1.6-beta-20.apk](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-20.apk) | Bluetooth audio controls, device selection, EQ in compatible players, local tools and the dedicated OPPO Enco Buds3 Pro+ controls |
 | Phone, tablet or desktop browser | [Web player](https://lalitkishore2.github.io/enco-pod/player/) | Local playback, Find by sound, supported battery checks, ten-band EQ, saved mixes, balance, mono and sleep timer |
 | iOS and iPadOS 15 or newer | [Native project and build instructions](ios/README.md) | Xcode source for local playback, routing, EQ and optional Bluetooth battery check. Needs Apple build and signing |
 | Windows x64 | [Windows guide](windows/README.md) | Existing 1.4 companion with device selection, tray controls, shortcuts, preset editor and EQ export |
@@ -37,7 +37,7 @@ Only ten integer gains in the range −6 to +6 dB, a version, a check digit and 
 
 ## Android 0.1.6 beta
 
-Install over Enco Pod 1.0, 1.1, 1.2, 1.3, 1.4, 1.5 or 1.6 to keep settings. The current Android build is 19. The app opens in Graphite by default. The bottom tabs move to the side on [wider displays](preview/Tablet15.png). Very short windows and enlarged text use compact icons where space permits. In **Setup** choose Graphite, Silver or System. With OPPO Enco Buds3 Pro+ connected, the Buds screen shows the currently reported battery, noise mode, EQ and connection count. Open **Touch controls** and choose the left or right ear. **Hold to cycle** applies to both. Tap the circular arrow to refresh all readings. While Enco Pod is visible, it also rechecks noise, game and EQ settings every ten seconds.
+Install over Enco Pod 1.0, 1.1, 1.2, 1.3, 1.4, 1.5 or 1.6 to keep settings. The current Android build is 20. The app opens in Graphite by default. The bottom tabs move to the side on [wider displays](preview/Tablet15.png). Very short windows and enlarged text use compact icons where space permits. In **Setup** choose Graphite, Silver or System. With OPPO Enco Buds3 Pro+ connected, the Buds screen shows the currently reported battery, noise mode, EQ and connection count. Open **Touch controls** and choose the left or right ear. **Hold to cycle** applies to both. Tap the circular arrow to refresh all readings. While Enco Pod is visible, it also rechecks noise, game and EQ settings every ten seconds.
 
 ### Installation and Play Protect
 
@@ -52,9 +52,25 @@ The signed Android beta is distributed outside Google Play. Two different prompt
 
 Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabled. Stop if the app is blocked or flagged as harmful. The [signature and checksum](SECURITY.md) identify the tested download. They cannot establish Google's scan result. The direct beta has no notification listener and can post its own reminders.
 
+## Reading your device screen
+
+The three examples below show build 20 with simulated Bluetooth devices. The headphones report one battery level and an Ambient mode. The earbuds report two sides, a case and Transparency. The controls and values on your phone depend on the connected device.
+
+| Nord Buds 4 · Graphite | Rockerz Plus 450 ANC · Graphite | Sound · Silver |
+| --- | --- | --- |
+| ![Nord Buds 4 with separate battery meters and earbud presets](preview/NordBuds20.png) | ![Rockerz Plus 450 ANC with one battery meter, Ambient and spatial audio](preview/Rockerz20.png) | ![Sound screen separating built-in settings and phone EQ](preview/Sound20.png) |
+
+Use **Setup** to choose Graphite, Silver or the system theme. The Buds tab shows the readings your device supplies. A single **Device** percentage applies to the headset as a whole. A dash means a side has no reading. A lightning bolt indicates reported charging. **Last reported** marks a missed refresh during this connection.
+
+After selecting the device for media, look above **Phone EQ** for built-in settings. Noise modes, preset names, gestures and switches depend on the model and firmware. During a change the last confirmed choices stay visible and the controls pause until the device responds. Refresh after changing a setting with the physical buttons.
+
+On compatible models, **Sound → Tuning → Built-in settings** reopens these controls after a successful read. Enco Buds3 Pro+ has a dedicated **Enco Master EQ** instead. **Setup → Diagnostics** lists the settings that answered in this session.
+
+Use **Setup → Connection → Preview connection card** to check the selected name, theme and available battery levels without enabling an overlay. An up arrow on the card means charging. The illustrations identify device categories. Find and the preview keep the selected name when disconnected.
+
 ## Start on Android
 
-1. On your phone, download [Enco-Pod-0.1.6-beta-19.apk](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-19.apk). Open it from Downloads and choose **Install** or **Update**. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
+1. On your phone, download [Enco-Pod-0.1.6-beta-20.apk](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-20.apk). Open it from Downloads and choose **Install** or **Update**. This APK is signed independently. It is not a Play Store release. Keep Android's security checks on.
 2. Pair your earbuds, headphones or speaker in Android Bluetooth settings and choose them for media playback. For OPPO Enco Buds3 Pro+, keep the stock name and close HeyMelody or the Windows controller if hardware controls are missing.
 3. Open [Enco Pod](preview/Welcome.png), allow **Nearby devices** if requested, then tap **Choose audio device** or **Switch audio device**. An existing selection is kept, and a single matching OPPO pair can be selected automatically. Compare the last digits for identical names. Devices with no audio class are listed so unknown brands can be chosen. Selecting a device in Enco Pod does not change Android’s output. Unrelated peripherals cannot start a media session.
 4. Check **Setup → Diagnostics** for the firmware, product and readings. A dash means the buds did not report that level. Open the case with a bud in it, then tap **Refresh readings**. For an unresponsive control channel, end the session, close the other controller and retry. A contradictory model ID stops hardware changes.
@@ -62,7 +78,7 @@ Keep [Play Protect](https://support.google.com/googleplay/answer/2812853/) enabl
 
 ## Updating the Android app
 
-Install build 19 over your earlier signed beta using the website. The direct APK checks the release file on GitHub Pages when you open the app. A successful check is valid for 24 hours. In **Setup → App updates**, switch off **Check automatically** at any time. **Check now** still works. If a newer build appears, tap **Download**, then open the completed APK in Downloads and choose **Update**. Android 9 uses a browser. Leave Android's security checks on. Stop if the phone blocks the app or reports harm.
+Install build 20 over your earlier signed beta using the website. The direct APK checks the release file on GitHub Pages when you open the app. A successful check is valid for 24 hours. In **Setup → App updates**, switch off **Check automatically** at any time. **Check now** still works. If a newer build appears, tap **Download**, then open the completed APK in Downloads and choose **Update**. Android 9 uses a browser. Leave Android's security checks on. Stop if the phone blocks the app or reports harm.
 
 ### Look up earbuds and headphones offline
 

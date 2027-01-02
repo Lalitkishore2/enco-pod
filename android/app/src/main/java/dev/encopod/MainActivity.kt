@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.selection.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
@@ -73,10 +72,13 @@ internal fun Context.external(pkg: String) {
 internal fun date(time: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT).format(Date(time))
 
 @Composable
-internal fun controlStatus(diagnostics: Boolean = false): State<Status> {
+internal fun controlStatus(diagnostics: Boolean = false, soundSettings:Boolean=false): State<Status> {
     val source = BudsLink.status.collectAsStateWithLifecycle()
-    return if (diagnostics) source else remember(source) {
-        derivedStateOf(structuralEqualityPolicy()) { source.value.displayKey() }
+    return if (diagnostics) source else remember(source,soundSettings) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            val state=source.value
+            if (soundSettings && state.generic) state else state.displayKey()
+        }
     }
 }
 
@@ -101,7 +103,7 @@ internal fun Dashboard() {
     var revision by remember { mutableIntStateOf(0) }
     var enabled by remember { mutableStateOf(false) }
     var setup by rememberSaveable { mutableStateOf<SetupGroup?>(null) }
-    val state by controlStatus(setup == SetupGroup.DETAILS)
+    val state by controlStatus(setup == SetupGroup.DETAILS,soundSettings=tab==1)
     val prefs = context.prefs
     var discovery by remember { mutableIntStateOf(0) }
     var recovery by remember { mutableStateOf(prefs.getBoolean(PAUSE_RECONNECT, false)) }
@@ -193,11 +195,12 @@ internal fun Dashboard() {
             catalog?.match(device.title)?.takeIf { !device.speaker || it.kind=="Speakers" }
         }
     }
-    val title = when {
-        state.audio -> state.title
-        pair?.enco==true -> MODEL
-        else -> pair?.title ?: "My earbuds"
+    val art=when {
+        state.audio && !state.generic -> DeviceArt.ENCO
+        state.generic && pair==null -> DeviceArt.OTHER
+        else -> deviceArt(pair,listed)
     }
+    val title=state.displayName(pair)
     fun openPair(target:String) {
         choosing=false
         browse=null
@@ -233,7 +236,8 @@ internal fun Dashboard() {
                         Glyph(12,Ink)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(detailTitle ?: listOf(title,"Sound","Find my buds","Setup")[tab],
+                        val findTitle=if (pair?.speaker==true || listed?.separateBuds==false) "Find my device" else "Find my buds"
+                        Text(detailTitle ?: listOf(title,"Sound",findTitle,"Setup")[tab],
                             maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier=Modifier.semantics { heading() },style=MaterialTheme.typography.headlineLarge)
                         if (tab == 0 && page == null) {
@@ -271,14 +275,25 @@ internal fun Dashboard() {
                         DevicePage.TOUCH -> TouchPage(state.buds.touches)
                         DevicePage.DUAL -> DualPage(state.buds)
                         DevicePage.EQ -> DeviceEq(state.buds,heading=false, openEditor=::openEditor)
+                        DevicePage.BUILT_IN -> {
+                            if (state.audio && state.generic && pair!=null && pair.address==state.batteryAddress &&
+                                pair.title==state.deviceName) {
+                                PanelHeading(art.icon,pair.title)
+                                deviceConnection(state,address,pair,listed)
+                            } else Note("Reconnect this device for music to read its settings.")
+                        }
                         DevicePage.STUDIO -> CurveEditor(state, editor?.let(EqShape::decode)) { leaveDetails() }
                         null -> when (tab) {
                         0 -> {
                             val hasProfile = address != null && (pair != null || state.audio)
-                            if (!hasProfile || (state.audio && !state.generic) || pair?.enco == true) Hero(state)
+                            Hero(state,art)
                             if (allowed && enabled && pairs.isNotEmpty() && (pair==null || pairs.size>1)) {
-                                OutlinedButton(onClick={choosing=true;check(reconnect=false)}, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                                    Text(if (pair==null) "Choose audio device" else "Switch audio device")
+                                Column(Modifier.fillMaxWidth().glass().clip(RoundedCornerShape(26.dp))) {
+                                    DeviceRow(if (pair==null) 10 else art.icon,
+                                        if (pair==null) "Choose audio device" else "Switch audio device") {
+                                        choosing=true
+                                        check(reconnect=false)
+                                    }
                                 }
                             }
                             if (!bluetoothHardware && !state.audio) {
@@ -328,13 +343,17 @@ internal fun Dashboard() {
                                 StudioShortcut { openEditor(null) }
                                 TextButton({ navigate(1) },Modifier.fillMaxWidth()) { Text("Sound settings") }
                             }
-                            if (catalog!=null) TextButton({ browse=listed?.name.orEmpty() },Modifier.fillMaxWidth()) {
-                                Text(if (listed==null) "Browse models" else "View model details")
+                            if (catalog!=null) Column(Modifier.fillMaxWidth().glass().clip(RoundedCornerShape(26.dp))) {
+                                DeviceRow(13,if (listed==null) "Browse models" else "View model details",
+                                    hint=listed?.let { "${it.kind} · ${it.support}" }) { browse=listed?.name.orEmpty() }
                             }
                         }
-                        1 -> SoundTools(address, state, ::openEditor, soundTab) { page = DevicePage.EQ }
-                        2 -> FindTab(state,address,revision) { revision++ }
+                        1 -> SoundTools(address, state, ::openEditor, soundTab) {
+                            page = if (state.generic) DevicePage.BUILT_IN else DevicePage.EQ
+                        }
+                        2 -> FindTab(state,address,revision,deviceTitle=title) { revision++ }
                         3 -> SetupTab(state,address,revision,{revision++},setup,{setup=it},{ select(null);setup=null },pair,updates,
+                            art=art,
                             browseModels=if (catalog!=null) ({browse=""}) else null)
                         }
                     }
@@ -345,26 +364,39 @@ internal fun Dashboard() {
 }
 
 private enum class DevicePage(val title: String) {
-    EQ("Enco Master EQ"), STUDIO("Custom EQ"), TOUCH("Touch controls"), DUAL("Dual connection")
+    EQ("Enco Master EQ"), STUDIO("Custom EQ"), TOUCH("Touch controls"), DUAL("Dual connection"),
+    BUILT_IN("Built-in settings")
 }
 
 @Composable
-internal fun Hero(state: Status) {
+internal fun Hero(state: Status,art:DeviceArt=DeviceArt.ENCO) {
+    if (art==DeviceArt.OTHER) return
     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
-        Image(painterResource(R.drawable.buds),"Earbuds",colorFilter=remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) },
-            modifier=Modifier.widthIn(max=300.dp).fillMaxWidth(.86f).aspectRatio(2f))
-        if (state.audio && !state.generic) {
-            Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                listOf("Left" to state.buds.left,"Right" to state.buds.right,"Case" to state.buds.case).forEachIndexed { i,(name,cell) ->
-                    if (i>0) Spacer(Modifier.width(1.dp).height(30.dp).background(RuleColor))
-                    val low = cell != null && cell.level <= 15 && !cell.charging
-                    Column(Modifier.weight(1f).semantics(mergeDescendants=true) {},horizontalAlignment=Alignment.CenterHorizontally) {
-                        Text(name,style=MaterialTheme.typography.bodySmall,color=Muted)
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                            BatteryIcon(cell,low)
-                            Text(cell?.let { it.level.toString()+"%" } ?: "—",style=MaterialTheme.typography.titleSmall,
-                                color=if(low) MaterialTheme.colorScheme.error else Ink)
-                        }
+        Portrait(art)
+        if (state.audio && !state.generic) BatteryStrip(state.batteryParts())
+    }
+}
+
+@Composable internal fun BatteryStrip(parts:List<Pair<String,Cell?>>) {
+    if (parts.isEmpty()) return
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical=6.dp)) {
+        val stacked=maxWidth.value/parts.size < 44f + 46f*androidx.compose.ui.platform.LocalDensity.current.fontScale
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            parts.forEachIndexed { i,(name,cell) ->
+                if (i>0) Spacer(Modifier.width(1.dp).height(30.dp).background(RuleColor))
+                val low = cell != null && cell.level <= 15 && !cell.charging
+                Column(Modifier.weight(1f).semantics(mergeDescendants=true) {
+                    if (cell==null) stateDescription="Not reported"
+                },horizontalAlignment=Alignment.CenterHorizontally) {
+                    Text(name,style=MaterialTheme.typography.bodySmall,color=Muted)
+                    if (stacked) {
+                        Spacer(Modifier.height(4.dp))
+                        BatteryIcon(cell,low)
+                    }
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        if (!stacked) BatteryIcon(cell,low)
+                        Text(cell?.let { "${it.level}%" } ?: "—",style=MaterialTheme.typography.titleSmall,
+                            color=if(low) MaterialTheme.colorScheme.error else Ink)
                     }
                 }
             }
@@ -376,7 +408,7 @@ internal fun Hero(state: Status) {
     val charging = cell?.charging == true
     val tone = if(low) MaterialTheme.colorScheme.error else Accent
     val track = Muted.copy(.26f)
-    val boltColor = Ink
+    val boltColor = OnAccent
     Canvas(Modifier.size(24.dp,12.dp).semantics { if (charging) contentDescription="Charging" }) {
         val u = size.width/24
         drawRoundRect(track,size=Size(21*u,12*u),cornerRadius=CornerRadius(3.5f*u))
@@ -422,15 +454,21 @@ private fun Hardware(state: Status, show: (DevicePage) -> Unit) {
     DeviceRow(1,DevicePage.EQ.title,profile,click=onClick)
 }
 
-@Composable private fun DeviceRow(icon:Int, title:String, detail:String?=null, checked:Boolean?=null, click:()->Unit) {
-    val action = if (checked != null) Modifier.toggleable(checked,role=Role.Switch) { click() }
-        else Modifier.clickable(role=Role.Button,onClick=click)
-    Row(Modifier.fillMaxWidth().then(action).heightIn(min=60.dp).padding(horizontal=16.dp,vertical=5.dp),
+@Composable internal fun DeviceRow(icon:Int, title:String, detail:String?=null, checked:Boolean?=null,
+    inset:Boolean=true,hint:String?=null,enabled:Boolean=true,click:()->Unit) {
+    val action = if (checked != null) Modifier.toggleable(checked,role=Role.Switch,enabled=enabled) { click() }
+        else Modifier.clickable(role=Role.Button,enabled=enabled,onClick=click)
+    Row(Modifier.fillMaxWidth().then(action).heightIn(min=60.dp).padding(horizontal=if (inset) 16.dp else 0.dp,vertical=5.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Glyph(icon,Accent,22)
-        Text(title,Modifier.weight(1.45f),style=MaterialTheme.typography.titleMedium.copy(fontSize=15.sp))
+        val stacked=detail!=null && (androidx.compose.ui.platform.LocalDensity.current.fontScale>1.15f ||
+            title.length+detail.length>29)
+        Column(Modifier.weight(1.45f).padding(vertical=4.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            Label(title)
+            if (hint!=null || stacked) Text(hint ?: detail.orEmpty(),color=Muted,style=MaterialTheme.typography.bodySmall)
+        }
         if (checked != null) EncoSwitch(checked) else {
-            if (detail != null) Text(detail,Modifier.weight(1f),textAlign=TextAlign.End,
+            if (detail != null && !stacked) Text(detail,Modifier.weight(1f),textAlign=TextAlign.End,
                 style=MaterialTheme.typography.bodySmall,color=Muted)
             Glyph(8,Muted,16)
         }
@@ -453,14 +491,7 @@ private fun Hardware(state: Status, show: (DevicePage) -> Unit) {
     var chosen by rememberSaveable { mutableStateOf("Left") }
     val ear = chosen.takeIf { it in ears } ?: ears.firstOrNull()
     if (ear != null) {
-        Row(Modifier.fillMaxWidth().glass(32).padding(4.dp).selectableGroup()) {
-            ears.forEach { side ->
-                val active = side==ear
-                Text(side,Modifier.weight(1f).clip(CircleShape).background(if(active) Accent else Color.Transparent)
-                    .selectable(active,role=Role.Tab){ chosen=side }.heightIn(min=48.dp).padding(vertical=13.dp),
-                    color=if(active) OnAccent else Muted,style=MaterialTheme.typography.labelLarge,textAlign=TextAlign.Center)
-            }
-        }
+        ChoiceBar(ears,ears.indexOf(ear)) { chosen=ears[it] }
         Panel {
             touches.filter { it.label.startsWith(ear) }.forEach { touch -> TouchRow(touch) }
         }
@@ -475,13 +506,8 @@ private fun Hardware(state: Status, show: (DevicePage) -> Unit) {
 @Composable private fun TouchRow(touch: Touch) {
     var expanded by remember(touch.index) { mutableStateOf(false) }
     Box {
-        Row(Modifier.fillMaxWidth().clickable(role=Role.Button) { expanded=true }.heightIn(min=50.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text(touch.label.substringAfter(" · "),Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
-            Text(touch.options[touch.function] ?: "Assigned",Modifier.weight(1.12f),textAlign=TextAlign.End,
-                color=Accent,style=MaterialTheme.typography.labelMedium)
-            Glyph(8,Muted,15)
-        }
+        DeviceRow(11,touch.label.substringAfter(" · "),touch.options[touch.function] ?: "Assigned",
+            inset=false) { expanded=true }
         DropdownMenu(expanded, { expanded=false }) {
             touch.options.forEach { (id,label) ->
                 DropdownMenuItem(text={Text(label)},onClick={

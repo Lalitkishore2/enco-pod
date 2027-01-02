@@ -75,6 +75,50 @@ fun Section(title: String) {
 }
 @Composable internal fun Note(text: String) { Text(text, style = typography.bodyMedium, color = Muted) }
 @Composable internal fun Label(text: String) { Text(text, style = typography.titleMedium) }
+@Composable internal fun PanelHeading(icon:Int,title:String,subtitle:String?=null) {
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Glyph(icon,Accent,22)
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+            Text(title,Modifier.semantics { heading() },style=typography.titleMedium)
+            if (subtitle!=null) Text(subtitle,style=typography.bodySmall,color=Muted)
+        }
+    }
+}
+
+// Keep the selected segment legible in both palettes. Wrap long labels as a group.
+@Composable internal fun ChoiceBar(labels:List<String>,selected:Int,role:Role=Role.Tab,enabled:Boolean=true,pick:(Int)->Unit) {
+    if (labels.isEmpty()) return
+    val scale=androidx.compose.ui.platform.LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val widths=labels.map { (16f + it.length*7.2f*scale).coerceAtLeast(48f) }
+        val available=maxWidth.value-8f
+        val columns=when {
+            widths.sum()<=available -> labels.size
+            labels.size>=4 && widths.max()*2<=available -> 2
+            else -> 1
+        }
+        Column(Modifier.fillMaxWidth().glass(if (columns==labels.size) 32 else 24)
+            .padding(4.dp).selectableGroup(),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            labels.indices.chunked(columns).forEach { group ->
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    for (index in group) {
+                        val active=selected==index
+                        val weight=if (columns==labels.size) widths[index] else 1f
+                        Box(Modifier.weight(weight).clip(RoundedCornerShape(24.dp))
+                            .background(if (active) Accent else Color.Transparent)
+                            .selectable(active,role=role,enabled=enabled) { pick(index) }
+                            .heightIn(min=48.dp).padding(horizontal=4.dp,vertical=6.dp),
+                            contentAlignment=Alignment.Center) {
+                            Text(labels[index],style=typography.labelMedium,textAlign=TextAlign.Center,
+                                color=if (active) OnAccent else Muted)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable internal fun Action(text: String, primary: Boolean = false, onClick: () -> Unit) {
     Button(onClick, Modifier.fillMaxWidth().heightIn(min = 50.dp),
         colors = ButtonDefaults.buttonColors(containerColor = if (primary) Accent else AccentSurface, contentColor = if (primary) OnAccent else Accent)) {
@@ -132,6 +176,34 @@ fun Section(title: String) {
                 line(5f,10f,19f,10f);line(19f,10f,19f,20f);line(19f,20f,5f,20f);line(5f,20f,5f,10f)
                 drawArc(tint,180f,180f,false,Offset(8f*u,3f*u),Size(8f*u,10f*u),style=Stroke(w,cap=StrokeCap.Round))
                 line(8f,8f,8f,10f);line(16f,8f,16f,10f);line(12f,14f,12f,16f)
+            }
+            16 -> {
+                for (x in listOf(6f,18f)) {
+                    ring(x,7f,4f)
+                    val stem=if (x<12) x-2 else x+2
+                    line(stem,11f,stem,19f)
+                    line(stem,19f,x,19f)
+                    line(x,19f,x,14f)
+                }
+            }
+            17 -> {
+                drawArc(tint,180f,180f,false,Offset(3*u,3*u),Size(18*u,18*u),style=Stroke(w,cap=StrokeCap.Round))
+                for (x in listOf(3f,16f))
+                    drawRoundRect(tint,Offset(x*u,12*u),Size(5*u,9*u),CornerRadius(2*u),Stroke(w))
+            }
+            18 -> {
+                drawRoundRect(tint,Offset(5*u,2*u),Size(14*u,20*u),CornerRadius(3*u),Stroke(w))
+                ring(12f,15f,4f)
+                ring(12f,6f,1f)
+            }
+            19 -> {
+                drawArc(tint,0f,180f,false,Offset(3*u,4*u),Size(18*u,17*u),style=Stroke(w,cap=StrokeCap.Round))
+                for (x in listOf(3f,21f)) {
+                    line(x,12f,x,6f)
+                    val tip=if (x<12) 7f else 17f
+                    line(x,6f,(x+tip)/2,6f)
+                    ring(tip,6f,2f)
+                }
             }
             4 -> {ring(12f,12f,8.5f);line(6f,18f,18f,6f)}
             5 -> {line(12f,3f,12f,21f);line(8f,7f,8f,17f);line(16f,7f,16f,17f);line(4f,10f,4f,14f);line(20f,10f,20f,14f)}
@@ -209,21 +281,39 @@ internal fun NavigationFrame(tab: Int, change: (Int) -> Unit, content: @Composab
 
 @Composable internal fun NoisePanel(mode: Int, choose: (Int) -> Unit) {
     Panel {
-        Label("Noise control")
-        Row(Modifier.fillMaxWidth().background(Ice.copy(.7f),RoundedCornerShape(23.dp))
-            .padding(4.dp).selectableGroup(),verticalAlignment=Alignment.CenterVertically) {
-            modes.forEachIndexed { i, name ->
-                val active = mode == i
-                val tint = if (active) OnAccent else Muted
-                val fill = if (active) Accent else Color.Transparent
-                Column(Modifier.weight(if (i == 2) 1.52f else 1f).clip(RoundedCornerShape(19.dp))
-                    .background(fill).selectable(active,role=Role.RadioButton) { if (!active) choose(i) }
-                    .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Glyph(4+i,tint,22)
-                    Spacer(Modifier.height(4.dp))
-                    Text(name,style=typography.labelMedium,color=tint,textAlign=TextAlign.Center)
-                }
+        NoiseChoices(modes,mode,choose=choose)
+    }
+}
+
+@Composable internal fun NoiseChoices(options:List<String>,mode:Int,enabled:Boolean=true,choose:(Int)->Unit) {
+    PanelHeading(5,NOISE)
+    val scale=androidx.compose.ui.platform.LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked=maxWidth.value<210f*scale
+        val base=Modifier.fillMaxWidth().background(Ice.copy(.7f),RoundedCornerShape(23.dp))
+            .padding(4.dp).selectableGroup()
+        @Composable fun option(index:Int,modifier:Modifier) {
+            val name=options[index]
+            val active=mode==index
+            val tint=if (active) OnAccent else Muted
+            val icon=when(name) { "Off" -> 4; "ANC" -> 5; else -> 6 }
+            val touch=modifier.clip(RoundedCornerShape(19.dp)).background(if (active) Accent else Color.Transparent)
+                .selectable(active,role=Role.RadioButton,enabled=enabled) { if (!active) choose(index) }
+                .heightIn(min=48.dp).padding(vertical=9.dp,horizontal=3.dp)
+            if (stacked) Row(touch.padding(start=12.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Glyph(icon,tint,22)
+                Text(name,style=typography.labelMedium,color=tint)
+            } else Column(touch,horizontalAlignment=Alignment.CenterHorizontally) {
+                Glyph(icon,tint,22)
+                Spacer(Modifier.height(4.dp))
+                Text(name,style=typography.labelMedium,color=tint,textAlign=TextAlign.Center)
             }
+        }
+        if (stacked) Column(base) {
+            for (i in options.indices) option(i,Modifier.fillMaxWidth())
+        } else Row(base,verticalAlignment=Alignment.CenterVertically) {
+            for (i in options.indices) option(i,Modifier.weight(if(options[i].length>6) 1.85f else 1f))
         }
     }
 }
@@ -233,16 +323,8 @@ internal val LocalAppearance = staticCompositionLocalOf { mutableIntStateOf(2) }
 @Composable internal fun AppearancePicker() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val choice = LocalAppearance.current
-    Row(Modifier.fillMaxWidth().glass(32).padding(4.dp).selectableGroup()) {
-        listOf("System","Silver","Graphite").forEachIndexed { i, label ->
-            val active = i == choice.intValue
-            Box(Modifier.weight(1f).clip(CircleShape).background(if(active) Accent else Color.Transparent)
-                .selectable(active,role=Role.RadioButton) {
-                    choice.intValue=i
-                    context.prefs.edit { putInt("appearance",i) }
-                }.heightIn(min=48.dp), contentAlignment=Alignment.Center) {
-                Text(label,color=if(active) OnAccent else Muted,style=typography.labelMedium)
-            }
-        }
+    ChoiceBar(listOf("System","Silver","Graphite"),choice.intValue,Role.RadioButton) { i ->
+        choice.intValue=i
+        context.prefs.edit { putInt("appearance",i) }
     }
 }

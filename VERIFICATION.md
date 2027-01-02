@@ -1,6 +1,42 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 19
+## Current Android build 20
+
+The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.20) is 3,331,123 bytes. Its SHA-256 is `8e59ee0bc33ed44c925b7be6d60cdcf722e42f6ba14660f24b0a9dfdff1e8c70`. APK Signature Scheme v2 verified with the same certificate as build 19. The permissions are unchanged. Application ID `dev.encopod`, version 0.1.6-beta, code 20, minimum SDK 28 and target SDK 36.
+
+### Device layouts and settings
+
+- The [directory](android/app/src/main/assets/models.tsv) packaged in the APK matches the website source byte for byte. The 636 names and aliases span 47 brands. 311 entries have a profile for built-in settings, 14 more have a battery reader and 311 have phone controls only. A profile permits a check. Each control requires a matching reply.
+- The layout tests cover Graphite and Silver, a 300 dp window with 145% font scaling, battery alignment, disabled controls during readback and the model's own noise options. Directory checks cover all four device categories, duplicate Bluetooth names, expanded cards, filters and unpaired devices. Connection preview tests include missing readings and a disconnected selection.
+- An early test found that scrolling through an expanded headphone entry could hide the feature filter. The final directory keeps both filters visible above the results in normal-height windows. Short windows let the filters scroll to leave room for results.
+- The unit suite includes single-sided reports, stale levels, charging flags and invalid bytes. The Fast Pair checks use Google's [battery representation](https://developers.google.com/nearby/fast-pair/specifications/extensions/batterynotification) and [device information event](https://developers.google.com/nearby/fast-pair/specifications/extensions/deviceinformation).
+
+### Bluetooth simulations
+
+- A virtual OnePlus Nord Buds 4 reported left, right and case levels plus seven settings. Its EQ preset changed from Serenade to Bass Mode and back to Serenade with readback. On the signed upgrade, the app retained the selected pair and Silver theme. The Sound shortcut opened the live controls. The receiver confirmed ANC → Transparency → ANC.
+- A virtual OnePlus Nord Buds 3r omitted the product ID and reported the right bud only. The left side stayed blank. The app offered the four reported settings and omitted ANC. The virtual device confirmed Game mode on and off.
+- Switching to a virtual boAt Rockerz Plus 450 ANC replaced the earbud meters with a single 76% reading. The signed APK read back six changes, returning noise control from Ambient to Off, spatial audio to Off and dual connection to On. See the [simulated device screens](GUIDE.md#reading-your-device-screen).
+- The Android 16 emulator image with old pairings stalled while establishing its media route. On a fresh image the virtual Sesh ANC became the active media device. The opt-in permission test passed, including immediate route discovery after granting Nearby devices. The app displayed two sides and the case, and confirmed ANC → Stay-Aware → ANC, Game mode off → on → off and Music → Movie → Music.
+
+### Test results
+
+- 221 unit tests and 30 website and player tests passed. Android debug lint reported zero errors and ten dependency version warnings.
+- Android 15 and Android 16 emulators each passed all 67 standard instrumentation tests with no skips. Android 15 upgraded from signed build 19. Android 16 upgraded from signed build 18, retained the saved Space A40 selection and opened the disconnected Sesh ANC page. Both installed APKs matched the local SHA-256.
+
+### Phone EQ output on Android 16
+
+The [opt-in audio test](android/app/src/androidTest/java/dev/encopod/BluetoothAudioProbeTest.kt) sent 12 identical input bursts through the Android audio stack to a virtual Sesh ANC. [Decoded SBC measurements](android/check_audio_probe.py) compare the 125 Hz level to the 4 kHz level in dB. All four paths passed the 6 dB contrast threshold on both sides of flat.
+
+| Path | Flat | Bass up | Treble up |
+| --- | ---: | ---: | ---: |
+| Shared | +0.01 | +11.99 | −11.99 |
+| Shared compatibility | +0.01 | +17.55 | −15.03 |
+| Player | +0.01 | +11.99 | −11.99 |
+| Player compatibility | +0.01 | +17.54 | −15.04 |
+
+These checks cover emulated hardware, simulated protocol replies and the digital Bluetooth audio stream. The acoustic response of a physical preset, specific Android skins and other firmware versions still need testing on hardware.
+
+## Android build 19
 
 The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.19) is 3,291,319 bytes. Its SHA-256 is `360b6effed0bfe76079250c883666feece40cc73efcac9863a252c97c970820a`. APK Signature Scheme v2 verified with the build 18 certificate. Application ID `dev.encopod`, version 0.1.6-beta, code 19, minimum SDK 28 and target SDK 36. The permissions match build 18.
 

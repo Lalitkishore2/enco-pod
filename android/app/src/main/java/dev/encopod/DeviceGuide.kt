@@ -112,7 +112,7 @@ internal fun MoreDeviceSettings(pair:PairedOutput,listed:ListedModel?=null) {
     if (guide==null) {
         if (listed!=null && pair.controlLevel()=="Phone controls")
             Note(listed.detail.takeIf { it.isNotEmpty() && listed.support=="Phone controls" }
-                ?: "Use Phone EQ and playback below. Use the device’s own controls for hardware settings.")
+                ?: "Use this device’s buttons for built-in settings. Phone EQ and playback are saved separately.")
         else if (pair.hardware?.supportsSettings!=true)
             Note("No built-in controls are known for this model. Phone EQ and playback settings are saved separately for this device.")
         return
@@ -122,7 +122,7 @@ internal fun MoreDeviceSettings(pair:PairedOutput,listed:ListedModel?=null) {
         guide.app?.let { runCatching { context.packageManager.getLaunchIntentForPackage(it) }.getOrNull() }
     }
     Panel {
-        Label("More for ${pair.title}")
+        PanelHeading(13,"More for ${pair.title}")
         if (pair.hardware?.supportsSettings!=true) Note("Phone EQ and playback are saved separately for this device.")
         Note(guide.detail)
         val label=when {

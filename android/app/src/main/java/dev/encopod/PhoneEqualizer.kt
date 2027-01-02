@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -108,13 +109,13 @@ internal fun PhoneEqualizer(quick: Boolean = false) {
     if (quick) {
         if (routine == null) Note(if (enabled) curve.name + " · " + (status ?: "Saved for media playback")
             else curve.name + " saved · Choose a preset to turn EQ on")
-        FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow = 2,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth().selectableGroup(), maxItemsInEachRow = 2,
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (name in listOf("Flat","Voices","Deep bass","Cinema")) {
                 val gains = ListeningPolicy.presets.getValue(name)
-                FilterChip(modifier = Modifier.weight(1f),selected = enabled && routine == null && curve.gains == gains,
-                    onClick = { context.selectCurve(PhoneCurve(name, gains), b) },
-                    label = { Text(name,Modifier.fillMaxWidth(),textAlign = TextAlign.Center) })
+                PresetChip(name, enabled && routine == null && curve.gains == gains, Modifier.weight(1f)) {
+                    context.selectCurve(PhoneCurve(name, gains), b)
+                }
             }
         }
         if (enabled && !compatibility) {
@@ -169,35 +170,37 @@ internal fun PhoneEqualizer(quick: Boolean = false) {
     }
     if (status!=null) EqAudition(PhoneCurve.frequencies,preview)
     else if (!options) Note("Switch A and B to compare. Turn off the EQ to hear the original phone audio.")
-    FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ListeningPolicy.presets.forEach { (name, profile) ->
-            FilterChip(selected = curve.gains == profile,
-                onClick = { context.selectCurve(PhoneCurve(name, profile), b) },
-                label = { Text(name) })
+            PresetChip(name, curve.gains == profile) { context.selectCurve(PhoneCurve(name, profile), b) }
         }
     }
     PhoneTabs(listOf("Easy", "Fine tune"), if (fine) 1 else 0) { fine = it == 1 }
     if (fine) {
-        Column(Modifier.fillMaxWidth().selectableGroup()) {
-            repeat(2) { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    repeat(5) { column ->
-                        val index = row * 5 + column
-                        val chosen = selected == index
-                        val name = ListeningPolicy.bands[index]
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                                .background(if (chosen) AccentSurface else White)
-                                .selectable(chosen, role = Role.RadioButton) { selected = index }
-                                .semantics {
-                                    contentDescription = "$name Hz"
-                                    stateDescription = "${preview[index]} dB"
-                                }.heightIn(min = 52.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(name, style = MaterialTheme.typography.labelLarge, color = if (chosen) Accent else Ink)
-                            Text(db(preview[index]), style = MaterialTheme.typography.bodySmall, color = Muted)
+        BoxWithConstraints(Modifier.fillMaxWidth().selectableGroup()) {
+            val bandWidth = maxOf(48f, 42f * LocalDensity.current.fontScale)
+            val columns = if (maxWidth.value >= bandWidth * 5 + 16f) 5 else 2
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ListeningPolicy.bands.indices.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        for (index in row) {
+                            val chosen = selected == index
+                            val name = ListeningPolicy.bands[index]
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .background(if (chosen) Accent else Ice)
+                                    .selectable(chosen, role = Role.RadioButton) { selected = index }
+                                    .semantics {
+                                        contentDescription = "$name Hz"
+                                        stateDescription = db(preview[index])
+                                    }.heightIn(min = 52.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(name, style = MaterialTheme.typography.labelLarge, color = if (chosen) OnAccent else Ink)
+                                Text(db(preview[index]), style = MaterialTheme.typography.bodySmall, color = if (chosen) OnAccent else Muted)
+                            }
                         }
                     }
                 }
@@ -230,18 +233,16 @@ internal fun PhoneEqualizer(quick: Boolean = false) {
 
 @Composable
 internal fun PhoneTabs(names: List<String>, index: Int, pick: (Int) -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(Modifier.fillMaxWidth().background(Ice, shape).padding(3.dp).selectableGroup()) {
-        names.forEachIndexed { i, name ->
-            val active = index == i
-            Box(Modifier.weight(1f).clip(shape).background(if (active) White else Ice)
-                .selectable(active, role = Role.Tab) { pick(i) }.heightIn(min = 48.dp),
-                contentAlignment = Alignment.Center) {
-                Text(name, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                    color = if (active) Accent else Muted)
-            }
-        }
-    }
+    ChoiceBar(names, index, pick = pick)
+}
+
+@Composable
+private fun PresetChip(name: String, active: Boolean, modifier: Modifier = Modifier, pick: () -> Unit) {
+    FilterChip(selected = active, onClick = pick, modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(16.dp), border = null,
+        colors = FilterChipDefaults.filterChipColors(containerColor = Ice, labelColor = Muted,
+            selectedContainerColor = Accent, selectedLabelColor = OnAccent),
+        label = { Text(name, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium) })
 }
 
 private fun db(value: Int) = (if (value > 0) "+" else "") + value + " dB"

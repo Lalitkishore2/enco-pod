@@ -65,29 +65,22 @@ internal fun Context.autostartSettings(): Intent? {
 @Composable internal fun MenuGroup(entries:List<SetupGroup>, open:(SetupGroup)->Unit) {
     Column(Modifier.fillMaxWidth().glass().clip(RoundedCornerShape(26.dp))) {
         entries.forEachIndexed { i,entry ->
-            if (i!=0) HorizontalDivider(Modifier.padding(start=56.dp,end=16.dp),color=RuleColor)
-            Row(Modifier.fillMaxWidth().clickable(role=Role.Button) { open(entry) }
-                .heightIn(min=70.dp).padding(horizontal=16.dp,vertical=11.dp),
-                horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically) {
-                Glyph(entry.icon,Accent,23)
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Label(entry.title)
-                    Text(entry.hint,color=Muted,style=MaterialTheme.typography.bodySmall)
-                }
-                Glyph(8,Muted,17)
-            }
+            if (i!=0) HorizontalDivider(Modifier.padding(start=50.dp,end=16.dp),color=RuleColor)
+            DeviceRow(entry.icon,entry.title,hint=entry.hint) { open(entry) }
         }
     }
 }
 
 @Composable
-internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null, browseModels:(()->Unit)?=null) {
+internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null, art:DeviceArt=DeviceArt.BUDS, browseModels:(()->Unit)?=null) {
     if (group==null) {
         AppearancePicker()
         updates?.Settings(LocalContext.current)
-        Section("Earbuds")
+        Section(art.label)
         MenuGroup(listOf(SetupGroup.CONNECTION,SetupGroup.BATTERY,SetupGroup.SHORTCUTS),open)
-        if (browseModels!=null) Action("Browse models",onClick=browseModels)
+        if (browseModels!=null) Column(Modifier.fillMaxWidth().glass().clip(RoundedCornerShape(26.dp))) {
+            DeviceRow(13,"Browse models",hint="Search by name or filter by support",click=browseModels)
+        }
         Section("Phone")
         MenuGroup(listOf(SetupGroup.APPS,SetupGroup.BACKGROUND,SetupGroup.DETAILS,SetupGroup.PRIVACY),open)
         Text("Enco Pod " + BuildConfig.VERSION_NAME + " · Build " + BuildConfig.VERSION_CODE, Modifier.fillMaxWidth().padding(6.dp), textAlign=androidx.compose.ui.text.style.TextAlign.Center,
@@ -175,12 +168,14 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
                 }
             }
             if (preview) Dialog(onDismissRequest={ preview=false },properties=DialogProperties(usePlatformDefaultWidth=false)) {
-                val card = remember(context) { ConnectCard(context) }
-                AndroidView(
-                    factory = { card.preview(state) { preview=false } },
-                    modifier = Modifier.padding(16.dp).widthIn(max=368.dp).fillMaxWidth(),
-                    update = { card.update(state) }
-                )
+                key(art,state.displayName(pair)) {
+                    val card = remember(context) { ConnectCard(context,art,state.displayName(pair)) }
+                    AndroidView(
+                        factory = { card.preview(state) { preview=false } },
+                        modifier = Modifier.padding(16.dp).widthIn(max=368.dp).fillMaxWidth(),
+                        update = { card.update(state) }
+                    )
+                }
             }
         }
         SetupGroup.BATTERY -> {
@@ -222,7 +217,7 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
             }
             Section("Battery at a glance")
             Panel {
-                Note("For the home screen, touch and hold an empty space and choose Widgets. Battery readings and available controls depend on your earbuds.")
+                Note("For the home screen, touch and hold an empty space and choose Widgets. Battery readings and available controls depend on your device.")
                 val widgets = runCatching { AppWidgetManager.getInstance(context)?.takeIf { it.isRequestPinAppWidgetSupported } }.getOrNull()
                 if (widgets != null) Action("Add battery widget") {
                     runCatching { widgets.requestPinAppWidget(ComponentName(context,BudsWidget::class.java),null,null) }
@@ -316,9 +311,12 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
             Panel {
                 val b = state.buds
                 Label(state.stage)
+                val hardware = state.takeIf { it.audio && it.generic && it.batteryAddress == address &&
+                    pair != null && pair.address == address && pair.title == it.deviceName }
                 if (state.generic) Note(state.batterySummary ?: "Battery readings depend on what Android or the connected device reports.")
                 else Note("Firmware  " + (b.firmware ?: "Unavailable") + "\nProduct  " + (b.product ?: "Unavailable") +
                     "\nValid control frames  " + state.frames)
+                hardware?.hardwareDetail?.let { Note(it) }
                 val responses = listOfNotNull(
                     "Battery".takeIf { state.batterySummary!=null || b.left != null || b.right != null || b.case != null },
                     "Noise control".takeIf { b.noise != null }, "Game mode".takeIf { b.game != null },
@@ -331,9 +329,11 @@ internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: (
                 }
                 val phone by ListeningSession.eqMessage.collectAsState()
                 phone?.let { Note("Phone EQ   $it") }
-                Note(if (state.generic && responses.isEmpty()) "Phone sound controls are available. Check battery on the Buds screen."
-                    else if (responses.isEmpty()) "No hardware readings yet. Connect for media audio and close other earbud apps." else
-                    "Reported this session\n" + responses.joinToString(" · "))
+                // The clipboard report below deliberately excludes device-specific details and setting names.
+                val visibleResponses = responses + hardware?.hardwareSettings.orEmpty()
+                Note(if (state.generic && visibleResponses.isEmpty()) "Phone sound controls are available. Check battery on the Buds screen."
+                    else if (visibleResponses.isEmpty()) "No hardware readings yet. Connect for media audio and close other earbud apps." else
+                    "Reported this session\n" + visibleResponses.joinToString(" · "))
                 state.issue?.let { Note(it) }
                 var failure by remember { mutableStateOf(context.prefs.getString(LAST_FAILURE, null)) }
                 failure?.let {

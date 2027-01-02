@@ -48,6 +48,16 @@ class HeySettingsTest {
         return profile.run(wire,profile.services.first())
     }
 
+    @Test fun chargingSurvivesASettingsReadbackWithoutInventingMissingCells() {
+        val initial=run(nord4,"ff77d0ab4514028e",battery="0301e402ff0389",onlyBattery=true) { _,_ -> null }
+        assertEquals(mapOf("Left" to 100,"Case" to 9),initial.battery)
+        assertEquals(setOf("Left","Case"),initial.charging)
+        val change=BudChange(BudControl(GAME,offOn,0),1)
+        assertEquals(initial.charging,initial.afterChange(change,BudReply()).charging)
+        val next=BudReply(battery=mapOf("Left" to 98))
+        assertTrue(initial.afterChange(change,next).charging.isEmpty())
+    }
+
     @Test fun realmeT310HasItsOwnModeCodesAndPresetOrder() {
         val name="realme Buds T310"
         val caps="bf1f5a2045044000"

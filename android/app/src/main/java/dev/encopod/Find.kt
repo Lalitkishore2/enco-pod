@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.update
 import java.util.Locale
 import kotlin.math.*
 
@@ -69,13 +70,14 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
     }
 }
 
-@Composable internal fun FindTab(state: Status,address: String?, revision: Int, refresh: () -> Unit) {
+@Composable internal fun FindTab(state: Status,address: String?, revision: Int,
+                                 deviceTitle:String=state.title, refresh: () -> Unit) {
     val context = LocalContext.current
     val prefs = context.prefs
     var ask by remember(address) { mutableStateOf(false) }
-    var save by remember(revision) { mutableStateOf(prefs.getBoolean("savePlace",false)) }
-    var point by remember { mutableStateOf(prefs.getString("point",null)) }
-    DisposableEffect(Unit) {
+    var save by remember(address,revision) { mutableStateOf(prefs.getBoolean("savePlace",false)) }
+    var point by remember(address) { mutableStateOf(prefs.getString("point",null)) }
+    DisposableEffect(address) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> point=prefs.getString("point",null) }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
@@ -89,14 +91,14 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         setSave(context.locationAllowed())
     }
     Panel {
-        Label(if (state.audio) "Connected to this phone" else "Last connection")
+        PanelHeading(2,if (state.audio || address!=null) deviceTitle else "Last connection")
         val last = prefs.getLong("last",0)
-        if (!state.audio) Note(if (last > 0) date(last) else "Connect your pair to record the time here.")
+        if (!state.audio) Note(if (last > 0) "Last connected · ${date(last)}" else "Connect your device to record the time here.")
         if (state.buds.canFind) {
             if (state.ringing) Action("Stop sound",true) { BudsLink.send("find",0) }
             else Action("Ring both earbuds",true) { ask=true }
         } else if (address != null && state.audio) {
-            key(address) { FindSound(address,state.title) }
+            key(address,deviceTitle) { FindSound(address,deviceTitle) }
         } else Note("Connect your Bluetooth device and select it for media to play a find sound.")
         Action("Open Google Find Hub") { context.external("com.google.android.apps.adm") }
     }
@@ -105,8 +107,8 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
         confirmButton={TextButton({ ask=false; BudsLink.send("find",1) }) {Text("Ring both")}},
         dismissButton={TextButton({ask=false}) {Text("Cancel")}})
     Panel {
-        Label("Last known place")
-        Note("Save one phone location while Enco Pod is open and the buds are connected. Approximate access is enough. If precise access is already allowed, the saved point can be more accurate.")
+        PanelHeading(7,"Last known place")
+        Note("Save one phone location while Enco Pod is open and your device is connected. Approximate access is enough. If precise access is already allowed, the saved point can be more accurate.")
         Toggle("Save on this phone",save && context.locationAllowed()) {
             if (it && !context.locationAllowed()) location.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) else setSave(it)
         }
@@ -118,19 +120,19 @@ internal fun RememberPlace(address: String?, connected: Boolean, revision: Int) 
                     android.widget.Toast.makeText(context,"No map app found.",android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
-            TextButton({
+            Action("Clear location and turn off") {
                 prefs.edit { remove("point"); remove("pointTime") }
                 setSave(false)
-            }) {Text("Clear location and turn off")}
+            }
         }
         if (save && context.locationAllowed()) {
             Action("Location settings") { context.settings(Settings.ACTION_LOCATION_SOURCE_SETTINGS) }
         }
     }
     Panel {
-        Label("Nearby signal")
-        Note("Search for 25 seconds using Bluetooth and precise location. A stronger signal can mean you’re closer. Readings stay on this screen.")
-        if (address != null) key(address) { Radar(address,state.audio,state.title) } else Note("Select a paired device first.")
+        PanelHeading(11,"Nearby signal")
+        Note("Search for 25 seconds using Bluetooth and precise location. A stronger signal can mean you’re closer. Only matched battery readings appear on the Buds tab.")
+        if (address != null) key(address,deviceTitle) { Radar(address,state.audio,deviceTitle) } else Note("Select a paired device first.")
     }
 }
 
@@ -162,7 +164,7 @@ internal fun locatorSamples(): ShortArray {
         ask = false
     }
     LifecycleResumeEffect(address) { onPauseOrDispose { stop() } }
-    Note("Use $name as your media output. The sound plays for six seconds at your current media volume.")
+    Note("Select this device for media. The sound plays for six seconds at your current media volume.")
     if (job != null) Action("Stop sound",true) { stop() }
     else Action("Play find sound",true) { ask = true }
     message?.let { Note(it) }
@@ -198,6 +200,12 @@ internal fun locatorSamples(): ShortArray {
 internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
     usablePairAddress(selected) && selected.equals(reported,true) && rssi in -127..-1
 
+// The same bond can reconnect while a scan callback is queued.
+internal fun Status.withScannedBattery(session:PairedOutput, current:PairedOutput?, report:RadioBattery):Status {
+    if (session!==current || session.title!=deviceName || !usablePairAddress(session.address)) return this
+    return withCells(session.address,report.cells,report.charging,report.approximate)
+}
+
 @SuppressLint("MissingPermission")
 @Composable internal fun Radar(address: String, connected: Boolean, title:String, batteryOnly:Boolean=false,
                                knownCells:Map<String,Int> = emptyMap()) {
@@ -206,7 +214,7 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
     val reports=remember(address,title) { NearbyReports(title) }
     var matches by remember { mutableStateOf(emptyList<NearbyReading>()) }
     var candidate by remember { mutableStateOf<String?>(null) }
-    var pairedCells by remember { mutableStateOf<RadioBattery?>(null) }
+    var pairedCells by remember(address,title,connected) { mutableStateOf<RadioBattery?>(null) }
     val permissions = if (Build.VERSION.SDK_INT >= 31) locationPermissions + Manifest.permission.BLUETOOTH_SCAN else locationPermissions
     fun allowed() = permissions.all { context.granted(it) } && context.hasBluetooth()
     var scan by remember { mutableStateOf(false) }
@@ -252,6 +260,16 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
             var bleSeen=0L
             var fallback: Runnable? = null
             val handler = Handler(Looper.getMainLooper())
+            val startedAt=SystemClock.elapsedRealtimeNanos()
+            val session=ListeningSession.pair?.takeIf { connected && it.address==address && it.title==title }
+            fun pairedReport(battery:RadioBattery) {
+                if (!active || !scan || context.selected!=address || !allowed() || !usablePairAddress(address)) return
+                if (connected && (session==null || session!==ListeningSession.pair)) return
+                pairedCells=battery
+                if (session!=null) BudsLink.status.update {
+                    it.withScannedBattery(session,ListeningSession.pair,battery)
+                }
+            }
             fun report(id:String?, rssi:Int, link:Boolean=false, advertised:Boolean=false) {
                 val valid=if (advertised) advertisementRssi(rssi) && usablePairAddress(address) &&
                     (address.equals(id,true) || airAddress.equals(id,true)) else signalMatches(address,id,rssi)
@@ -279,7 +297,7 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
                         ?.takeIf { it.isNotEmpty() }?.let { RadioBattery("Fast Pair",it) }
                     if (address.equals(id,true) || airAddress.equals(id,true)) {
                         report(id,result.rssi,advertised=true)
-                        if (battery!=null) pairedCells=battery
+                        if (battery!=null && result.timestampNanos>=startedAt) pairedReport(battery)
                     } else reports.accept(id,record?.deviceName,result.rssi,at,battery)
                 }
                 override fun onBatchScanResults(results: MutableList<ScanResult>) {
@@ -305,7 +323,7 @@ internal fun signalMatches(selected: String, reported: String?, rssi: Int) =
                     val result=context.fastPair(address,wantAddress=true)
                     if (active && scan && context.selected==address) {
                         airAddress=result.address
-                        if (result.cells.isNotEmpty()) pairedCells=RadioBattery("Fast Pair",result.cells)
+                        if (result.cells.isNotEmpty()) pairedReport(result.report)
                     }
                 }
                 // Even Classic media devices can advertise on a second, private BLE address.

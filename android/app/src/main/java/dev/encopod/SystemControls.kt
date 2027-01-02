@@ -55,11 +55,13 @@ class BudsWidget : AppWidgetProvider() {
     }
 }
 
-internal class ConnectCard(private val context: Context) {
+internal class ConnectCard(private val context: Context, private val art:DeviceArt, private val title:String) {
     private val wm = context.getSystemService(WindowManager::class.java)
     private val Int.dp get() = (this * context.resources.displayMetrics.density).roundToInt()
     private var view: View? = null
     private var meters: TextView? = null
+    private var levels: LinearLayout? = null
+    private var displayed: List<Pair<String,Cell?>> = emptyList()
     private var mode: Button? = null
     private val dark get() = when(context.prefs.getInt("appearance",2)) {
         0 -> context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
@@ -68,9 +70,11 @@ internal class ConnectCard(private val context: Context) {
         else -> true
     }
     private val ink get() = if (dark) Color.WHITE else Color.rgb(20,20,22)
+    private val muted get() = if (dark) Color.rgb(197,197,202) else Color.rgb(81,81,85)
+    private val face by lazy { context.resources.getFont(R.font.manrope) }
     private fun rounded(color: Int) = GradientDrawable().apply { cornerRadius = 30.dp.toFloat(); setColor(color) }
     private fun label(size: Float, tint: Int) = TextView(context).apply {
-        textSize = size; setTextColor(tint); gravity = Gravity.CENTER
+        textSize = size; setTextColor(tint); gravity = Gravity.CENTER; typeface=face
     }
     // Setup uses the same layout inside an ordinary dialog. Previewing the
     // card never starts an overlay and never changes an earbud setting.
@@ -84,9 +88,17 @@ internal class ConnectCard(private val context: Context) {
             }
             elevation = 10.dp.toFloat()
         }
-        root.addView(label(19f, ink).apply { text = state.title; paint.isFakeBoldText = true })
-        root.addView(ImageView(context).apply { setImageResource(R.drawable.buds); colorFilter=android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) }) }, 190.dp, 96.dp)
-        meters = label(16f, ink).also { root.addView(it) }
+        root.addView(label(19f, ink).apply { text = title; paint.isFakeBoldText = true })
+        if (art.image!=0) root.addView(ImageView(context).apply {
+            setImageResource(art.image)
+            if (art==DeviceArt.ENCO) colorFilter=android.graphics.ColorMatrixColorFilter(
+                android.graphics.ColorMatrix().apply { setSaturation(0f) })
+        }, 190.dp, 96.dp)
+        levels=LinearLayout(context).also {
+            it.gravity=Gravity.CENTER
+            root.addView(it,ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        meters = label(15f, muted).also { root.addView(it) }
         mode = Button(context).apply {
             isAllCaps = false; setTextColor(if (dark) Color.BLACK else Color.WHITE); background = rounded(ink)
             if (preview) isEnabled = false
@@ -103,7 +115,7 @@ internal class ConnectCard(private val context: Context) {
         }
         root.addView(actions)
         update(state)
-        return root
+        return ScrollView(context).apply { addView(root) }
     }
 
     fun preview(state: Status, close: () -> Unit): View = content(state, true, close)
@@ -125,13 +137,34 @@ internal class ConnectCard(private val context: Context) {
         }
     }
     fun update(state: Status) {
-        meters?.text = state.summary
+        val row=levels ?: return
+        val parts=state.batteryParts().takeIf { cells -> cells.any { it.second!=null } }.orEmpty()
+        if (displayed!=parts) {
+            displayed=parts
+            row.removeAllViews()
+            for ((name,cell) in parts) {
+                val column=LinearLayout(context).apply {
+                    orientation=LinearLayout.VERTICAL
+                    gravity=Gravity.CENTER
+                    addView(label(12f,muted).apply { text=name })
+                    addView(label(16f,ink).apply {
+                        text=cell?.let { "${it.level}%" + if (it.charging) " ↑" else "" } ?: "—"
+                        if (cell?.charging==true) contentDescription="${cell.level}%, charging"
+                        if (cell==null) contentDescription="Not reported"
+                        paint.isFakeBoldText=true
+                    })
+                }
+                row.addView(column, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
+            }
+        }
+        meters?.visibility = if (parts.isEmpty() || state.batteryStale) View.VISIBLE else View.GONE
+        meters?.text = if (state.batteryStale) "Last reported" else state.stage
         mode?.visibility = if (state.buds.noise == null) View.GONE else View.VISIBLE
         mode?.text = state.buds.noise?.let { modes[it] + if (mode?.isEnabled == true) "  ›" else "" }
     }
     fun dismiss() {
         view?.let { runCatching { wm.removeViewImmediate(it) } }
-        view = null; meters = null; mode = null
+        view = null; meters = null; mode = null; levels=null; displayed=emptyList()
     }
 }
 

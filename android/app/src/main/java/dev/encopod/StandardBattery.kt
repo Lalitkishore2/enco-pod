@@ -24,12 +24,24 @@ internal fun standardLevel(bytes: ByteArray?): Int? =
 
 internal fun Status.withSystemLevel(address: String, level: Int): Status {
     if (!audio || !generic || address != batteryAddress || level !in -1..100) return this
-    return copy(standardBattery=level.takeIf { it >= 0 })
+    return copy(standardBattery=level.takeIf { it >= 0 },batteryStale=batteryStale && hardwareBattery.isNotEmpty())
 }
 
-internal fun Status.withCells(address: String, levels: Map<String,Int>): Status {
+internal fun Status.withCells(address:String, levels:Map<String,Int>, charging:Set<String> = emptySet(), approximate:Boolean=false):Status {
     if (!audio || !generic || address != batteryAddress) return this
-    return copy(hardwareBattery=levels.filterValues { it in 0..100 })
+    val valid=levels.filterValues { it in 0..100 }
+    return copy(hardwareBattery=valid,hardwareCharging=charging.intersect(valid.keys),batteryStale=false,
+        hardwareApproximate=approximate && valid.isNotEmpty())
+}
+
+internal fun Status.afterBatteryPoll(address:String,cells:Map<String,Int>,level:Int?,charging:Set<String> = emptySet()):Status {
+    if (!audio || !generic || batteryAddress!=address) return this
+    return when {
+        cells.isNotEmpty() -> withCells(address,cells,charging)
+        level!=null -> withCells(address,emptyMap()).withSystemLevel(address,level)
+        hardwareBattery.isNotEmpty() -> copy(batteryStale=true)
+        else -> this
+    }
 }
 
 // Android's Bluetooth process can announce Classic headset battery changes.
@@ -118,21 +130,29 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
             while (isActive && address == context.selected && address == ListeningSession.address) {
                 busy = true
                 try {
+                    val previous=BudsLink.status.value.hardwareBattery
                     val full=first && profile?.supportsSettings==true
                     val result = if (profile != null && pair != null) {
                         try { context.readHardware(pair,profile,null,batteryOnly=!full) }
                         catch (e: CancellationException) { throw e }
                         catch (_: Exception) { HardwareResult() }
                     } else null
-                    if (full) initial=result
-                    var cells=result?.reply?.battery.orEmpty()
+                    if (full) {
+                        initial=result
+                        if (result!=null && pair!=null && context.selected==address && ListeningSession.address==address) {
+                            BudsLink.status.update { it.withHardwareReport(address,pair.title,result.reply) }
+                        }
+                    }
+                    var reading=result?.reply
                     // Skullcandy uses a separate exchange for battery. Show controls immediately.
                     if (first && profile?.brand=="Skullcandy" && pair!=null && result?.reason==null) {
-                        cells=try { context.readHardware(pair,profile,null,batteryOnly=true).reply.battery }
+                        reading=try { context.readHardware(pair,profile,null,batteryOnly=true).reply }
                             catch (e:CancellationException) { throw e }
-                            catch (_:Exception) { emptyMap() }
+                            catch (_:Exception) { null }
                     }
-                    if (ready && cells.isEmpty()) cells=context.fastPair(address).cells
+                    val fallback=if (ready && reading?.battery.isNullOrEmpty()) context.fastPair(address).report else null
+                    val cells=fallback?.cells ?: reading?.battery.orEmpty()
+                    val charging=fallback?.charging ?: reading?.charging.orEmpty()
                     val level = if (cells.isEmpty()) try { context.batteryLevel(address) }
                         catch (e: CancellationException) { throw e }
                         catch (_: Exception) { null }
@@ -140,8 +160,11 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
                     ensureActive()
                     if (context.selected == address && ListeningSession.address == address) {
                         BudsLink.status.update {
-                            val current = if (!ready) it else it.withCells(address,cells)
-                            if (level == null) current else current.withSystemLevel(address,level)
+                            when {
+                                !ready -> if (level==null) it else it.withSystemLevel(address,level)
+                                cells.isEmpty() && it.hardwareBattery!=previous -> it
+                                else -> it.afterBatteryPoll(address,cells,level,charging)
+                            }
                         }
                     }
                     first=false
@@ -152,18 +175,25 @@ internal fun StandardBattery(state: Status, address: String?, pair: PairedOutput
         onPauseOrDispose { check.cancel() }
     }
     Panel {
-        val label = state.batterySummary?.replaceFirst("Battery ","Battery · ")
+        val parts=state.batteryParts()
+        val missing=parts.isEmpty()
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Label(label ?: if (busy) "Reading battery…" else "Battery unavailable") }
-            TextButton(enabled=!busy && address!=null,onClick={ refresh++ }) {
-                Text(if (busy) "Checking…" else if (label == null) "Check battery" else "Refresh battery")
+            Column(Modifier.weight(1f)) {
+                if (missing) Label(if (busy) "Reading battery…" else "Battery unavailable")
+                else PanelHeading(0,"Battery")
+            }
+            TextButton(enabled=!busy && address!=null,onClick={ refresh++ },
+                modifier=Modifier.weight(1f).wrapContentWidth(Alignment.End)) {
+                Text(if (busy) "Checking…" else if (missing) "Check battery" else "Refresh battery")
             }
         }
-        if (profile?.brand=="soundcore" && state.hardwareBattery.isNotEmpty()) {
+        BatteryStrip(parts)
+        if (state.batteryStale) Note("Last reported levels. The device didn’t send a new reading.")
+        if (state.hardwareApproximate || profile?.brand=="soundcore" && state.hardwareBattery.isNotEmpty()) {
             Note("Battery levels are estimates based on the charge steps your device reports.")
         }
         val hasCase = pair?.speaker!=true && listed?.separateBuds!=false
-        if (!busy && label == null) {
+        if (!busy && missing) {
             Note(if (hasCase) "Open the case near your phone. Some devices report battery only when the level changes."
                  else "Keep the device awake and connected. Some models report battery only when the level changes.")
             TextButton({ context.settings(Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Check in Android settings") }

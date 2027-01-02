@@ -83,8 +83,9 @@ internal suspend fun Context.readHardware(
 internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: HardwareResult?, loading: Boolean, separateBuds:Boolean=true) {
     val profile = remember(pair) { pair.hardware } ?: return
     if (!profile.supportsSettings) return
+    var state by remember(pair,ready) { mutableStateOf(initial?.reply ?: BudReply()) }
     Panel {
-        Label("${profile.brand} settings · Beta")
+        PanelHeading(3,"${profile.brand} settings · Beta",state.detail.takeIf { ready })
         if (pair.title.lowercase().removePrefix("skullcandy ") == "sesh anc") {
             Note("With both buds connected, hold either for 3 seconds to cycle ANC, Off and Stay-Aware.")
         }
@@ -94,7 +95,6 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
         }
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        var state by remember { mutableStateOf(initial?.reply ?: BudReply()) }
         var message by remember { mutableStateOf(initial?.reason) }
         var job by remember { mutableStateOf<Job?>(null) }
         LifecycleResumeEffect(pair.address) {
@@ -106,7 +106,7 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
             }
         }
         fun refresh(change: BudChange? = null) {
-            if (job != null) return
+            if (job != null || loading) return
             message = null
             job = scope.launch {
                 val result = try { context.readHardware(pair,profile,change,settingsOnly=change==null) }
@@ -114,11 +114,15 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
                     catch (_: Exception) { HardwareResult() }
                 ensureActive()
                 val reply = result.reply
-                if (reply.battery.isNotEmpty() && context.selected == pair.address) {
-                    BudsLink.status.update { it.withCells(pair.address,reply.battery) }
-                }
                 state = if (change == null || result.reason != null && !reply.writeAttempted) reply
                     else state.afterChange(change,reply)
+                if (context.selected == pair.address && ListeningSession.address==pair.address) {
+                    val visible=state
+                    BudsLink.status.update {
+                        val report=it.withHardwareReport(pair.address,pair.title,visible)
+                        if (reply.battery.isEmpty()) report else report.withCells(pair.address,reply.battery,reply.charging)
+                    }
+                }
                 message = result.reason ?: when {
                     change != null && reply.confirmed -> "${change.before.title} · ${change.before.options[change.index]} confirmed by the device."
                     change != null -> "Change unconfirmed. Refresh before trying again."
@@ -135,50 +139,82 @@ internal fun HardwareControls(pair: PairedOutput, ready: Boolean, initial: Hardw
                 message=initial.reason
             }
         }
-        if (job == null && !loading) {
-            state.detail?.let { Note(it) }
-            for (control in state.controls) key(control.title) {
-                HardwareSetting(control) { next ->
-                    if (next != control.selected) refresh(BudChange(control,next))
+        val pending=job!=null || loading
+        // Keep confirmed rows and scroll position while reading back a change.
+        // A pending value never replaces a device reading.
+        val controls=remember(state.controls) { state.controls.sortedBy { control ->
+            when {
+                control.title==NOISE -> 0
+                control.title.contains("EQ") -> 1
+                control.title.startsWith("Touch") -> 2
+                control.title==GAME -> 3
+                control.title=="Dual connection" -> 4
+                else -> 5
+            }
+        } }
+        if (controls.isNotEmpty()) Column(Modifier.fillMaxWidth()) {
+            controls.forEachIndexed { i,control ->
+                key(control.title) {
+                    if (i>0) HorizontalDivider(Modifier.padding(start=34.dp),color=RuleColor)
+                    HardwareSetting(control,enabled=!pending) { next ->
+                        if (next != control.selected) refresh(BudChange(control,next))
+                    }
                 }
             }
-            if (state.controls.isNotEmpty()) {
-                Note("These settings change the device and may play a voice prompt. Refresh after using its buttons.")
-                if (state.controls.any { it.title=="3D audio" }) Note("The 3D audio effect also depends on your phone and player.")
-            }
-            else if (message == null && state.battery.isNotEmpty())
-                Note("Battery reported. This connection didn’t confirm any controls. Use Phone EQ below.")
-            else if (message == null) Note(when {
-                initial==null -> "Check which controls this device reports. Reading leaves your settings unchanged."
-                separateBuds -> "No settings reported. Close other earbud apps, keep both buds out of the case and try again."
-                else -> "Close other headphone apps, keep the device awake and try again."
-            })
-            message?.let { Note(it) }
-            val noun=if (separateBuds) "earbud" else "device"
-            Action(if (state.empty) "Read $noun settings" else "Refresh $noun settings") { refresh() }
-        } else {
+        }
+        if (pending) {
             Note("Checking ${pair.title}…")
             LinearProgressIndicator(Modifier.fillMaxWidth())
+            return@Panel
         }
+        if (state.controls.isNotEmpty()) {
+            Note("These settings change the device and may play a voice prompt. Refresh after using its buttons.")
+            if (state.controls.any { it.title=="3D audio" }) Note("The 3D audio effect also depends on your phone and player.")
+        }
+        else if (message == null && state.battery.isNotEmpty())
+            Note("Battery reported. This connection didn’t confirm any controls. Use Phone EQ below.")
+        else if (message == null) Note(when {
+            initial==null -> "Check which controls this device reports. Reading leaves your settings unchanged."
+            separateBuds -> "No settings reported. Close other earbud apps, keep both buds out of the case and try again."
+            else -> "Close other headphone apps, keep the device awake and try again."
+        })
+        message?.let { Note(it) }
+        val noun=if (separateBuds) "earbud" else "device"
+        Action(if (state.empty) "Read $noun settings" else "Refresh $noun settings") { refresh() }
     }
 }
 
 @Composable
-internal fun HardwareSetting(control: BudControl, pick: (Int) -> Unit) {
+internal fun HardwareSetting(control: BudControl, enabled:Boolean=true, pick: (Int) -> Unit) {
+    val icon=when {
+        control.title==NOISE -> 5
+        control.title.contains("EQ") -> 1
+        control.title==GAME -> 9
+        control.title=="Dual connection" -> 10
+        control.title.contains("audio",ignoreCase=true) -> 6
+        control.title.startsWith("Touch") || control.title==WEAR -> 11
+        else -> 3
+    }
     when {
-        control.options == offOn -> Toggle(control.title,control.selected == 1) { pick(if (it) 1 else 0) }
-        control.options.size <= 3 && control.options.all { it.length <= 10 } -> {
-            Label(control.title)
-            PhoneTabs(control.options,control.selected,pick)
+        control.options == offOn -> DeviceRow(icon,control.title,checked=control.selected==1,inset=false,enabled=enabled) {
+            pick(1-control.selected)
+        }
+        control.title==NOISE && control.options.size in 2..3 &&
+            control.options.all { it in listOf("Off","ANC","Ambient","Transparency","Stay-Aware") } -> {
+            Column(Modifier.padding(vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                NoiseChoices(control.options,control.selected,enabled,pick)
+            }
+        }
+        control.title!=NOISE && !control.title.contains("EQ") &&
+            control.options.size <= 3 && control.options.all { it.length <= 10 } -> {
+            Column(Modifier.padding(vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                PanelHeading(icon,control.title)
+                ChoiceBar(control.options,control.selected,enabled=enabled,pick=pick)
+            }
         }
         else -> {
-            var open by remember(control) { mutableStateOf(false) }
-            TextButton({ open = true },Modifier.fillMaxWidth()) {
-                Text(control.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
-                Text(control.current,color=Muted)
-                Spacer(Modifier.width(8.dp))
-                Text("›")
-            }
+            var open by remember(control,enabled) { mutableStateOf(false) }
+            DeviceRow(icon,control.title,control.current,inset=false,enabled=enabled) { open=true }
             if (open) AlertDialog(
                 onDismissRequest = { open = false }, title = { Text(control.title) },
                 text = {

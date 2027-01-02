@@ -201,8 +201,7 @@ internal fun selectedOutput(address: String?, privateAudio: Boolean): AudioDevic
 }
 
 @Composable
-internal fun StandardControls(state: Status, address: String?, edit: () -> Unit, sound: () -> Unit,
-    pair: PairedOutput? = null, retry: () -> Unit = {}, listed:ListedModel?=null) {
+internal fun deviceConnection(state:Status,address:String?,pair:PairedOutput?,listed:ListedModel?):Boolean {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var mode by remember(address) { mutableIntStateOf(AudioManager.MODE_INVALID) }
@@ -220,7 +219,6 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     }
     val output = selectedOutput(address.takeIf { state.audio && mode == AudioManager.MODE_NORMAL }, false)
     val ready = output != null && mode == AudioManager.MODE_NORMAL && state.audio
-    val name = pair?.title ?: state.title
     val caption = when {
         mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION ->
             "Call in progress · Edit now. Music settings resume after the call."
@@ -234,9 +232,16 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
     }
     Note(caption)
     if (state.generic && state.audio) StandardBattery(state,address,pair,ready,listed)
-    val selectedPair=pair?.takeIf { state.generic && it.address==address }
-    val direct=selectedPair?.hardware?.supportsSettings==true
-    if (selectedPair!=null && !direct) MoreDeviceSettings(selectedPair,listed)
+    return ready
+}
+
+@Composable
+internal fun StandardControls(state: Status, address: String?, edit: () -> Unit, sound: () -> Unit,
+    pair: PairedOutput? = null, retry: () -> Unit = {}, listed:ListedModel?=null) {
+    val context = LocalContext.current
+    val ready=deviceConnection(state,address,pair,listed)
+    val name = pair?.title ?: state.title
+    val selectedPair=pair?.takeIf { !it.enco && it.address==address }
     Panel {
         PhoneEqualizer(quick = true)
         HorizontalDivider(color = RuleColor)
@@ -244,7 +249,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         TextButton(sound,Modifier.fillMaxWidth()) { Text("All presets and 10-band EQ") }
     }
     Panel {
-        Label("Playback")
+        PanelHeading(1,"Playback")
         VolumeCeiling()
         HorizontalDivider(color=RuleColor)
         PauseOnDisconnect()
@@ -255,7 +260,7 @@ internal fun StandardControls(state: Status, address: String?, edit: () -> Unit,
         if (!state.audio) Action("Check connection", onClick=retry)
         TextButton({ context.settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Bluetooth settings") }
     }
-    if (selectedPair!=null && direct) MoreDeviceSettings(selectedPair,listed)
+    if (selectedPair!=null) MoreDeviceSettings(selectedPair,listed)
 }
 
 @Composable private fun MediaButtons(address: String?) {

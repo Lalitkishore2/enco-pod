@@ -13,13 +13,19 @@ private val streamId = UUID.fromString("df21fe2c-2515-4fdb-8886-f12c4d67927c")
 internal val fastPairId: UUID = UUID.fromString("0000fe2c-0000-1000-8000-00805f9b34fb")
 private val streamLock = Mutex()
 
-private fun cellValues(data:ByteArray): Map<String,Int> = buildMap {
-    if (data.size !in 1..3) return@buildMap
+// The device information stream and the advertising extension use the same
+// seven-bit level. A charging bit on an unknown component is not a reading.
+private fun cellValues(data:ByteArray): RadioBattery {
+    val levels=linkedMapOf<String,Int>()
+    val charging=mutableSetOf<String>()
     val names=if (data.size==1) listOf("Device") else listOf("Left","Right","Case")
     for (i in data.indices) {
         val value=data.u(i) and 127
-        if (value<=100) put(names[i],value)
+        if (value>100) continue
+        levels[names[i]]=value
+        if (data.u(i)>=128) charging.add(names[i])
     }
+    return RadioBattery("Fast Pair",levels,charging)
 }
 
 // A Fast Pair service record (UUID stripped) may contain multiple length/type fields.
@@ -38,7 +44,7 @@ internal fun fastPairCells(data:ByteArray): Map<String,Int> {
             1 -> if (hasSalt || count !in 1..2) return emptyMap() else hasSalt=true
             3,4 -> {
                 if (cells!=null || count !in listOf(1,3)) return emptyMap()
-                cells=cellValues(data.copyOfRange(at,at+count))
+                cells=cellValues(data.copyOfRange(at,at+count)).cells
             }
         }
         at+=count
@@ -49,8 +55,10 @@ internal fun fastPairCells(data:ByteArray): Map<String,Int> {
 internal class FastPairInfo {
     var address:String?=null
         private set
-    var cells:Map<String,Int> = emptyMap()
+    var report=RadioBattery("Fast Pair",emptyMap())
         private set
+    val cells get()=report.cells
+    val charging get()=report.charging
 
     fun read(input:DataInputStream) {
         val group=input.readUnsignedByte()
@@ -59,7 +67,7 @@ internal class FastPairInfo {
         if (group!=3) return
         when (code) {
             2 -> if (data.size==6) address=data.joinToString(":") { "%02X".format(it) }.takeIf(::usablePairAddress)
-            3 -> if (data.size in 1..3) cells=cellValues(data)
+            3 -> if (data.size in 1..3) report=cellValues(data)
         }
     }
 }

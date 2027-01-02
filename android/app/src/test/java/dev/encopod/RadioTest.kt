@@ -107,6 +107,16 @@ class RadioTest {
         assertNull(events("03020006 000000000000").address)
     }
 
+    @Test fun fastPairChargingFlagsBelongOnlyToValidCurrentCells() {
+        val report=events("03030003 8089ff")
+        assertEquals(mapOf("Left" to 0,"Right" to 9),report.cells)
+        assertEquals(setOf("Left","Right"),report.charging)
+        assertEquals(setOf("Device"),events("03030001 e4").charging)
+        val new=events("03030003 8089ff 03030003 647fda")
+        assertEquals(mapOf("Left" to 100,"Case" to 90),new.cells)
+        assertEquals(setOf("Case"),new.charging)
+    }
+
     @Test fun parsesOnlyWellFormedBatteryFields() {
         val observed="00 70 01020304050607 11 88 34 6464ff"
         assertEquals(mapOf("Left" to 100,"Right" to 100),fastPairCells(hexBytes(observed)))

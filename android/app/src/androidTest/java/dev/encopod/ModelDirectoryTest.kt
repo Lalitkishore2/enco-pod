@@ -22,6 +22,22 @@ class ModelDirectoryTest {
     private val app get()=InstrumentationRegistry.getInstrumentation().targetContext
     private val catalog by lazy { app.assets.open("models.tsv").bufferedReader().use(::readCatalog) }
 
+    @Test fun everyDirectoryEntryHasACategoryPortraitAndTheDeviceOverridesConflictingNames() {
+        for (model in catalog.models) {
+            assertTrue(model.name,model.art.image!=0)
+            assertEquals(model.kind,model.art.label)
+        }
+        val id="03:20:AB:10:42:01"
+        val disguised=PairedOutput(id,"OnePlus Nord Buds 4",true,leSpeaker=true)
+        assertEquals(DeviceArt.SPEAKER,deviceArt(disguised,catalog.match(disguised.title)))
+        val unknown=PairedOutput(id,"Unknown Bluetooth device",true)
+        assertEquals(DeviceArt.OTHER,deviceArt(unknown,catalog.match(unknown.title)))
+        val enco=PairedOutput(id,"OPPO Enco Buds3 Pro+",true)
+        assertEquals(DeviceArt.ENCO,deviceArt(enco,catalog.match(enco.title)))
+        assertEquals(unknown.title,Status().displayName(unknown))
+        assertEquals("My earbuds",Status().displayName(null))
+    }
+
     @Test fun thePackagedDirectoryOnlyOpensRealPairedAddresses() {
         val pairs=listOf(PairedOutput("03:20:AB:10:42:01","Rockerz 518",true),
             PairedOutput("03:20:AB:10:42:02","Rockerz 518",true))
@@ -33,12 +49,13 @@ class ModelDirectoryTest {
         ui.onNodeWithText("300 names",substring=true).assertExists()
         ui.onNodeWithText("Brand or model").performTextReplacement("boat 518")
         ui.onNodeWithText("boAt Rockerz 518").assertExists()
+        ui.onNodeWithContentDescription("Headphones").assertExists()
         ui.onNodeWithText("Open controls · 42:02").performScrollTo().performClick()
         ui.runOnIdle { assertEquals(pairs[1].address,selected) }
         ui.onNodeWithText("Brand or model").performTextReplacement("AirPods Max 2")
         ui.onNodeWithText("Bluetooth settings").performScrollTo().assertExists()
         ui.onNodeWithText("Open controls",substring=true).assertDoesNotExist()
-        ui.onNodeWithText("All features").performScrollTo().performClick()
+        ui.onNodeWithText("All features").assertIsDisplayed().performClick()
         ui.onNodeWithText("Device settings").performClick()
         ui.onNodeWithText("No matches",substring=true).assertExists()
         ui.onNodeWithText("Clear").performClick()

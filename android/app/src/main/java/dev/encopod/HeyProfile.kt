@@ -247,7 +247,7 @@ private class HeySession(private val wire:BudWire, private val model:HeyModel) {
         if (parts.any { it.first() !in 1..3 } || parts.distinctBy { it.first() }.size!=count) return
         for ((part,raw) in parts) {
             val name=if ("Wireless" in model.name && count==1) "Device" else listOf("Left","Right","Case")[part-1]
-            wire.cell(name,(raw and 127).takeIf { it>0 })
+            wire.cell(name,(raw and 127).takeIf { it>0 },plugged=raw>=128)
         }
     }
 

@@ -30,7 +30,7 @@ test('the site is static, locally complete and safe to deploy to a project subpa
     }
   }
   assert.ok(statSync(join(folder,'dist/share.jpg')).size < 1000000);
-  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.19"/);
+  assert.match(text('dist/index.html'), /releases\/tag\/v0\.1\.6-beta\.20"/);
   assert.match(text('dist/index.html'), /Setup → Browse models/);
   assert.match(text('dist/index.html'), /Setup → App updates/);
   assert.match(text('dist/index.html'), /Buds → Scan for battery/);
@@ -38,7 +38,7 @@ test('the site is static, locally complete and safe to deploy to a project subpa
   assert.match(text('dist/privacy/index.html'), /GitHub receives normal web request information/);
   assert.ok(text('dist/index.html').includes('href="https://github.com/Lalitkishore2/enco-pod/blob/main/protocol/COMPATIBILITY.md#android-hardware-controls"'));
   assert.equal(text('dist/SHA256SUMS.txt'),
-    '360b6effed0bfe76079250c883666feece40cc73efcac9863a252c97c970820a  Enco-Pod-0.1.6-beta-19.apk\n');
+    '8e59ee0bc33ed44c925b7be6d60cdcf722e42f6ba14660f24b0a9dfdff1e8c70  Enco-Pod-0.1.6-beta-20.apk\n');
   assert.match(text('dist/player/index.html'), /0\.1\.6 beta/);
 });
 
@@ -139,9 +139,9 @@ test('both Android buttons download the same signed build directly and keep inst
   const hero = page.match(/<section class="hero[^]*?<\/section>/)[0];
   assert.match(hero, /class="pill primary" href="player\/index.html"/);
   assert.match(hero, /href="#install"/);
-  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.19/Enco-Pod-0.1.6-beta-19.apk';
+  const direct = 'https://github.com/Lalitkishore2/enco-pod/releases/download/v0.1.6-beta.20/Enco-Pod-0.1.6-beta-20.apk';
   assert.ok(hero.includes('href="' + direct + '"'));
-  assert.match(hero,/Build 19 · 3\.29 MB/);
+  assert.match(hero,/Build 20 · 3\.33 MB/);
   const guide = page.match(/<details id="install"[^]*?<\/details>/)[0];
   const apk = guide.indexOf(direct);
   for (const phrase of ['File might be harmful', 'App scan recommended', 'Scan app', 'player/index.html']) {

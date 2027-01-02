@@ -62,19 +62,54 @@ data class Status(
     val deviceName: String? = null,
     val standardBattery: Int? = null,
     val batteryAddress: String? = null,
-    val hardwareBattery: Map<String,Int> = emptyMap()
+    val hardwareBattery: Map<String,Int> = emptyMap(),
+    val hardwareCharging:Set<String> = emptySet(),
+    val hardwareApproximate:Boolean = false,
+    val batteryStale:Boolean = false,
+    internal val hardwareSettings: List<String> = emptyList(),
+    internal val hardwareDetail: String? = null
 ) {
     val generic get() = deviceName != null
     val title get() = deviceName ?: MODEL
     // A repeated reading changes counters used by the protocol, but no visible control.
-    internal fun displayKey() = copy(frames=frames.coerceAtMost(1),readings=emptyMap())
-    val batterySummary get() = listOf("Left" to "L","Right" to "R","Case" to "Case").mapNotNull { (key,label) ->
-        hardwareBattery[key]?.let { "$label $it%" }
-    }.joinToString("   ").ifEmpty { (hardwareBattery["Device"] ?: standardBattery)?.let { "Battery $it%" } }
+    internal fun displayKey() = copy(frames=frames.coerceAtMost(1),readings=emptyMap(),
+        hardwareSettings=emptyList(),hardwareDetail=null)
+    val batterySummary get() = batteryParts().mapNotNull { (key,cell) ->
+        val name=when(key) { "Left" -> "L"; "Right" -> "R"; "Device" -> "Battery"; else -> key }
+        cell?.let { "$name ${it.level}%" + if (it.charging) " ↑" else "" }
+    }.joinToString("   ").ifEmpty { null }?.let { if (batteryStale) "Last reported · $it" else it }
     val summary get() = if (generic) batterySummary ?: stage else listOf("L" to buds.left, "R" to buds.right, "Case" to buds.case)
         .mapNotNull { (name, cell) -> cell?.let { name + " " + it.level + "%" + if (it.charging) " ↑" else "" } }
         .joinToString("   ").ifEmpty { stage }
 }
+
+// The single level from Android describes the device. It cannot identify a missing side.
+internal fun Status.batteryParts():List<Pair<String,Cell?>> {
+    if (!audio) return emptyList()
+    if (!generic) return listOf("Left" to buds.left, "Right" to buds.right, "Case" to buds.case)
+    fun reported(name:String)=hardwareBattery[name]?.takeIf { it in 0..100 }?.let { Cell(it,name in hardwareCharging) }
+    val left=reported("Left")
+    val right=reported("Right")
+    val device=reported("Device") ?: standardBattery?.takeIf { it in 0..100 }?.let { Cell(it,false) }
+    return buildList {
+        if (left!=null || right!=null) {
+            add("Left" to left)
+            add("Right" to right)
+        } else if (device!=null) add("Device" to device)
+        reported("Case")?.let { add("Case" to it) }
+    }
+}
+
+// Diagnostics and the Sound shortcut use this snapshot. It expires with the session.
+internal fun Status.withHardwareReport(address:String, title:String, reply:BudReply):Status {
+    if (audio && generic && address!=batteryAddress) return this
+    if (!audio || !generic || title!=deviceName) return copy(hardwareSettings=emptyList(),hardwareDetail=null)
+    val settings=reply.controls.mapNotNull { control ->
+        control.title.takeIf { it.isNotBlank() && control.selected in control.options.indices }
+    }.distinct()
+    return copy(hardwareSettings=settings,hardwareDetail=reply.detail?.takeIf { it.isNotBlank() })
+}
+
 internal val BudsState.activePreset get() = custom.orEmpty().singleOrNull { it.selected && it.id == eq }
 
 internal data class Command(val key: String, val value: Int, val custom: CustomEq? = null, val automatic: Boolean = false,
@@ -316,7 +351,13 @@ open class BudsService : Service() {
         }
         if (!shown && requestedPopup && prefs.getBoolean("popup", false)) {
             shown = true
-            runCatching { popup = ConnectCard(this).also { it.show(scope, state) } }
+            scope.launch {
+                val listed=try { deviceCatalog().match(pair.title) } catch (_: java.io.IOException) { null }
+                if (audioAddress!=address || selected!=address || !state.audio || !prefs.getBoolean("popup",false)) return@launch
+                runCatching {
+                    popup = ConnectCard(this@BudsService,deviceArt(pair,listed),state.title).also { it.show(scope,state) }
+                }
+            }
         }
         // Generic devices use Android audio only. Never probe an unknown pair with OPPO commands.
         if (enco && !state.generic && connection?.isActive != true) connection = scope.launch { runLink(device) }

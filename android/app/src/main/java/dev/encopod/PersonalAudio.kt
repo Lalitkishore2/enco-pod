@@ -4,10 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -27,26 +23,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun SoundTabs(tab: Int, select: (Int) -> Unit) {
-    val labels = listOf("Tuning","Assist","Ambience","Timers")
-    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth.value < 302f * fontScale) 2 else 4
-        Column(Modifier.fillMaxWidth().glass(if (columns == 4) 32 else 24).padding(4.dp).selectableGroup(),
-            verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            labels.indices.chunked(columns).forEach { group ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
-                    group.forEach { i ->
-                        Text(labels[i],Modifier.weight(if (i == 2 && columns == 4) 1.38f else 1f)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(if (i == tab) Accent else androidx.compose.ui.graphics.Color.Transparent)
-                            .selectable(i==tab,role=Role.Tab) { select(i) }.heightIn(min=48.dp)
-                            .padding(horizontal=3.dp,vertical=14.dp),color=if(i==tab) OnAccent else Muted,
-                            textAlign=TextAlign.Center,style=MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-    }
+    ChoiceBar(listOf("Tuning","Assist","Ambience","Timers"),tab,pick=select)
 }
 
 @Composable
@@ -56,12 +33,14 @@ internal fun SoundTools(address: String?, state: Status, openEditor: ((CustomEq?
     if (section == null) SoundTabs(localTab) { localTab=it }
     when (section ?: localTab) {
         0 -> {
-            if (openEq != null && state.audio && state.buds.eq != null) {
-                Section("Earbud sound")
+            val generic=state.generic && address!=null && address==state.batteryAddress && state.hardwareSettings.isNotEmpty()
+            if (openEq!=null && state.audio && (generic || state.buds.eq!=null)) {
+                if (!generic) Section("Earbud sound")
                 Column(Modifier.fillMaxWidth().glass().clip(RoundedCornerShape(26.dp))) {
-                    EarbudEqRow(state.buds,openEq)
+                    if (generic) DeviceRow(3,"Built-in settings",hint=state.hardwareSettings.joinToString(" · "),click=openEq)
+                    else EarbudEqRow(state.buds,openEq)
                     if (openEditor != null) {
-                        HorizontalDivider(Modifier.padding(horizontal=16.dp),color=Muted.copy(alpha=.15f))
+                        HorizontalDivider(Modifier.padding(horizontal=16.dp),color=RuleColor)
                         Box(Modifier.padding(horizontal=16.dp,vertical=6.dp)) { StudioShortcut { openEditor(null) } }
                     }
                 }
@@ -187,10 +166,11 @@ internal fun CoroutineScope.learnVolume(context: Context, address: String) = lau
             LaunchedEffect(Unit) { while (isActive) { delay(10000); revision++ } }
             listOf("Morning","Afternoon","Evening","Night").forEach { period ->
                 val samples = remember(revision) { PersonalPolicy.parse(prefs.getString(period,null)) }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                    Note(period)
-                    Note(if (samples.size < 3) samples.size.toString()+" of 3 sessions"
-                        else samples.sorted()[(samples.size-1)/2].toString()+"% typical")
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(period,Modifier.weight(1f),color=Muted,style=MaterialTheme.typography.bodyMedium)
+                    Text(if (samples.size < 3) samples.size.toString()+" of 3 sessions"
+                        else samples.sorted()[(samples.size-1)/2].toString()+"% typical",
+                        Modifier.weight(1.25f),textAlign=TextAlign.End,color=Muted,style=MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -209,7 +189,7 @@ internal fun CoroutineScope.learnVolume(context: Context, address: String) = lau
         prefs.edit { putInt("balance",balance) }
         ListeningSession.refresh(context)
     }
-    HorizontalDivider(color=Ice)
+    HorizontalDivider(color=RuleColor)
     Label("Left / right balance")
     Note(when {
         balance == 0 -> "Centered"
@@ -218,9 +198,9 @@ internal fun CoroutineScope.learnVolume(context: Context, address: String) = lau
     })
     ToneSlider(balance.toFloat(),{balance = it.roundToInt()},onValueChangeFinished={set()},valueRange=-12f..12f,
         steps=23,modifier=Modifier.semantics { contentDescription="Left and right audio balance" })
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-        Note("Left")
-        TextButton({balance=0;set()}) { Text("Center") }
-        Note("Right")
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Text("Left",Modifier.weight(1f),color=Muted,style=MaterialTheme.typography.bodyMedium)
+        TextButton({balance=0;set()},Modifier.heightIn(min=48.dp)) { Text("Center") }
+        Text("Right",Modifier.weight(1f),textAlign=TextAlign.End,color=Muted,style=MaterialTheme.typography.bodyMedium)
     }
 }

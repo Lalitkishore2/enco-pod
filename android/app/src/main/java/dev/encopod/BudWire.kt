@@ -20,7 +20,8 @@ internal data class BudReply(
     val confirmed: Boolean = false,
     val issue: String? = null,
     val writeAttempted: Boolean = false,
-    val detail: String? = null
+    val detail: String? = null,
+    val charging: Set<String> = emptySet()
 ) {
     val empty get() = controls.isEmpty() && battery.isEmpty()
 
@@ -31,6 +32,7 @@ internal data class BudReply(
                 ?: old.takeUnless { it.title == change.before.title }
         },
         battery = next.battery.ifEmpty { battery },
+        charging = if (next.battery.isEmpty()) charging else next.charging,
         detail = next.detail ?: detail
     )
 }
@@ -104,6 +106,7 @@ internal class BudWire(
     val send: (ByteArray) -> Unit
 ) {
     private val cells = linkedMapOf<String,Int>()
+    private val charging = mutableSetOf<String>()
     private val observed = linkedMapOf<String,BudControl>()
     private var requested = false
     var issue: String? = null
@@ -113,10 +116,11 @@ internal class BudWire(
     fun wants(title: String) = !batteryOnly && (reading || change?.before?.title == title)
     val reply get() = BudReply(observed.values.toList(),cells.toMap(),
         requested && change != null && observed[change.before.title] == change.before.copy(selected = change.index),
-        issue, writeAttempted=requested, detail=detail)
+        issue, writeAttempted=requested, detail=detail, charging=charging.toSet())
 
     fun rejectIdentity() {
         cells.clear()
+        charging.clear()
         observed.clear()
         detail = null
         requested = false
@@ -124,8 +128,10 @@ internal class BudWire(
         throw IOException("Unexpected model")
     }
 
-    fun cell(label: String, level: Int?) {
-        if (level != null && level in 0..100) cells[label] = level
+    fun cell(label: String, level: Int?, plugged:Boolean=false) {
+        if (level == null || level !in 0..100) return
+        cells[label] = level
+        if (plugged) charging.add(label) else charging.remove(label)
     }
 
     // Return a target only on a fresh, matching read. Forget the old value until readback.
