@@ -32,14 +32,16 @@ class UniversalUiTest {
             val updates=androidx.compose.runtime.remember(generation.intValue) { AppUpdates(phone,scope) }
             EncoTheme { Column(Modifier.verticalScroll(rememberScrollState())) { updates.Settings(phone) } }
         }
-        ui.onNodeWithText("Download build 999").assertIsEnabled()
+        ui.onNodeWithText("Update to build 999").assertIsEnabled()
+        ui.onNodeWithText("Auto-update").assertIsOff()
         ui.onNodeWithText("Check automatically").assertIsOn().performClick()
         ui.runOnIdle {
             assertFalse(phone.prefs.contains("availableUpdate"))
             generation.intValue++
         }
         ui.onNodeWithText("Check automatically").assertIsOff()
-        ui.onNodeWithText("Download build 999").assertDoesNotExist()
+        ui.onNodeWithText("Update to build 999").assertDoesNotExist()
+        ui.onNodeWithText("Auto-update").assertDoesNotExist()
         ui.onNodeWithText("Check now").assertIsEnabled()
     }
 

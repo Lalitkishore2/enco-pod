@@ -1,8 +1,11 @@
 Enco Pod for Android
-Effective January 1, 2027. Lalitkishore2 maintains this independent earbud companion. Enco Pod works without an account, ads or analytics. The developer does not receive your listening data.
+Effective January 2, 2027. Lalitkishore2 maintains this independent earbud companion. Enco Pod works without an account, ads or analytics. The developer does not receive your listening data.
 
 App updates
-The direct APK uses Internet access to check a small release file on GitHub Pages when you open Enco Pod. This is on by default. Turn it off or check manually in Setup → App updates. A successful check is reused for a day. GitHub receives normal web request information including your IP address. Enco Pod sends no listening history, device identifiers, settings, locations or diagnostic data with this request. Android or your browser downloads an APK only when you choose it. The separate Google Play build has no Internet permission or web updater.
+The direct APK checks a small release file on GitHub Pages when you open Enco Pod after setup. This is on by default. A successful check is reused for a day. GitHub receives normal web request information including your IP address. Enco Pod sends no listening history, device identifiers, settings, locations or diagnostic data with these requests.
+
+Direct installation
+You can allow Enco Pod to install updates to itself. On Android 12 and later, optional Auto-update lets Android schedule checks and updates while the phone is idle on an unmetered network, including after a restart. Android may require confirmation. Otherwise use the update button in Setup. The app downloads the APK to private storage, checks its hash, app identity, version and signing certificate, then removes the temporary copy. In Setup → App updates, turn off Auto-update to stop scheduled installs, or turn off Check automatically to stop both. You can revoke install access in Android settings. The separate Google Play build has no Internet or package installation permissions.
 
 Earbuds and audio
 Nearby devices access lets you select paired audio devices. Enco Pod uses device names and Bluetooth addresses to recognize your selection, reads supported status and sends supported settings to the earbuds. Phone EQ processes compatible playback on this device. Player names and audio session IDs used to link effects are held in memory until the player closes its session or the device disconnects. Optional auto-connect starts a background connection when your pair reconnects. Turn it off or end the session under Setup, then Connection.

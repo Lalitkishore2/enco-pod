@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.6 beta · Android build 21
+
+- [Install the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-21.apk) over your current version. Build 20 and earlier still need the Downloads step for this upgrade.
+- Choose Nearby devices, battery notifications and update preferences when Enco Pod opens. **Continue** works without permissions. Use **Setup → Permissions** to review your choices.
+- Use **Setup → App updates** for direct updates. The app checks the file hash, package, version and signing certificate before handing the update to Android. Android can still ask for confirmation.
+- On Android 12 and newer, enable **Auto-update** to install future builds on an idle phone with an unmetered network. Android requires your approval for Enco Pod as an install source. Turning off automatic checks also stops scheduled installs.
+- The separate offline Play bundle omits the web updater and its permissions.
+
 ## 0.1.6 beta · Android build 20
 
 - [Download the signed update](https://lalitkishore2.github.io/enco-pod/Enco-Pod-0.1.6-beta-20.apk) or open **Setup → App updates → Check now**.

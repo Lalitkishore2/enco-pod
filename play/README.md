@@ -1,19 +1,19 @@
 # Enco Pod for Google Play
 
-The signed [Android build 20](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.20) is distributed free through GitHub. It targets Android 16 and runs from Android 9. Its application ID is `dev.encopod`. [Use the web player](https://lalitkishore2.github.io/enco-pod/player/) to play local files without installing an APK.
+The signed [Android build 21](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.21) is distributed free through GitHub. It targets Android 16 and runs from Android 9. Its application ID is `dev.encopod`. [Use the web player](https://lalitkishore2.github.io/enco-pod/player/) to play local files without installing an APK.
 
 Google Play publication is on hold. The following notes document the optional Play bundle for version 0.1.6-beta. No Play Console registration is needed to download the APK from GitHub.
 
 ## Build and verify
 
-The packager builds the signed direct APK with `assembleRelease` and the separate offline Play bundle with `bundlePlay`. Only the direct APK has a web update checker and Internet permission. Keep the experimental `store` variant out of Play submissions.
+The packager builds the signed direct APK with `assembleRelease` and the separate offline Play bundle with `bundlePlay`. Only the direct APK has a web updater, network permissions, persisted update jobs and install permissions. Keep the experimental `store` variant out of Play submissions.
 
 Use JDK 17, Android SDK platform 36, Build Tools 35.0.0 and 36.0.0, Python 3 and [bundletool](https://developer.android.com/tools/bundletool). The Windows script keeps the signing key outside the checkout. Confirm the original key is present before packaging an update. A new signing identity cannot update existing installs.
 
 From the repository root in PowerShell, with `ANDROID_HOME` and `JAVA_HOME` configured, run
 
 ```powershell
-$out = Join-Path $PWD "release/Play-0.1.6-beta-20"
+$out = Join-Path $PWD "release/Play-0.1.6-beta-21"
 .\android\package.ps1 -Destination $out -IncludeBundle
 python play/check_bundle.py $out $env:BUNDLETOOL_JAR
 ```

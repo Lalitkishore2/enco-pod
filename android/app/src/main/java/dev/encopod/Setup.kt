@@ -72,9 +72,12 @@ internal fun Context.autostartSettings(): Intent? {
 }
 
 @Composable
-internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null, art:DeviceArt=DeviceArt.BUDS, browseModels:(()->Unit)?=null) {
+internal fun SetupTab(state: Status, address: String?, revision: Int, refresh: () -> Unit, group: SetupGroup?, open: (SetupGroup)->Unit, forget: () -> Unit, pair: PairedOutput? = null, updates:AppUpdates? = null, art:DeviceArt=DeviceArt.BUDS, browseModels:(()->Unit)?=null, permissions:(()->Unit)?=null) {
     if (group==null) {
         AppearancePicker()
+        if (permissions!=null) Column(Modifier.fillMaxWidth().glass().clip(RoundedCornerShape(26.dp))) {
+            DeviceRow(15,"Permissions",hint="Review your setup",click=permissions)
+        }
         updates?.Settings(LocalContext.current)
         Section(art.label)
         MenuGroup(listOf(SetupGroup.CONNECTION,SetupGroup.BATTERY,SetupGroup.SHORTCUTS),open)

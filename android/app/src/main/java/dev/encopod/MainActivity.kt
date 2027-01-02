@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
 open class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setEncoContent { Dashboard() }
+        setEncoContent { EncoHome() }
     }
 }
 
@@ -83,18 +83,14 @@ internal fun controlStatus(diagnostics: Boolean = false, soundSettings:Boolean=f
 }
 
 @Composable
-internal fun Dashboard() {
+internal fun Dashboard(updates:AppUpdates?=null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val updates = remember { if (BuildConfig.BUILD_TYPE=="release") AppUpdates(context.applicationContext,scope) else null }
+    var permissionsOpen by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var address by remember { mutableStateOf(context.selected) }
     var allowed by remember { mutableStateOf(context.hasBluetooth()) }
-    val bluetoothHardware = remember(context) {
-        context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH) ||
-            context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE) ||
-            runCatching { context.adapter != null }.getOrDefault(false)
-    }
+    val bluetoothHardware = remember(context) { context.hasBluetoothHardware() }
     var denied by rememberSaveable { mutableStateOf(false) }
     var pairs by remember { mutableStateOf(emptyList<PairedOutput>()) }
     var choosing by remember { mutableStateOf(false) }
@@ -137,7 +133,7 @@ internal fun Dashboard() {
         if (!enabled) { pairs = emptyList(); return }
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                if (!previouslyAllowed) context.refreshGrantedRoute()
+                if (!previouslyAllowed || request==1) context.refreshGrantedRoute()
                 context.pairedOutputs()
             }
             if (request != discovery) return@launch
@@ -150,7 +146,6 @@ internal fun Dashboard() {
         }
     }
     LifecycleResumeEffect(Unit) {
-        updates?.checkNow()
         BudsLink.dashboardVisible.value = true
         check()
         onPauseOrDispose { BudsLink.dashboardVisible.value = false }
@@ -212,6 +207,10 @@ internal fun Dashboard() {
         scope.launch { scroll[0].scrollTo(0) }
         navigate(0)
     }
+    if (permissionsOpen) {
+        PermissionSetup(updates,review=true) { permissionsOpen=false; check() }
+        return
+    }
     if (browse!=null && catalog!=null) {
         BackHandler { browse=null }
         ModelDirectory(catalog,pairs,browse.orEmpty(),{browse=null},::openPair)
@@ -267,8 +266,9 @@ internal fun Dashboard() {
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(activeScroll).padding(horizontal=16.dp)
                     .padding(top=8.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    if (tab==0 && page==null) updates?.available?.let { release ->
-                        Action("Enco Pod build ${release.build} available · See updates") { navigate(3) }
+                    if (tab==0 && page==null) updates?.Banner {
+                        navigate(3)
+                        scope.launch { scroll[3].scrollTo(0) }
                     }
                     if (tab == 1 || page != null) state.issue?.let { Note(it) }
                     when (page) {
@@ -354,6 +354,7 @@ internal fun Dashboard() {
                         2 -> FindTab(state,address,revision,deviceTitle=title) { revision++ }
                         3 -> SetupTab(state,address,revision,{revision++},setup,{setup=it},{ select(null);setup=null },pair,updates,
                             art=art,
+                            permissions={permissionsOpen=true},
                             browseModels=if (catalog!=null) ({browse=""}) else null)
                         }
                     }

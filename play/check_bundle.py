@@ -52,6 +52,7 @@ def check_manifest(xml):
     require(all(f.get(ns+"required") == "false" for f in root.findall("uses-feature")), "Required hardware")
     forbidden = {"INTERNET", "BIND_NOTIFICATION_LISTENER_SERVICE", "BIND_ACCESSIBILITY_SERVICE",
                  "QUERY_ALL_PACKAGES", "ACCESS_BACKGROUND_LOCATION", "REQUEST_INSTALL_PACKAGES",
+                 "UPDATE_PACKAGES_WITHOUT_USER_ACTION", "RECEIVE_BOOT_COMPLETED", "ACCESS_NETWORK_STATE",
                  "READ_SMS", "RECEIVE_SMS", "READ_MEDIA_AUDIO", "READ_MEDIA_IMAGES"}
     uses = {value.split(".")[-1] for elem in root.iter() for value in elem.attrib.values()
             if value.startswith("android.permission.")}

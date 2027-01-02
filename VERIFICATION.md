@@ -1,6 +1,26 @@
 # Enco Pod 0.1.6 beta verification
 
-## Current Android build 20
+## Current Android build 21
+
+The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.21) is 3,364,303 bytes. Its SHA-256 is `a91d883f1aad65b814f78d4acd2fa59910f0d681177ae59e0c16b220b0ca2014`. The installed app ID remains `dev.encopod`, with minimum SDK 28, target SDK 36 and version code 21. The signing certificate matches build 20.
+
+### First launch and updates
+
+- A clean Android 16 emulator showed the setup page. Granting Nearby devices and declining notifications left Bluetooth usable and offered a Settings shortcut. The setup tests also cover skipping, persistence, review and large text on a narrow screen.
+- I used a locally signed test build with an older version code to exercise upgrades to the published build 20. On Android 16, granting install access scheduled the idle jobs. Turning off Auto-update removed both. After re-enabling, Android reported an unmetered connection and a pending idle constraint. I moved the app to the background and triggered its scheduled job with the emulator's JobScheduler test command. Android installed the update without a manual confirmation. The installed bytes matched public build 20, permission choices survived and Downloads stayed empty. The timing of an idle window depends on the phone.
+- On an Android 15 emulator, the same test build returned to Setup when I declined install access. After I approved access, Android opened its confirmation dialog. Cancelling left the previous build installed. Retrying installed the official build 20 with no APK in Downloads.
+- After resetting only the emulator’s test data, I chose Silver and turned off automatic checks in the published build 20. Installing the signed build 21 kept both choices. I enabled automatic updates, allowed notifications and continued. After a cold start, the dashboard appeared directly, automatic installs remained enabled and Android still had the idle job. The installed APK matched the signed build’s checksum.
+
+### Checks
+
+- 224 unit tests passed. The updater tests cover altered and oversized content, incorrect version codes, wrong package or signer, rejected paths and automatic install opt-out. Debug and release lint each reported zero errors and ten existing dependency warnings.
+- The 69 standard instrumentation tests passed on both Android 15 and Android 16 emulators. The two opt-in Bluetooth audio and route probes were skipped for this work. Android 16 ran during development. The final regression run and signed build 21 upgrade were on Android 15.
+- The offline Play bundle passed signature, manifest and alignment checks for ten device configurations spanning Android API 28–36. It excludes the updater's Internet, network state, installation and boot permissions.
+- All 30 website and player tests passed. The bundle test rejects a modified APK and checks both download links against the advertised version.
+
+These were tests on Android emulators. Manufacturer policies can block or defer installation and require user confirmation. No physical phone was changed.
+
+## Android build 20
 
 The [signed APK](https://github.com/Lalitkishore2/enco-pod/releases/tag/v0.1.6-beta.20) is 3,331,123 bytes. Its SHA-256 is `8e59ee0bc33ed44c925b7be6d60cdcf722e42f6ba14660f24b0a9dfdff1e8c70`. APK Signature Scheme v2 verified with the same certificate as build 19. The permissions are unchanged. Application ID `dev.encopod`, version 0.1.6-beta, code 20, minimum SDK 28 and target SDK 36.
 

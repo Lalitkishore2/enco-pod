@@ -6,7 +6,9 @@ import androidx.core.content.edit
 internal const val LAST_FAILURE = "lastFailure"
 internal const val PAUSE_RECONNECT = "pauseAfterCrash"
 
-class EncoApp : Application() {
+open class EncoApp : Application() {
+    internal open val directUpdates:AppUpdates? get()=null
+
     override fun onCreate() {
         super.onCreate()
         PlayerSessionReceiver.listen(this,false)
